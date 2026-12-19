@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة تحكم MAX SHOW TV</title>
+<style>
+:root{--bg:#111214;--card:#1b1c1f;--card2:#232428;--line:#2c2d32;--red:#ff2d3a;--org:#ff7a1a;--gold:#ffb43c;--txt:#f0ebe5;--mut:#9a9088;--ok:#2ecc71}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+header{padding:18px 16px;background:linear-gradient(135deg,var(--red),var(--org));font-size:20px;font-weight:700}
+main{max-width:860px;margin:0 auto;padding:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+h2{margin:0 0 12px;font-size:17px;color:var(--gold)}
+label{display:block;margin:10px 0 4px;color:var(--mut);font-size:13px}
+input[type=text],input[type=password],input[type=number],textarea{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.row input{flex:1}
+button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}
+button.p{background:linear-gradient(135deg,var(--red),var(--org));border:0;font-weight:700}
+button.d{color:#ff6b6b}
+.sw{display:flex;align-items:center;gap:8px;margin:8px 0}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+.warn{background:#3a2a14;border:1px solid #6b4a1a;color:var(--gold);padding:8px 10px;border-radius:10px;font-size:13px;margin:8px 0}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:10px 16px;border-radius:12px;display:none;z-index:9}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>لوحة تحكم MAX SHOW TV</header>
+<main>
+
+<section>
+  <h2>الاتصال بـ GitHub</h2>
+  <label>التوكن (Personal Access Token بصلاحية Contents: Read and write)</label>
+  <input type="password" id="tok" placeholder="github_pat_...">
+  <div class="row"><button class="p" onclick="saveTok()">حفظ وتحميل البيانات</button><button onclick="loadAll()">تحديث</button></div>
+  <div class="note">التوكن ينحفظ على هذا المتصفح فقط ولا يرسل لأي جهة غير GitHub.</div>
+  <div class="g2">
+    <div><label>مالك المستودع</label><input type="text" id="owner" value="ali1990132-ctrl"></div>
+    <div><label>المستودع / الفرع</label><input type="text" id="repoApp" value="Kara-Pro-IPTV@max-show-tv-update"></div>
+  </div>
+</section>
+
+<section>
+  <h2>رسالة تظهر للمستخدمين</h2>
+  <div class="sw"><input type="checkbox" id="msgOn"><label style="margin:0">تفعيل الرسالة</label></div>
+  <label>العنوان</label><input type="text" id="msgTitle">
+  <label>النص</label><textarea id="msgText"></textarea>
+  <div class="sw"><input type="checkbox" id="msgPush" checked><label style="margin:0">إرسال كإشعار للهاتف (حتى والتطبيق مغلق)</label></div>
+  <div class="note">الإشعار الخارجي يوصل خلال ~15-30 دقيقة (فحص دوري بالخلفية) وقد يتأخر مع توفير البطارية.</div>
+  <div class="note">تظهر مرة وحدة لكل مستخدم. عند تغيير النص يتولد رقم جديد تلقائياً فتظهر من جديد.</div>
+</section>
+
+<section>
+  <h2>إعلان منبثق (يظهر بالشاشة الرئيسية)</h2>
+  <div class="sw"><input type="checkbox" id="adOn"><label style="margin:0">تفعيل الإعلان</label></div>
+  <label>العنوان</label><input type="text" id="adTitle">
+  <label>النص</label><textarea id="adText"></textarea>
+  <label>رابط الصورة (اختياري)</label><input type="text" id="adImg" placeholder="https://...jpg">
+  <label>رابط الزر (اختياري)</label><input type="text" id="adUrl" placeholder="https://...">
+  <label>نص الزر</label><input type="text" id="adBtn" placeholder="فتح الرابط">
+  <div class="note">يظهر مرة وحدة لكل مستخدم، وعند تغيير أي حقل يظهر من جديد.</div>
+</section>
+
+<section>
+  <h2>وضع الصيانة</h2>
+  <div class="sw"><input type="checkbox" id="mOn"><label style="margin:0">إيقاف التطبيق للصيانة (المستخدم ما يكدر يكمل)</label></div>
+  <label>نص الصيانة</label><textarea id="mText"></textarea>
+</section>
+
+<section>
+  <h2>الأرقام</h2>
+  <label>رقم الدفع والواتساب (يبدأ بـ 0)</label><input type="text" id="phone" placeholder="07711608207">
+  <div class="note">يتغير بكل أماكن التطبيق: الدفع، التفعيل، واتساب، شاشة الحظر.</div>
+</section>
+
+<section>
+  <h2>حظر المستخدمين</h2>
+  <label>أسماء المستخدمين المحظورين (واحد بكل سطر، اسم حساب IPTV)</label>
+  <textarea id="blocked"></textarea>
+  <div class="note">الحظر داخل التطبيق: يظهر للمستخدم "حساب موقوف" ويخرج. هذا مو حظر من السيرفر، ومن يستعمل نسخة قديمة بدون هذي الميزة ما ينحظر.</div>
+</section>
+
+<section>
+  <h2>السيرفرات</h2>
+  <div class="warn">انتبه: حذف سيرفر يخلي الحسابات المسجلة عليه ما تدخل. غيّر فقط إذا متأكد.</div>
+  <label>قائمة السيرفرات (واحد بكل سطر، تبدأ بـ http)</label>
+  <textarea id="hosts" style="min-height:140px"></textarea>
+</section>
+
+<section>
+  <button class="p" onclick="saveConfig()" style="width:100%">حفظ هذه الإعدادات (config.json)</button>
+</section>
+
+<section>
+  <h2>التحديث الإجباري</h2>
+  <div class="g2">
+    <div><label>رقم الإصدار (versionCode)</label><input type="number" id="vCode"></div>
+    <div><label>اسم الإصدار</label><input type="text" id="vName"></div>
+  </div>
+  <label>رابط التحميل</label><input type="text" id="vUrl">
+  <div class="sw"><input type="checkbox" id="vForce"><label style="margin:0">إجبار التحديث (المستخدم ما يكدر يتجاوزه)</label></div>
+  <div class="warn">لا تغيّر رقم الإصدار إلا إذا رفعت APK بنفس الرقم على نفس الفرع، وإلا التطبيق يحمّل ملف قديم.</div>
+  <button class="p" onclick="saveVersion()">حفظ (version.json)</button>
+</section>
+
+<section>
+  <h2>الأسعار وطرق الدفع</h2>
+  <div class="warn">هذا الملف (ASLive-new / prices.json) مشترك مع تطبيقات A&amp;S الثانية، فأي تغيير هنا يظهر فيها كلها.</div>
+  <label>الباقات (الاسم والسعر)</label>
+  <div id="plans"></div>
+  <button onclick="addPlan()">+ باقة</button>
+  <label>طرق الدفع (اسم كل طريقة)</label>
+  <div id="pays"></div>
+  <button onclick="addPay()">+ طريقة دفع</button>
+  <div style="margin-top:12px"><button class="p" onclick="savePrices()">حفظ الأسعار (prices.json)</button></div>
+</section>
+
+</main>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const API="https://api.github.com";
+let SH={}; // sha cache
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+function tok(){return localStorage.getItem("mx_tok")||""}
+function saveTok(){localStorage.setItem("mx_tok",$("tok").value.trim());loadAll()}
+function split(v){const [r,b]=v.split("@");return {r:r.trim(),b:(b||"main").trim()}}
+function target(kind){
+  const o=$("owner").value.trim();
+  if(kind==="app"){const x=split($("repoApp").value);return {o,r:x.r,b:x.b}}
+  return {o,r:"ASLive-new",b:"main"};
+}
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+const b64e=s=>{const by=new TextEncoder().encode(s);let x="";by.forEach(c=>x+=String.fromCharCode(c));return btoa(x)};
+async function gh(method,url,body){
+  const r=await fetch(API+url,{method,headers:{"Authorization":"Bearer "+tok(),"Accept":"application/vnd.github+json"},body:body?JSON.stringify(body):undefined});
+  if(!r.ok){let m="";try{m=(await r.json()).message}catch(e){}throw new Error(r.status+" "+m)}
+  return r.json();
+}
+async function getFile(kind,path){
+  const t=target(kind);
+  const j=await gh("GET",`/repos/${t.o}/${t.r}/contents/${path}?ref=${encodeURIComponent(t.b)}&t=${Date.now()}`);
+  SH[kind+path]=j.sha;
+  return JSON.parse(b64d(j.content));
+}
+async function putFile(kind,path,obj,msg){
+  const t=target(kind);
+  const j=await gh("PUT",`/repos/${t.o}/${t.r}/contents/${path}`,{message:msg,content:b64e(JSON.stringify(obj,null,2)+"\n"),sha:SH[kind+path],branch:t.b});
+  SH[kind+path]=j.content.sha;
+}
+const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
+let CFG={},VER={},PR={};
+
+function rowPlan(n="",p=""){const d=document.createElement("div");d.className="row";d.innerHTML='<input type="text" class="pn" placeholder="الاسم"><input type="text" class="pp" placeholder="السعر"><button class="d" onclick="this.parentNode.remove()">حذف</button>';d.querySelector(".pn").value=n;d.querySelector(".pp").value=p;$("plans").appendChild(d)}
+function rowPay(n=""){const d=document.createElement("div");d.className="row";d.innerHTML='<input type="text" class="py" placeholder="اسم الطريقة"><button class="d" onclick="this.parentNode.remove()">حذف</button>';d.querySelector(".py").value=n;$("pays").appendChild(d)}
+function addPlan(){rowPlan()}function addPay(){rowPay()}
+
+async function loadAll(){
+  $("tok").value=tok();
+  if(!tok()){toast("ادخل التوكن أول");return}
+  try{
+    CFG=await getFile("app","config.json");
+    $("msgOn").checked=!!(CFG.message&&CFG.message.on);
+    $("msgTitle").value=(CFG.message&&CFG.message.title)||"";
+    $("msgText").value=(CFG.message&&CFG.message.text)||"";
+    const A=CFG.ad||{};$("adOn").checked=!!A.on;$("adTitle").value=A.title||"";$("adText").value=A.text||"";$("adImg").value=A.image||"";$("adUrl").value=A.url||"";$("adBtn").value=A.button||"";
+    $("mOn").checked=!!(CFG.maintenance&&CFG.maintenance.on);
+    $("mText").value=(CFG.maintenance&&CFG.maintenance.text)||"";
+    $("phone").value=CFG.phone||"";
+    $("blocked").value=(CFG.blocked||[]).join("\n");
+    $("hosts").value=(CFG.hosts||[]).join("\n");
+    VER=await getFile("app","version.json");
+    $("vCode").value=VER.versionCode;$("vName").value=VER.versionName;$("vUrl").value=VER.url;$("vForce").checked=!!VER.force;
+    PR=await getFile("prices","prices.json");
+    $("plans").innerHTML="";$("pays").innerHTML="";
+    (PR.plans||[]).forEach(x=>rowPlan(x.name,x.price));
+    (PR.payment||[]).forEach(x=>rowPay(typeof x==="string"?x:(x.name||"")));
+    toast("تم تحميل البيانات");
+  }catch(e){toast("خطأ: "+e.message)}
+}
+async function saveConfig(){
+  try{
+    const phone=$("phone").value.trim();
+    if(phone&&!/^0\d{9,11}$/.test(phone)){toast("رقم غير صحيح (يبدأ بـ 0)");return}
+    const hosts=lines($("hosts").value);
+    if(hosts.some(h=>!/^https?:\/\//.test(h))){toast("كل سيرفر لازم يبدأ بـ http");return}
+    const text=$("msgText").value.trim();
+    const old=CFG.message||{};
+    const id=(text!==(old.text||"")||$("msgTitle").value!==(old.title||""))?String(Date.now()):(old.id||"1");
+    let msgs=Array.isArray(CFG.messages)?CFG.messages.slice():[];
+    const mt=$("msgTitle").value.trim()||"تنبيه";
+    if(text&&id!==(old.id||"1")){msgs.unshift({id,date:new Date().toISOString().slice(0,10),title:mt,text,push:$("msgPush").checked});msgs=msgs.slice(0,20)}
+    const oa=CFG.ad||{};
+    const ad={on:$("adOn").checked,title:$("adTitle").value.trim(),text:$("adText").value.trim(),image:$("adImg").value.trim(),url:$("adUrl").value.trim(),button:$("adBtn").value.trim()};
+    const sig=JSON.stringify([ad.title,ad.text,ad.image,ad.url,ad.button]);
+    ad.id=(sig!==oa.sig)?String(Date.now()):(oa.id||"1");ad.sig=sig;
+    const cfg={
+      phone:phone||"07711608207",
+      ad,
+      messages:msgs,
+      message:{on:$("msgOn").checked,id,title:$("msgTitle").value.trim()||"تنبيه",text},
+      maintenance:{on:$("mOn").checked,text:$("mText").value.trim()},
+      blocked:lines($("blocked").value),
+      hosts
+    };
+    await putFile("app","config.json",cfg,"panel: update config");
+    CFG=cfg;toast("تم الحفظ. يوصل للمستخدمين خلال دقائق.");
+  }catch(e){toast("خطأ: "+e.message)}
+}
+async function saveVersion(){
+  try{
+    const v={versionCode:parseInt($("vCode").value,10),versionName:$("vName").value.trim(),url:$("vUrl").value.trim(),force:$("vForce").checked};
+    if(!v.versionCode||!v.url){toast("رقم الإصدار والرابط مطلوبين");return}
+    await putFile("app","version.json",v,"panel: update version");
+    VER=v;toast("تم حفظ version.json");
+  }catch(e){toast("خطأ: "+e.message)}
+}
+async function savePrices(){
+  try{
+    const plans=[...document.querySelectorAll("#plans .row")].map(r=>({name:r.querySelector(".pn").value.trim(),price:r.querySelector(".pp").value.trim()})).filter(x=>x.name);
+    const payment=[...document.querySelectorAll("#pays .row")].map(r=>r.querySelector(".py").value.trim()).filter(Boolean);
+    if(!plans.length){toast("لازم باقة وحدة على الأقل");return}
+    const out=Object.assign({},PR,{plans,payment});
+    await putFile("prices","prices.json",out,"panel: update prices");
+    PR=out;toast("تم حفظ الأسعار");
+  }catch(e){toast("خطأ: "+e.message)}
+}
+loadAll();
+</script>
+</body>
+</html>
