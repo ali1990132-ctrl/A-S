@@ -291,12 +291,45 @@ function rowCat(c){
 function rowProd(p){
   p=p||{id:uid("p"),cat:"",name:"",price:"",old:"",img:"",desc:"",available:true,hot:false};
   const d=document.createElement("div");d.className="row";d.dataset.id=p.id;d.style.cssText="flex-direction:column;align-items:stretch;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px";
-  d.innerHTML='<div class="g2"><input type="text" class="pn2" placeholder="اسم المنتج"><select class="pc"></select></div><div class="g2"><input type="number" class="pp2" placeholder="السعر"><input type="number" class="po2" placeholder="السعر قبل الخصم (اختياري)"></div><input type="text" class="pi2" placeholder="رابط الصورة (اختياري)"><textarea class="pd2" placeholder="وصف المنتج" style="min-height:60px"></textarea><div class="sw"><input type="checkbox" class="pa2"><span>متوفر</span><input type="checkbox" class="ph2" style="margin-right:14px"><span>جديد</span><button class="d" style="margin-right:auto">حذف المنتج</button></div>';
+  d.innerHTML='<div class="g2"><input type="text" class="pn2" placeholder="اسم المنتج"><select class="pc"></select></div><div class="g2"><input type="number" class="pp2" placeholder="السعر"><input type="number" class="po2" placeholder="السعر قبل الخصم (اختياري)"></div><div class="g2" style="align-items:center"><input type="text" class="pi2" placeholder="رابط الصورة (يتعبأ تلقائياً)"><button type="button" class="upl">📷 اختيار صورة من المعرض</button></div><img class="pv" style="display:none;max-height:90px;max-width:120px;border-radius:10px;margin:4px 0;object-fit:cover"><input type="file" class="pf" accept="image/*" style="display:none"><textarea class="pd2" placeholder="وصف المنتج" style="min-height:60px"></textarea><div class="sw"><input type="checkbox" class="pa2"><span>متوفر</span><input type="checkbox" class="ph2" style="margin-right:14px"><span>جديد</span><button class="d" style="margin-right:auto">حذف المنتج</button></div>';
   d.querySelector(".pn2").value=p.name||"";d.querySelector(".pp2").value=p.price||"";d.querySelector(".po2").value=p.old||"";d.querySelector(".pi2").value=p.img||"";d.querySelector(".pd2").value=p.desc||"";
   d.querySelector(".pa2").checked=p.available!==false;d.querySelector(".ph2").checked=!!p.hot;
   catOpts(d.querySelector(".pc"),p.cat);
   d.querySelector(".d").onclick=()=>d.remove();
+  const pv=d.querySelector(".pv"),pf=d.querySelector(".pf"),pi=d.querySelector(".pi2"),ub=d.querySelector(".upl");
+  const showPv=()=>{if(pi.value){pv.src=pi.value;pv.style.display="block"}else pv.style.display="none"};
+  pi.addEventListener("change",showPv);showPv();
+  ub.onclick=()=>pf.click();
+  pf.onchange=async()=>{
+    const f=pf.files&&pf.files[0];if(!f)return;
+    ub.disabled=true;ub.textContent="جاري الرفع...";
+    try{pi.value=await uploadImg(f,d.dataset.id);showPv();toast("تم رفع الصورة. لا تنسَ حفظ ونشر المتجر")}
+    catch(e){toast("فشل رفع الصورة: "+e.message)}
+    ub.disabled=false;ub.textContent="📷 اختيار صورة من المعرض";pf.value="";
+  };
   $("prods").appendChild(d);
+}
+function shrink(file,max){
+  return new Promise((ok,no)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      let w=im.width,h=im.height;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+      const c=document.createElement("canvas");c.width=w;c.height=h;
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+      URL.revokeObjectURL(u);
+      ok(c.toDataURL("image/jpeg",0.82).split(",")[1]);
+    };
+    im.onerror=()=>no(new Error("الصورة غير صالحة"));
+    im.src=u;
+  });
+}
+async function uploadImg(file,id){
+  if(!tok())throw new Error("ادخل التوكن أول");
+  const b64=await shrink(file,900);
+  const t=target("app");
+  const name="store-img/"+String(id).replace(/[^\w-]/g,"")+"-"+Date.now()+".jpg";
+  await gh("PUT",`/repos/${t.o}/${t.r}/contents/${name}`,{message:"panel: store image",content:b64,branch:t.b});
+  return `https://raw.githubusercontent.com/${t.o}/${t.r}/${t.b}/${name}`;
 }
 let ST={};
 async function loadStore(){
