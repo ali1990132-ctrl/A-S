@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة تحكم MAX SHOW TV</title>
 <style>
-:root{--bg:#111214;--card:#1b1c1f;--card2:#232428;--line:#2c2d32;--red:#ff2d3a;--org:#ff7a1a;--gold:#ffb43c;--txt:#f0ebe5;--mut:#9a9088;--ok:#2ecc71}
+:root{--bg:#07150f;--card:#0f2a1d;--card2:#143827;--line:#1f5a3b;--red:#1fa85a;--org:#0d6b3b;--gold:#2ecc71;--txt:#eafaf1;--mut:#9fc9b2;--ok:#2ecc71}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
 header{padding:18px 16px;background:linear-gradient(135deg,var(--red),var(--org));font-size:20px;font-weight:700}
@@ -389,6 +389,11 @@ function rowVip(x={}){const d=document.createElement("div");d.className="row";d.
  fp.onchange=async()=>{const f=fp.files[0];if(!f)return;st.textContent="جاري رفع البوستر...";try{d.querySelector(".vp").value=await uploadImg(f,"vip"+d.dataset.id);st.textContent="تم رفع البوستر ✓"}catch(e){st.textContent="فشل: "+e.message}fp.value=""};
  fv.onchange=async()=>{const f=fv.files[0];if(!f)return;try{d.querySelector(".vu").value=await uploadVideo(f,d.dataset.id,m=>st.textContent=m);st.textContent="تم رفع الفيديو ✓ لا تنسَ حفظ المحتوى الحصري"}catch(e){st.textContent="فشل: "+e.message}fv.value=""};
  $("vips").appendChild(d)}
+async function loadExt(){
+  $("vipUsers").value=(CFG.vip||[]).join("\n");$("vipPrice").value=CFG.vip_price||"";
+  $("fbDb").value=(CFG.firebase&&CFG.firebase.db)||"";
+  $("leagues").value=(CFG.leagues||[]).map(l=>l.id+"|"+l.name).join("\n");
+}
 async function loadVipList(){
   $("vips").innerHTML="";
   let l=[];try{l=await getFile("app","vip.json")}catch(e){if(!/404/.test(e.message))throw e}
