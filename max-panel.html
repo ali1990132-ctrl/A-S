@@ -61,7 +61,7 @@ button.d{color:#ff6b6b}
   <div class="sw"><input type="checkbox" id="adOn"><label style="margin:0">تفعيل الإعلان</label></div>
   <label>العنوان</label><input type="text" id="adTitle">
   <label>النص</label><textarea id="adText"></textarea>
-  <label>رابط الصورة (اختياري)</label><input type="text" id="adImg" placeholder="https://...jpg">
+  <label>رابط الصورة (اختياري)</label><div class="g2" style="align-items:center"><input type="text" id="adImg" placeholder="يتعبأ تلقائياً عند رفع صورة"><button type="button" id="adUp">📷 اختيار صورة من المعرض</button></div><input type="file" id="adFile" accept="image/*" style="display:none"><img id="adPv" style="display:none;max-height:100px;max-width:100%;border-radius:10px;margin:4px 0">
   <label>رابط الزر (اختياري)</label><input type="text" id="adUrl" placeholder="https://...">
   <label>نص الزر</label><input type="text" id="adBtn" placeholder="فتح الرابط">
   <div class="note">يظهر مرة وحدة لكل مستخدم، وعند تغيير أي حقل يظهر من جديد.</div>
@@ -400,6 +400,20 @@ async function saveVip(){
     toast("تم حفظ المحتوى الحصري");
   }catch(e){toast("خطأ: "+e.message)}
 }
+
+(function(){
+  const b=$("adUp"),f=$("adFile"),i=$("adImg"),pv=$("adPv");
+  const show=()=>{if(i.value){pv.src=i.value;pv.style.display="block"}else pv.style.display="none"};
+  i.addEventListener("change",show);setTimeout(show,1500);
+  b.onclick=()=>f.click();
+  f.onchange=async()=>{
+    const x=f.files&&f.files[0];if(!x)return;
+    b.disabled=true;b.textContent="جاري الرفع...";
+    try{i.value=await uploadImg(x,"ad");show();toast("تم رفع الصورة. اضغط حفظ ونشر الإعلان")}
+    catch(e){toast("فشل رفع الصورة: "+e.message)}
+    b.disabled=false;b.textContent="📷 اختيار صورة من المعرض";f.value="";
+  };
+})();
 
 loadAll();
 </script>
