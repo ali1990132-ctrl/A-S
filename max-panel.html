@@ -117,6 +117,7 @@ button.d{color:#ff6b6b}
   <label>الباقات (الاسم والسعر)</label>
   <div id="plans"></div>
   <button onclick="addPlan()">+ باقة</button>
+  <button onclick="presetPlans()">⚡ تعبئة باقات الاشتراك (7 أيام مجاني • شهر 5000 • 3 أشهر 10000)</button>
   <label>طرق الدفع (اسم كل طريقة)</label>
   <div id="pays"></div>
   <button onclick="addPay()">+ طريقة دفع</button>
@@ -258,6 +259,11 @@ async function saveVersion(){
     await putFile("app","version.json",v,"panel: update version");
     VER=v;toast("تم حفظ version.json");
   }catch(e){toast("خطأ: "+e.message)}
+}
+function presetPlans(){
+  $("plans").innerHTML="";
+  rowPlan("تجربة 7 أيام","مجاناً");rowPlan("اشتراك شهر","5000 د.ع");rowPlan("اشتراك 3 أشهر","10000 د.ع");
+  toast("تمت التعبئة. اضغط حفظ الأسعار لتطبيقها");
 }
 async function savePrices(){
   try{
