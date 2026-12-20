@@ -80,7 +80,7 @@ function draw(){
   if(q)a=a.filter(x=>String(x.name||"").toLowerCase().indexOf(q)>=0);
   if(TAB!=="ex")a.sort((x,y)=>y.add-x.add);
   a=a.slice(0,q?120:60);
-  if(!a.length){$("list").innerHTML='<div class="msg">'+(TAB==="ex"?"لا يوجد محتوى حصري حالياً.":"لا توجد نتائج.")+'</div>';return}
+  if(!a.length){$("list").innerHTML='<div class="msg">'+(TAB==="ex"?(window._exErr?"تعذر تحميل المحتوى الحصري، تحقق من الإنترنت وأعد فتح القسم.":"لا يوجد محتوى حصري حالياً."):"لا توجد نتائج.")+'</div>';return}
   window._a=a;
   $("list").innerHTML='<div class="grid">'+a.map((x,i)=>'<div class="c" tabindex="0" onclick="open_('+i+')" onkeydown="if(event.keyCode==13)open_('+i+')">'+(x.kind==="ex"?'<span class="ex">حصري</span>':'')+(x.kind==="ex"&&(x.x.type==="series"||x.x.free)?'<span class="ex" style="left:6px;right:auto;background:#1fa85a;color:#fff;font-size:12px">'+(x.x.type==="series"?'الحلقة 1 مجانية':'مجاني')+'</span>':(isVip()?'':'<span class="ex" style="left:6px;right:auto;background:#000a;color:#f1c40f;font-size:16px">🔒</span>'))+'<img loading="lazy" src="'+esc(x.img||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="n">'+esc(x.name)+'</div></div>').join("")+'</div>';
 }
@@ -127,7 +127,11 @@ document.addEventListener("keydown",e=>{if(e.keyCode===4||e.keyCode===27){if($("
 async function init(){
   if(hasMX){CFG=safe(()=>MX.cfg(),{});USER=MX.user()||""}
   else{try{CFG=await (await fetch(RAW+"config.json?"+Date.now())).json()}catch(e){}}
-  try{EX=await (await fetch(RAW+"vip.json?"+Date.now())).json();if(!Array.isArray(EX))EX=EX.items||[]}catch(e){EX=[]}
+  const u=RAW+"vip.json?t="+Date.now();let ok=false;
+  if(hasMX){try{const r=String(MX.http(u));if(r.indexOf("ERR:")!==0&&r){EX=JSON.parse(r);ok=true}}catch(e){}}
+  if(!ok){try{EX=await (await fetch(u,{cache:"no-store"})).json();ok=true}catch(e){}}
+  if(!Array.isArray(EX))EX=(EX&&EX.items)||[];
+  window._exErr=!ok;
   shell();
   setTimeout(()=>{VOD=safe(()=>MX.vod(),[]);if(!Array.isArray(VOD))VOD=[];SER=safe(()=>MX.series(),[]);if(!Array.isArray(SER))SER=[];draw()},50);
 }
