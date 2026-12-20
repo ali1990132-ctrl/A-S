@@ -28,10 +28,26 @@ button.d{color:#ff6b6b}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:10px 16px;border-radius:12px;display:none;z-index:9}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:560px){.g2{grid-template-columns:1fr}}
+#tabs{position:sticky;top:0;z-index:30;display:flex;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 10px;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;margin:0 4px;border-radius:99px;padding:9px 16px;white-space:nowrap;background:var(--card);border:1px solid var(--line);color:var(--txt);font:inherit}
+#tabs button.on{background:linear-gradient(135deg,var(--red),var(--org));border-color:var(--gold);font-weight:700}
+.fh{display:flex;align-items:center;cursor:pointer;padding:2px}
+.fh>*{margin:0 5px}
+.fh .ft{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#0a1f15;flex:none}
+.fh .fx{flex:1;min-width:0}
+.fh .fx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fh .fx small{color:var(--mut)}
+.fh .fa{color:var(--gold);font-size:18px}
+.fb{display:none;flex-direction:column;align-items:stretch;margin-top:8px}
+.fb>*{margin-top:6px}
+.fold.open>.fb{display:flex}
+.fold.open>.fh .fa{transform:rotate(180deg)}
 </style>
 </head>
 <body>
 <header>لوحة تحكم MAX SHOW TV</header>
+<div id="tabs"></div>
 <main>
 
 <section>
@@ -279,6 +295,36 @@ function catOpts(sel,val){
   sel.value=val||"";if(!sel.value&&sel.options.length)sel.selectedIndex=0;
 }
 function refreshCats(){document.querySelectorAll("#prods .pc").forEach(s=>catOpts(s,s.value))}
+
+function fold(d,get,open){
+  const fh=document.createElement("div");fh.className="fh";
+  fh.innerHTML='<img class="ft" alt=""><div class="fx"><b></b><small></small></div><span class="fa">▾</span>';
+  const fb=document.createElement("div");fb.className="fb";
+  while(d.firstChild)fb.appendChild(d.firstChild);
+  d.appendChild(fh);d.appendChild(fb);
+  d.classList.add("fold");if(open)d.classList.add("open");
+  d.style.display="block";
+  const up=()=>{let g={};try{g=get(d)||{}}catch(e){}
+    fh.querySelector("b").textContent=g.t||"(بدون اسم)";fh.querySelector("small").textContent=g.s||"";
+    const im=fh.querySelector(".ft");if(g.i){im.src=g.i;im.style.visibility="visible"}else{im.removeAttribute("src");im.style.visibility="hidden"}};
+  fh.onclick=()=>{up();d.classList.toggle("open")};
+  fb.addEventListener("input",up);fb.addEventListener("change",up);
+  d._up=up;up();
+  setTimeout(up,1500);
+}
+const TABS=[["⚙️ الإعدادات",[0,1,2,3,4,5,6,7]],["⬆️ التحديث والأسعار",[8,9]],["👑 VIP",[10]],["🛍 المتجر",[11]]];
+function showTab(i){
+  const secs=document.querySelector("main").children;
+  [...secs].forEach((s,k)=>{s.style.display=TABS[i][1].indexOf(k)>=0?"":"none"});
+  [...$("tabs").children].forEach((b,k)=>b.className=k===i?"on":"");
+  try{localStorage.setItem("mx_tab",String(i))}catch(e){}
+  window.scrollTo(0,0);
+}
+(function(){
+  TABS.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t[0];b.onclick=()=>showTab(i);$("tabs").appendChild(b)});
+  let i=0;try{i=parseInt(localStorage.getItem("mx_tab")||"0",10)||0}catch(e){}
+  showTab(i<TABS.length?i:0);
+})();
 function rowCat(c){
   c=c||{id:uid("c"),name:""};
   const d=document.createElement("div");d.className="row";d.dataset.id=c.id;
@@ -289,6 +335,7 @@ function rowCat(c){
   $("cats").appendChild(d);refreshCats();
 }
 function rowProd(p){
+  const isNew=!p;
   p=p||{id:uid("p"),cat:"",name:"",price:"",old:"",img:"",desc:"",available:true,hot:false};
   const d=document.createElement("div");d.className="row";d.dataset.id=p.id;d.style.cssText="flex-direction:column;align-items:stretch;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px";
   d.innerHTML='<div class="g2"><input type="text" class="pn2" placeholder="اسم المنتج"><select class="pc"></select></div><div class="g2"><input type="number" class="pp2" placeholder="السعر"><input type="number" class="po2" placeholder="السعر قبل الخصم (اختياري)"></div><div class="g2" style="align-items:center"><input type="text" class="pi2" placeholder="رابط الصورة (يتعبأ تلقائياً)"><button type="button" class="upl">📷 اختيار صورة من المعرض</button></div><img class="pv" style="display:none;max-height:90px;max-width:120px;border-radius:10px;margin:4px 0;object-fit:cover"><input type="file" class="pf" accept="image/*" style="display:none"><textarea class="pd2" placeholder="وصف المنتج" style="min-height:60px"></textarea><div class="sw"><input type="checkbox" class="pa2"><span>متوفر</span><input type="checkbox" class="ph2" style="margin-right:14px"><span>جديد</span><button class="d" style="margin-right:auto">حذف المنتج</button></div>';
@@ -308,6 +355,7 @@ function rowProd(p){
     ub.disabled=false;ub.textContent="📷 اختيار صورة من المعرض";pf.value="";
   };
   $("prods").appendChild(d);
+  fold(d,r=>({t:r.querySelector(".pn2").value.trim(),s:(r.querySelector(".pp2").value?Number(r.querySelector(".pp2").value).toLocaleString()+" • ":"")+(r.querySelector(".pa2").checked?"متوفر":"غير متوفر"),i:r.querySelector(".pi2").value.trim()}),isNew);
 }
 function shrink(file,max){
   return new Promise((ok,no)=>{
@@ -386,7 +434,8 @@ function rowVip(x={}){const d=document.createElement("div");d.className="row";d.
  (x.eps||[]).forEach(e=>addEp(d,e));
  fp.onchange=async()=>{const f=fp.files[0];if(!f)return;st.textContent="جاري رفع البوستر...";try{d.querySelector(".vp").value=await uploadImg(f,"vip"+d.dataset.id);st.textContent="تم رفع البوستر ✓"}catch(e){st.textContent="فشل: "+e.message}fp.value=""};
  fv.onchange=async()=>{const f=fv.files[0];if(!f)return;try{d.querySelector(".vu").value=await uploadVideo(f,d.dataset.id,m=>st.textContent=m);st.textContent="تم رفع الفيديو ✓ لا تنسَ حفظ المحتوى الحصري"}catch(e){st.textContent="فشل: "+e.message}fv.value=""};
- $("vips").appendChild(d)}
+ $("vips").appendChild(d);
+ fold(d,r=>{const s=r.querySelector(".vk").value==="series";return {t:r.querySelector(".vt").value.trim(),s:(s?"مسلسل • "+r.querySelectorAll(".eps > .ep").length+" حلقة":"فيلم • "+(r.querySelector(".vf").value==="1"?"مجاني":"مدفوع")),i:r.querySelector(".vp").value.trim()}},!x.id)}
 function rowVPlan(n,pr){
   const d=document.createElement("div");d.className="row";
   d.innerHTML='<input type="text" class="vpn" placeholder="اسم الباقة"><input type="text" class="vpp" placeholder="السعر"><button class="d" onclick="this.parentNode.remove()">حذف</button>';
@@ -407,6 +456,7 @@ async function loadVipList(){
   l.forEach(x=>rowVip(x));
 }
 function addEp(d,e){
+ const isNewEp=!e;
  const box=d.querySelector(".eps"),n=box.children.length+1,r=document.createElement("div");
  r.className="ep";r.style.cssText="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:6px 0";
  r.innerHTML='<div class="g2"><input type="text" class="et" placeholder="عنوان الحلقة"><select class="ef"><option value="0">💰 مدفوعة</option><option value="1">🆓 مجانية</option></select></div><div class="g2"><input type="text" class="eu" placeholder="رابط يوتيوب أو فيديو"><button type="button" class="ebv">🎞 فيديو من المعرض</button></div><input type="file" class="efv" accept="video/*" style="display:none"><div class="note es"></div><button type="button" class="d">حذف الحلقة</button>';
@@ -414,9 +464,11 @@ function addEp(d,e){
  r.querySelector(".et").value=e.t||"";r.querySelector(".eu").value=e.u||"";r.querySelector(".ef").value=e.free?"1":"0";
  const f=r.querySelector(".efv"),s=r.querySelector(".es");
  r.querySelector(".ebv").onclick=()=>f.click();
- r.querySelector(".d").onclick=()=>r.remove();
+ r.querySelector(".d").onclick=()=>{r.remove();if(d._up)d._up()};
  f.onchange=async()=>{const fl=f.files[0];if(!fl)return;try{r.querySelector(".eu").value=await uploadVideo(fl,d.dataset.id+"e"+(Date.now()%100000),m=>s.textContent=m);s.textContent="تم الرفع ✓ لا تنسَ الحفظ"}catch(er){s.textContent="فشل: "+er.message}f.value=""};
- box.appendChild(r)}
+ box.appendChild(r);
+ fold(r,q=>({t:q.querySelector(".et").value.trim(),s:(q.querySelector(".ef").value==="1"?"🆓 مجانية":"💰 مدفوعة")+(q.querySelector(".eu").value?"":" • بدون رابط")}),isNewEp);
+ if(d._up)d._up()}
 async function saveExt(){
   try{
     const cur=await getFile("app","config.json");
