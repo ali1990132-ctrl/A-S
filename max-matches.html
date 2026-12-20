@@ -57,14 +57,20 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ymd=d=>d.toISOString().slice(0,10).replace(/-/g,"");
 const bag=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Baghdad"}).format(d);
 async function raw(url){
-  if(window.MX&&MX.http){const t=MX.http(url);if(t)return JSON.parse(t);throw new Error("native")}
-  const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();
+  let why="";
+  if(window.MX&&MX.http){
+    const t=MX.http(url);
+    if(t&&t.slice(0,4)!=="ERR:"){try{return JSON.parse(t)}catch(e){why="بيانات غير صالحة"}}
+    else why=(t||"فارغ").slice(0,90);
+  }
+  try{const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}
+  catch(e){throw new Error((why?why+" | ":"")+"web: "+(e.message||e))}
 }
 async function jget(path,ttl){
   const k="mxe2_"+path;
   try{const c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-c.t<ttl)return c.d}catch(e){}
   let d;
-  try{d=await raw(API+path)}catch(e){ERR="تعذر جلب البيانات ("+(e.message||"خطأ")+")";throw e}
+  try{d=await raw(API+path)}catch(e){ERR="تعذر جلب البيانات: "+(e.message||"خطأ");throw e}
   try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d}))}catch(e){}
   return d;
 }
@@ -105,7 +111,9 @@ async function loadLeague(lg){
   if(DATA[lg.id])return;
   const now=Date.now();
   try{
-    const j=await jget(lg.id+"/scoreboard?limit=500&dates="+ymd(new Date(now-75*864e5))+"-"+ymd(new Date(now+14*864e5)),15*60e3);
+    let j;
+    try{j=await jget(lg.id+"/scoreboard?limit=500&dates="+ymd(new Date(now-75*864e5))+"-"+ymd(new Date(now+14*864e5)),15*60e3)}
+    catch(e1){j=await jget(lg.id+"/scoreboard?dates="+ymd(new Date(now-3*864e5))+"-"+ymd(new Date(now+3*864e5)),15*60e3)}
     const all=((j&&j.events)||[]).map(e=>norm(e,lg)).filter(Boolean);
     const tb=formTable(all);
     let logo="";try{logo=j.leagues[0].logos[0].href}catch(e){}
