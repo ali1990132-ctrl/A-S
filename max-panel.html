@@ -122,6 +122,24 @@ button.d{color:#ff6b6b}
   <div style="margin-top:12px"><button class="p" onclick="savePrices()">حفظ الأسعار (prices.json)</button></div>
 </section>
 
+<section id="storeSec">
+  <h2>🛍 المتجر (store.json)</h2>
+  <div class="g2"><div><label>اسم المتجر</label><input type="text" id="stName" placeholder="المتجر"></div><div><label>رقم واتساب الطلبات (يبدأ بـ 0)</label><input type="text" id="stPhone" placeholder="07711608207"></div></div>
+  <div class="g2"><div><label>العملة</label><input type="text" id="stCur" placeholder="د.ع"></div><div><label>رابط التطبيق للمشاركة (اختياري)</label><input type="text" id="stShare" placeholder="https://..."></div></div>
+  <label>التوصيل</label>
+  <div class="sw"><input type="checkbox" id="dvOn"><span>تفعيل التوصيل</span></div>
+  <div class="g2"><div><label>سعر التوصيل</label><input type="number" id="dvPrice" placeholder="5000"></div><div><label>توصيل مجاني إذا المجموع أكثر من (0 = معطّل)</label><input type="number" id="dvFree" placeholder="0"></div></div>
+  <label>ملاحظة التوصيل (تظهر بالسلة)</label><input type="text" id="dvNote" placeholder="التوصيل خلال 24 ساعة داخل بغداد">
+  <label>الأقسام</label>
+  <div id="cats"></div>
+  <button onclick="rowCat()">+ قسم</button>
+  <label style="margin-top:14px">المنتجات</label>
+  <div id="prods"></div>
+  <button onclick="rowProd()">+ منتج</button>
+  <div style="margin-top:12px"><button class="p" onclick="saveStore()" style="width:100%">حفظ ونشر المتجر</button></div>
+  <div class="note">المتجر يتحدث عند المستخدمين خلال دقائق. صور المنتجات تحط رابطها (رابط صورة مباشر).</div>
+</section>
+
 </main>
 <div id="toast"></div>
 
@@ -183,6 +201,7 @@ async function loadAll(){
     $("plans").innerHTML="";$("pays").innerHTML="";
     (PR.plans||[]).forEach(x=>rowPlan(x.name,x.price));
     (PR.payment||[]).forEach(x=>rowPay(typeof x==="string"?x:(x.name||"")));
+    await loadStore();
     toast("تم تحميل البيانات");
   }catch(e){toast("خطأ: "+e.message)}
 }
@@ -233,6 +252,61 @@ async function savePrices(){
     PR=out;toast("تم حفظ الأسعار");
   }catch(e){toast("خطأ: "+e.message)}
 }
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function catRows(){return [...document.querySelectorAll("#cats .row")]}
+function catOpts(sel,val){
+  sel.innerHTML="";
+  catRows().forEach(r=>{const n=r.querySelector(".cn").value.trim();if(!n)return;const o=document.createElement("option");o.value=r.dataset.id;o.textContent=n;sel.appendChild(o)});
+  sel.value=val||"";if(!sel.value&&sel.options.length)sel.selectedIndex=0;
+}
+function refreshCats(){document.querySelectorAll("#prods .pc").forEach(s=>catOpts(s,s.value))}
+function rowCat(c){
+  c=c||{id:uid("c"),name:""};
+  const d=document.createElement("div");d.className="row";d.dataset.id=c.id;
+  d.innerHTML='<input type="text" class="cn" placeholder="اسم القسم"><button class="d">حذف</button>';
+  d.querySelector(".cn").value=c.name;
+  d.querySelector(".cn").addEventListener("change",refreshCats);
+  d.querySelector(".d").onclick=()=>{d.remove();refreshCats()};
+  $("cats").appendChild(d);refreshCats();
+}
+function rowProd(p){
+  p=p||{id:uid("p"),cat:"",name:"",price:"",old:"",img:"",desc:"",available:true,hot:false};
+  const d=document.createElement("div");d.className="row";d.dataset.id=p.id;d.style.cssText="flex-direction:column;align-items:stretch;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px";
+  d.innerHTML='<div class="g2"><input type="text" class="pn2" placeholder="اسم المنتج"><select class="pc"></select></div><div class="g2"><input type="number" class="pp2" placeholder="السعر"><input type="number" class="po2" placeholder="السعر قبل الخصم (اختياري)"></div><input type="text" class="pi2" placeholder="رابط الصورة (اختياري)"><textarea class="pd2" placeholder="وصف المنتج" style="min-height:60px"></textarea><div class="sw"><input type="checkbox" class="pa2"><span>متوفر</span><input type="checkbox" class="ph2" style="margin-right:14px"><span>جديد</span><button class="d" style="margin-right:auto">حذف المنتج</button></div>';
+  d.querySelector(".pn2").value=p.name||"";d.querySelector(".pp2").value=p.price||"";d.querySelector(".po2").value=p.old||"";d.querySelector(".pi2").value=p.img||"";d.querySelector(".pd2").value=p.desc||"";
+  d.querySelector(".pa2").checked=p.available!==false;d.querySelector(".ph2").checked=!!p.hot;
+  catOpts(d.querySelector(".pc"),p.cat);
+  d.querySelector(".d").onclick=()=>d.remove();
+  $("prods").appendChild(d);
+}
+let ST={};
+async function loadStore(){
+  try{ST=await getFile("app","store.json")}catch(e){ST={};if(!/404/.test(e.message))throw e}
+  $("stName").value=ST.name||"";$("stPhone").value=ST.phone||"";$("stCur").value=ST.currency||"";$("stShare").value=ST.share_link||"";
+  const D=ST.delivery||{};$("dvOn").checked=!!D.on;$("dvPrice").value=D.price||"";$("dvFree").value=D.free_over||"";$("dvNote").value=D.note||"";
+  $("cats").innerHTML="";$("prods").innerHTML="";
+  (ST.categories||[]).forEach(rowCat);
+  (ST.products||[]).forEach(rowProd);
+}
+async function saveStore(){
+  try{
+    const phone=$("stPhone").value.trim();
+    if(phone&&!/^0\d{9,11}$/.test(phone)){toast("رقم غير صحيح (يبدأ بـ 0)");return}
+    const categories=catRows().map(r=>({id:r.dataset.id,name:r.querySelector(".cn").value.trim()})).filter(c=>c.name);
+    const products=[...document.querySelectorAll("#prods > .row")].map(r=>({
+      id:r.dataset.id,cat:r.querySelector(".pc").value,name:r.querySelector(".pn2").value.trim(),
+      price:r.querySelector(".pp2").value.trim(),old:r.querySelector(".po2").value.trim(),img:r.querySelector(".pi2").value.trim(),
+      desc:r.querySelector(".pd2").value.trim(),available:r.querySelector(".pa2").checked,hot:r.querySelector(".ph2").checked
+    })).filter(p=>p.name);
+    if(products.some(p=>!p.price)){toast("كل منتج لازم يكون له سعر");return}
+    const out={name:$("stName").value.trim()||"المتجر",phone:phone||"07711608207",currency:$("stCur").value.trim()||"د.ع",share_link:$("stShare").value.trim(),
+      delivery:{on:$("dvOn").checked,price:Number($("dvPrice").value)||0,free_over:Number($("dvFree").value)||0,note:$("dvNote").value.trim()},
+      categories,products};
+    await putFile("app","store.json",out,"panel: update store");
+    ST=out;toast("تم حفظ المتجر. يوصل للمستخدمين خلال دقائق.");
+  }catch(e){toast("خطأ: "+e.message)}
+}
+
 loadAll();
 </script>
 </body>
