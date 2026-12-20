@@ -124,15 +124,11 @@ button.d{color:#ff6b6b}
 </section>
 
 <section id="extSec">
-  <h2>👑 VIP • ⚽ المباريات • 👥 المشتركين</h2>
+  <h2>👑 اشتراكات VIP</h2>
   <label>مشتركو VIP (اسم حساب IPTV، واحد بكل سطر)</label>
   <textarea id="vipUsers"></textarea>
   <label>سعر الاشتراك (يظهر للمستخدم)</label>
   <input type="text" id="vipPrice" placeholder="مثال: 5000 د.ع شهرياً">
-  <label>رابط قاعدة Firebase للمشتركين (Realtime Database)</label>
-  <input type="text" id="fbDb" placeholder="https://اسم-المشروع-default-rtdb.firebaseio.com">
-  <label>دوريات المباريات (سطر: رمز الدوري|الاسم) مثل eng.1 أو ksa.1 من ESPN. اتركه فارغ للافتراضي</label>
-  <textarea id="leagues" placeholder="eng.1|الدوري الإنجليزي&#10;ksa.1|الدوري السعودي"></textarea>
   <div style="margin-top:10px"><button class="p" onclick="saveExt()">حفظ ونشر</button></div>
   <h2 style="margin-top:18px">🎬 محتوى VIP الحصري (vip.json)</h2>
   <div id="vips"></div>
@@ -391,8 +387,6 @@ function rowVip(x={}){const d=document.createElement("div");d.className="row";d.
  $("vips").appendChild(d)}
 async function loadExt(){
   $("vipUsers").value=(CFG.vip||[]).join("\n");$("vipPrice").value=CFG.vip_price||"";
-  $("fbDb").value=(CFG.firebase&&CFG.firebase.db)||"";
-  $("leagues").value=(CFG.leagues||[]).map(l=>l.id+"|"+l.name).join("\n");
 }
 async function loadVipList(){
   $("vips").innerHTML="";
@@ -413,12 +407,9 @@ function addEp(d,e){
  box.appendChild(r)}
 async function saveExt(){
   try{
-    const db=$("fbDb").value.trim().replace(/\/+$/,"");
-    if(db&&!/^https:\/\/.+/.test(db)){toast("رابط Firebase لازم يبدأ بـ https");return}
-    const leagues=lines($("leagues").value).map(l=>{const a=l.split("|");return {id:a[0].trim(),name:(a[1]||a[0]).trim()}}).filter(l=>/^[\w.\-]+$/.test(l.id));
     const cur=await getFile("app","config.json");
-    const cfg={...cur,vip:lines($("vipUsers").value),vip_price:$("vipPrice").value.trim(),firebase:{db},leagues};
-    await putFile("app","config.json",cfg,"panel: vip/firebase/leagues");
+    const cfg={...cur,vip:lines($("vipUsers").value),vip_price:$("vipPrice").value.trim()};
+    await putFile("app","config.json",cfg,"panel: vip users");
     CFG=cfg;toast("تم الحفظ. يوصل للمستخدمين خلال دقائق.");
   }catch(e){toast("خطأ: "+e.message)}
 }
