@@ -12,7 +12,7 @@ html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"
 body{background:radial-gradient(1200px 600px at 80% -10%,#0f3b27 0%,var(--bg) 60%);min-height:100vh;padding-bottom:40px}
 button,a,input,select,textarea{font:inherit;color:inherit}
 button,a.b{cursor:pointer;outline:none}
-:focus-visible,button:focus,a:focus,input:focus,textarea:focus{outline:4px solid var(--g)!important;outline-offset:2px}
+button:focus,a:focus,input:focus,textarea:focus{outline:4px solid var(--g)!important;outline-offset:2px}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(7,21,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header h1{margin:0;font-size:20px;flex:1}
 .cartb{position:relative;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:9px 16px;font-weight:700}
@@ -26,8 +26,9 @@ header h1{margin:0;font-size:20px;flex:1}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:14px 16px}
 .card{display:block;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;transition:transform .12s,box-shadow .12s}
 .card:focus,.card:hover{transform:scale(1.06);box-shadow:0 8px 26px rgba(46,204,113,.28);position:relative;z-index:2}
-.img{aspect-ratio:1/1;background:#0a1f15;display:grid;place-items:center;font-size:44px;position:relative}
-.img img{width:100%;height:100%;object-fit:cover}
+.img{height:0;padding-top:100%;background:#0a1f15;font-size:44px;position:relative;overflow:hidden}
+.img>span.ic{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
+.img img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
 .tag{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
 .tag.hot{background:var(--g);color:#05210f}
 .info{padding:10px 12px 12px}
@@ -35,9 +36,9 @@ header h1{margin:0;font-size:20px;flex:1}
 .pr{margin-top:6px;color:var(--g);font-weight:800}
 .pr s{color:var(--mut);font-weight:400;font-size:12px;margin-right:6px}
 .empty,.err{text-align:center;color:var(--mut);padding:50px 20px}
-.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px}
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px}
 .ov.on{display:flex}
-.mod{width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#10321f,#0a2216);border:1px solid var(--g);border-radius:22px;padding:16px}
+.mod{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:linear-gradient(160deg,#10321f,#0a2216);border:1px solid var(--g);border-radius:22px;padding:16px}
 .mod h2{margin:0 0 10px;font-size:18px}
 .big{width:100%;max-height:240px;object-fit:contain;border-radius:14px;background:#0a1f15;display:block;margin-bottom:10px}
 .ph{height:150px;display:grid;place-items:center;font-size:64px;background:#0a1f15;border-radius:14px;margin-bottom:10px}
@@ -57,6 +58,9 @@ header h1{margin:0;font-size:20px;flex:1}
 .tot div{display:flex;justify-content:space-between;margin:4px 0}
 .tot .g{font-size:18px;font-weight:800;color:var(--g)}
 .f input,.f textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:5px 0}
+.row>*{margin:4px}
+.qty>*{margin:0 5px}
+.ci>*{margin:0 4px}
 .note{color:var(--mut);font-size:12.5px}
 </style>
 </head>
@@ -106,7 +110,7 @@ function draw(){
   if(!L.length){$("list").innerHTML='<div class="empty">'+(S.products.length?"لا توجد نتائج.":"لا توجد منتجات حالياً.")+'</div>';return}
   $("list").innerHTML='<div class="grid">'+L.map(p=>{
     const off=p.available===false;
-    return '<button class="card" onclick="openP(\''+esc(p.id)+'\')"><div class="img">'+(p.img?'<img loading="lazy" src="'+esc(p.img)+'" alt="" onerror="this.remove()">':'🛍')+(off?'<span class="tag">نفد</span>':(p.hot?'<span class="tag hot">جديد</span>':''))+'</div><div class="info"><div class="nm">'+esc(p.name)+'</div><div class="pr">'+money(num(p.price))+(num(p.old)>num(p.price)?'<s>'+money(num(p.old))+'</s>':'')+'</div></div></button>';
+    return '<button class="card" onclick="openP(\''+esc(p.id)+'\')"><div class="img">'+'<span class="ic">🛍</span>'+(p.img?'<img loading="lazy" src="'+esc(p.img)+'" alt="" onerror="this.remove()">':'')+(off?'<span class="tag">نفد</span>':(p.hot?'<span class="tag hot">جديد</span>':''))+'</div><div class="info"><div class="nm">'+esc(p.name)+'</div><div class="pr">'+money(num(p.price))+(num(p.old)>num(p.price)?'<s>'+money(num(p.old))+'</s>':'')+'</div></div></button>';
   }).join("")+'</div>';
 }
 function show(ov,on){$(ov).classList.toggle("on",on)}
@@ -123,7 +127,7 @@ function openP(id){
   (off?'<div class="err" style="padding:14px">هذا المنتج غير متوفر حالياً</div>':'<div class="row"><span>الكمية</span><div class="qty"><button onclick="pq(-1)">−</button><b id="pq">1</b><button onclick="pq(1)">+</button></div></div><div class="row"><button class="b p" onclick="addCart()">🛒 أضف للسلة</button><a class="b w" id="ord" href="#">📲 اطلب عبر واتساب</a></div>')+
   '<div class="row"><a class="b" id="shr" href="#">↗ شارك المنتج عبر واتساب</a><button class="b x" onclick="closeM()">إغلاق</button></div>';
   show("ovP",true);push("p");upd();
-  const f=$("modP").querySelector("button,a");if(f)f.focus();
+  const f=$("modP").querySelector(".b.p")||$("modP").querySelector("button,a");if(f)f.focus();
 }
 function pq(d){CUR.q=Math.max(1,Math.min(99,CUR.q+d));$("pq").textContent=CUR.q;upd()}
 function upd(){
@@ -146,11 +150,11 @@ function openCart(){
     h+='<div class="tot"><div><span>المجموع</span><span>'+money(sub)+'</span></div>'+(d.on?'<div><span>التوصيل</span><span>'+dt+'</span></div>':'')+'<div class="g"><span>الإجمالي</span><span>'+money(sub+dv)+'</span></div></div>';
     if(d.on&&d.note)h+='<div class="note">'+esc(d.note)+'</div>';
     h+='<div class="f"><input id="cn" placeholder="الاسم" value="'+esc(localStorage.getItem("mx_cn")||"")+'"><input id="ca" placeholder="العنوان (للتوصيل)" value="'+esc(localStorage.getItem("mx_ca")||"")+'"></div>';
-    h+='<div class="row"><a class="b w" id="send" href="#" onclick="return sendOrder(event)">📲 إرسال الطلب عبر واتساب</a><button class="b x" onclick="showQR()">📷 باركود</button><button class="b x" onclick="clr()">إفراغ</button><button class="b x" onclick="closeM()">إغلاق</button></div>';
+    h+='<div class="row"><a class="b w" id="send" href="#" onclick="return sendOrder(event)">✅ تأكيد الطلب</a><button class="b x" onclick="clr()">إفراغ</button><button class="b x" onclick="closeM()">إغلاق</button></div>';
     window.__tot={sub,dv,ids};
   }
   $("modC").innerHTML=h;show("ovC",true);if(OPEN!=="c")push("c");
-  const f=$("modC").querySelector("button,a,input");if(f)f.focus();
+  const f=$("send")||$("modC").querySelector("button,a,input");if(f)f.focus();
 }
 function cq(k,d){CART[k]=(CART[k]||0)+d;if(CART[k]<=0)delete CART[k];save();cnt();openCart()}
 function clr(){CART={};save();cnt();openCart()}
