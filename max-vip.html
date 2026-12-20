@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VIP - MAX TV PRO</title>
+<style>
+:root{--bg:#07150f;--card:#0f2a1d;--line:#1f5a3b;--g:#2ecc71;--g2:#1fa85a;--txt:#eafaf1;--mut:#9fc9b2;--gold:#f1c40f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+body{background:radial-gradient(1200px 600px at 80% -10%,#0f3b27 0%,var(--bg) 60%);min-height:100vh;padding-bottom:40px}
+button,.c{font:inherit;color:inherit;cursor:pointer;outline:none}
+button:focus,.c:focus{outline:4px solid var(--g)!important;outline-offset:2px;transform:scale(1.04)}
+header{position:sticky;top:0;z-index:5;padding:12px 16px;background:rgba(7,21,15,.94);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+header h1{margin:0;font-size:20px;flex:1;color:var(--gold)}
+input{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:8px 12px;font:inherit;width:150px}
+.chips{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 18px}
+.chip.on{background:linear-gradient(135deg,var(--g2),#0d6b3b);border-color:var(--g);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:6px 16px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative;transition:transform .12s}
+.c img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#0a1f15}
+.c .n{padding:6px 8px;font-size:12.5px;line-height:1.3;height:44px;overflow:hidden}
+.c .ex{position:absolute;top:6px;right:6px;background:var(--gold);color:#000;font-size:11px;font-weight:800;border-radius:8px;padding:2px 8px}
+.msg{text-align:center;color:var(--mut);padding:36px 20px}
+.pay{max-width:480px;margin:40px auto;padding:24px;background:var(--card);border:1px solid var(--gold);border-radius:22px;text-align:center}
+.pay h2{color:var(--gold);margin:0 0 8px}
+.pay p{color:var(--mut);line-height:1.8}
+.btn{display:inline-block;border:0;border-radius:14px;padding:12px 24px;background:linear-gradient(135deg,var(--g2),#0d6b3b);font-weight:800;color:#fff}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sh{background:#0b2016;border-top:2px solid var(--g);border-radius:22px 22px 0 0;width:100%;max-width:640px;max-height:85vh;overflow:auto;padding:16px}
+.sh h3{margin:0 0 6px}
+.sh p{color:var(--mut);font-size:13px;line-height:1.7}
+.row{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
+.ep{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
+select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit}
+</style>
+</head>
+<body>
+<header><h1>👑 VIP</h1><input id="q" placeholder="بحث..." oninput="draw()"></header>
+<div id="app"><div class="msg">جاري التحميل...</div></div>
+<div class="ov" id="ov" onclick="if(event.target===this)closeSh()"><div class="sh" id="sh"></div></div>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RAW="https://raw.githubusercontent.com/ali1990132-ctrl/Kara-Pro-IPTV/max-show-tv-update/";
+let CFG={},USER="",TAB="ex",VOD=[],SER=[],EX=[];
+const hasMX=!!window.MX;
+function safe(f,d){try{return JSON.parse(f())}catch(e){return d}}
+function isVip(){
+  const l=(CFG.vip||[]).map(x=>String(x).trim().toLowerCase());
+  return !!USER&&l.indexOf(USER.toLowerCase())>=0;
+}
+function pay(){
+  const ph=(CFG.phone||"").replace(/\D/g,"");
+  const price=CFG.vip_price||"";
+  const msg=encodeURIComponent("اريد تفعيل اشتراك VIP لحسابي: "+USER);
+  $("app").innerHTML='<div class="pay"><h2>👑 اشتراك VIP</h2><p>أحدث الأفلام والمسلسلات + محتوى حصري يتم رفعه باستمرار.<br>'+(price?'<b>السعر: '+esc(price)+'</b><br>':'')+'اسم حسابك: <b>'+esc(USER||"غير معروف")+'</b></p>'+(ph?'<a class="btn" id="wa" href="https://wa.me/'+ph+'?text='+msg+'">تفعيل عبر واتساب</a>':'<p>تواصل مع الدعم للتفعيل.</p>')+'</div>';
+  const w=$("wa");if(w)w.focus();
+}
+function shell(){
+  $("app").innerHTML='<div class="chips"><button class="chip" id="t_ex" onclick="tab(\'ex\')">حصري</button><button class="chip" id="t_mv" onclick="tab(\'mv\')">أفلام جديدة</button><button class="chip" id="t_sr" onclick="tab(\'sr\')">مسلسلات جديدة</button></div><div id="list"></div>';
+  tab(TAB);
+}
+function tab(t){
+  TAB=t;["ex","mv","sr"].forEach(k=>$("t_"+k).className="chip"+(k===t?" on":""));
+  draw();
+}
+function items(){
+  if(TAB==="ex")return EX.map(x=>({kind:"ex",id:x.id,name:x.title,img:x.poster,add:0,x}));
+  if(TAB==="mv")return VOD.map(x=>({kind:"mv",id:x.stream_id,name:x.name,img:x.stream_icon,add:+x.added||0,ext:x.container_extension||"mp4"}));
+  return SER.map(x=>({kind:"sr",id:x.series_id,name:x.name,img:x.cover,add:+x.last_modified||0}));
+}
+function draw(){
+  if(!$("list"))return;
+  let a=items();
+  const q=$("q").value.trim().toLowerCase();
+  if(q)a=a.filter(x=>String(x.name||"").toLowerCase().indexOf(q)>=0);
+  if(TAB!=="ex")a.sort((x,y)=>y.add-x.add);
+  a=a.slice(0,q?120:60);
+  if(!a.length){$("list").innerHTML='<div class="msg">'+(TAB==="ex"?"لا يوجد محتوى حصري حالياً.":"لا توجد نتائج.")+'</div>';return}
+  window._a=a;
+  $("list").innerHTML='<div class="grid">'+a.map((x,i)=>'<div class="c" tabindex="0" onclick="open_('+i+')" onkeydown="if(event.keyCode==13)open_('+i+')">'+(x.kind==="ex"?'<span class="ex">حصري</span>':'')+'<img loading="lazy" src="'+esc(x.img||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="n">'+esc(x.name)+'</div></div>').join("")+'</div>';
+}
+function play(u,t){if(hasMX)MX.play(u,t);else window.open(u)}
+function open_(i){
+  const x=window._a[i];
+  if(x.kind==="ex"){
+    const d=x.x;
+    sh('<h3>'+esc(d.title)+'</h3><p>'+esc((d.year?d.year+" • ":"")+(d.desc||""))+'</p><div class="row"><button class="btn" id="pl">▶ تشغيل</button><button class="chip" onclick="closeSh()">إغلاق</button></div>');
+    $("pl").onclick=()=>play(d.url,d.title);$("pl").focus();
+  }else if(x.kind==="mv"){
+    sh('<h3>'+esc(x.name)+'</h3><div class="row"><button class="btn" id="pl">▶ تشغيل</button><button class="chip" onclick="closeSh()">إغلاق</button></div>');
+    $("pl").onclick=()=>play(MX.vurl(String(x.id),x.ext),x.name);$("pl").focus();
+  }else{
+    sh('<h3>'+esc(x.name)+'</h3><div class="msg">جاري التحميل...</div>');
+    let info={};try{info=JSON.parse(MX.sinfo(String(x.id)))}catch(e){}
+    const eps=info.episodes||{};const keys=Object.keys(eps).sort((a,b)=>a-b);
+    if(!keys.length){sh('<h3>'+esc(x.name)+'</h3><div class="msg">لا توجد حلقات.</div><button class="chip" onclick="closeSh()">إغلاق</button>');return}
+    let h='<h3>'+esc(x.name)+'</h3><div class="row"><select id="sn" onchange="eps()">'+keys.map(k=>'<option value="'+esc(k)+'">الموسم '+esc(k)+'</option>').join("")+'</select><button class="chip" onclick="closeSh()">إغلاق</button></div><div id="el"></div>';
+    sh(h);window._eps=eps;window._sn=x.name;eps_();$("sn").focus();
+  }
+}
+function eps(){eps_()}
+function eps_(){
+  const s=$("sn").value,l=window._eps[s]||[];
+  $("el").innerHTML=l.map((e,i)=>'<button class="ep" onclick="pe('+i+')">'+esc((e.episode_num||i+1)+" - "+(e.title||"حلقة"))+'</button>').join("");
+}
+function pe(i){const s=$("sn").value,e=window._eps[s][i];play(MX.eurl(String(e.id),e.container_extension||"mp4"),window._sn+" - "+(e.title||""))}
+function sh(h){$("sh").innerHTML=h;$("ov").className="ov on"}
+function closeSh(){$("ov").className="ov"}
+document.addEventListener("keydown",e=>{if(e.keyCode===4||e.keyCode===27){if($("ov").className.indexOf("on")>=0){closeSh();e.preventDefault()}}});
+async function init(){
+  if(hasMX){CFG=safe(()=>MX.cfg(),{});USER=MX.user()||""}
+  else{try{CFG=await (await fetch(RAW+"config.json?"+Date.now())).json()}catch(e){}}
+  if(!isVip()){pay();return}
+  try{EX=await (await fetch(RAW+"vip.json?"+Date.now())).json();if(!Array.isArray(EX))EX=EX.items||[]}catch(e){EX=[]}
+  shell();
+  setTimeout(()=>{VOD=safe(()=>MX.vod(),[]);if(!Array.isArray(VOD))VOD=[];SER=safe(()=>MX.series(),[]);if(!Array.isArray(SER))SER=[];draw()},50);
+}
+init();
+</script>
+</body>
+</html>

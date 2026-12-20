@@ -122,6 +122,23 @@ button.d{color:#ff6b6b}
   <div style="margin-top:12px"><button class="p" onclick="savePrices()">حفظ الأسعار (prices.json)</button></div>
 </section>
 
+<section id="extSec">
+  <h2>👑 VIP • ⚽ المباريات • 👥 المشتركين</h2>
+  <label>مشتركو VIP (اسم حساب IPTV، واحد بكل سطر)</label>
+  <textarea id="vipUsers"></textarea>
+  <label>سعر الاشتراك (يظهر للمستخدم)</label>
+  <input type="text" id="vipPrice" placeholder="مثال: 5000 د.ع شهرياً">
+  <label>رابط قاعدة Firebase للمشتركين (Realtime Database)</label>
+  <input type="text" id="fbDb" placeholder="https://اسم-المشروع-default-rtdb.firebaseio.com">
+  <label>دوريات المباريات (سطر: رقم الدوري|الاسم) من TheSportsDB. اتركه فارغ للافتراضي</label>
+  <textarea id="leagues" placeholder="4328|الدوري الإنجليزي&#10;4335|الدوري الإسباني"></textarea>
+  <div style="margin-top:10px"><button class="p" onclick="saveExt()">حفظ ونشر</button></div>
+  <h2 style="margin-top:18px">🎬 محتوى VIP الحصري (vip.json)</h2>
+  <div id="vips"></div>
+  <button onclick="rowVip()">+ فيلم/مسلسل حصري</button>
+  <div style="margin-top:12px"><button class="p" onclick="saveVip()">حفظ المحتوى الحصري</button></div>
+</section>
+
 <section id="storeSec">
   <h2>🛍 المتجر (store.json)</h2>
   <div class="g2"><div><label>اسم المتجر</label><input type="text" id="stName" placeholder="المتجر"></div><div><label>رقم واتساب الطلبات (يبدأ بـ 0)</label><input type="text" id="stPhone" placeholder="07711608207"></div></div>
@@ -202,6 +219,7 @@ async function loadAll(){
     (PR.plans||[]).forEach(x=>rowPlan(x.name,x.price));
     (PR.payment||[]).forEach(x=>rowPay(typeof x==="string"?x:(x.name||"")));
     await loadStore();
+    await loadExt();
     toast("تم تحميل البيانات");
   }catch(e){toast("خطأ: "+e.message)}
 }
@@ -222,6 +240,7 @@ async function saveConfig(){
     const sig=JSON.stringify([ad.title,ad.text,ad.image,ad.url,ad.button]);
     ad.id=(sig!==oa.sig)?String(Date.now()):(oa.id||"1");ad.sig=sig;
     const cfg={
+      ...CFG,
       phone:phone||"07711608207",
       ad,
       messages:msgs,
@@ -304,6 +323,36 @@ async function saveStore(){
       categories,products};
     await putFile("app","store.json",out,"panel: update store");
     ST=out;toast("تم حفظ المتجر. يوصل للمستخدمين خلال دقائق.");
+  }catch(e){toast("خطأ: "+e.message)}
+}
+
+function rowVip(x={}){const d=document.createElement("div");d.className="row";d.style.flexWrap="wrap";d.dataset.id=x.id||String(Date.now()+Math.random()*1000|0);
+ d.innerHTML='<input type="text" class="vt" placeholder="العنوان"><input type="text" class="vy" placeholder="السنة" style="max-width:90px"><input type="text" class="vp" placeholder="رابط البوستر"><input type="text" class="vu" placeholder="رابط التشغيل (mp4/m3u8)"><input type="text" class="vd" placeholder="الوصف"><button class="d" onclick="this.parentNode.remove()">حذف</button>';
+ d.querySelector(".vt").value=x.title||"";d.querySelector(".vy").value=x.year||"";d.querySelector(".vp").value=x.poster||"";d.querySelector(".vu").value=x.url||"";d.querySelector(".vd").value=x.desc||"";$("vips").appendChild(d)}
+async function loadExt(){
+  $("vipUsers").value=(CFG.vip||[]).join("\n");$("vipPrice").value=CFG.vip_price||"";
+  $("fbDb").value=(CFG.firebase&&CFG.firebase.db)||"";
+  $("leagues").value=(CFG.leagues||[]).map(l=>l.id+"|"+l.name).join("\n");
+  $("vips").innerHTML="";
+  let V=[];try{V=await getFile("app","vip.json")}catch(e){if(!/404/.test(e.message))throw e}
+  (Array.isArray(V)?V:[]).forEach(rowVip);
+}
+async function saveExt(){
+  try{
+    const db=$("fbDb").value.trim().replace(/\/+$/,"");
+    if(db&&!/^https:\/\/.+/.test(db)){toast("رابط Firebase لازم يبدأ بـ https");return}
+    const leagues=lines($("leagues").value).map(l=>{const a=l.split("|");return {id:a[0].trim(),name:(a[1]||a[0]).trim()}}).filter(l=>/^\d+$/.test(l.id));
+    const cur=await getFile("app","config.json");
+    const cfg={...cur,vip:lines($("vipUsers").value),vip_price:$("vipPrice").value.trim(),firebase:{db},leagues};
+    await putFile("app","config.json",cfg,"panel: vip/firebase/leagues");
+    CFG=cfg;toast("تم الحفظ. يوصل للمستخدمين خلال دقائق.");
+  }catch(e){toast("خطأ: "+e.message)}
+}
+async function saveVip(){
+  try{
+    const l=[...document.querySelectorAll("#vips > .row")].map(r=>({id:r.dataset.id,type:"movie",title:r.querySelector(".vt").value.trim(),year:r.querySelector(".vy").value.trim(),poster:r.querySelector(".vp").value.trim(),url:r.querySelector(".vu").value.trim(),desc:r.querySelector(".vd").value.trim()})).filter(x=>x.title&&x.url);
+    await putFile("app","vip.json",l,"panel: vip content");
+    toast("تم حفظ المحتوى الحصري");
   }catch(e){toast("خطأ: "+e.message)}
 }
 
