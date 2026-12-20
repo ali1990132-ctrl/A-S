@@ -82,7 +82,7 @@ function draw(){
   a=a.slice(0,q?120:60);
   if(!a.length){$("list").innerHTML='<div class="msg">'+(TAB==="ex"?"لا يوجد محتوى حصري حالياً.":"لا توجد نتائج.")+'</div>';return}
   window._a=a;
-  $("list").innerHTML='<div class="grid">'+a.map((x,i)=>'<div class="c" tabindex="0" onclick="open_('+i+')" onkeydown="if(event.keyCode==13)open_('+i+')">'+(x.kind==="ex"?'<span class="ex">حصري</span>':'')+(isVip()?'':'<span class="ex" style="left:6px;right:auto;background:#000a;color:#f1c40f;font-size:16px">🔒</span>')+'<img loading="lazy" src="'+esc(x.img||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="n">'+esc(x.name)+'</div></div>').join("")+'</div>';
+  $("list").innerHTML='<div class="grid">'+a.map((x,i)=>'<div class="c" tabindex="0" onclick="open_('+i+')" onkeydown="if(event.keyCode==13)open_('+i+')">'+(x.kind==="ex"?'<span class="ex">حصري</span>':'')+(x.kind==="ex"&&(x.x.type==="series"||x.x.free)?'<span class="ex" style="left:6px;right:auto;background:#1fa85a;color:#fff;font-size:12px">'+(x.x.type==="series"?'الحلقة 1 مجانية':'مجاني')+'</span>':(isVip()?'':'<span class="ex" style="left:6px;right:auto;background:#000a;color:#f1c40f;font-size:16px">🔒</span>'))+'<img loading="lazy" src="'+esc(x.img||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="n">'+esc(x.name)+'</div></div>').join("")+'</div>';
 }
 function ytid(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m?m[1]:""}
 function play(u,t){
@@ -92,7 +92,12 @@ function play(u,t){
 }
 function open_(i){
   const x=window._a[i];
-  if(!isVip()){lockSheet();return}
+  if(x.kind==="ex"&&x.x.type==="series"){
+    const d=x.x,E=d.eps||[];window._ex=E;window._exn=d.title;
+    sh('<h3>'+esc(d.title)+'</h3><p>'+esc((d.year?d.year+" • ":"")+(d.desc||""))+'</p><div id="el">'+E.map((e,j)=>'<button class="ep" onclick="xe('+j+')">'+((e.free||isVip())?'▶ ':'🔒 ')+esc(e.t||("حلقة "+(j+1)))+(e.free?' <small style="color:#2ecc71">مجانية</small>':'')+'</button>').join("")+'</div><div class="row"><button class="chip" onclick="closeSh()">إغلاق</button></div>');
+    return;
+  }
+  if(!isVip()&&!(x.kind==="ex"&&x.x.free)){lockSheet();return}
   if(x.kind==="ex"){
     const d=x.x;
     sh('<h3>'+esc(d.title)+'</h3><p>'+esc((d.year?d.year+" • ":"")+(d.desc||""))+'</p><div class="row"><button class="btn" id="pl">▶ تشغيل</button><button class="chip" onclick="closeSh()">إغلاق</button></div>');
@@ -109,6 +114,7 @@ function open_(i){
     sh(h);window._eps=eps;window._sn=x.name;eps_();$("sn").focus();
   }
 }
+function xe(j){const e=window._ex[j];if(!e.free&&!isVip()){lockSheet();return}play(e.u,window._exn+" - "+(e.t||""))}
 function eps(){eps_()}
 function eps_(){
   const s=$("sn").value,l=window._eps[s]||[];

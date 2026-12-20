@@ -374,14 +374,30 @@ async function saveStore(){
 }
 
 function rowVip(x={}){const d=document.createElement("div");d.className="row";d.style.cssText="flex-direction:column;align-items:stretch;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;gap:6px";d.dataset.id=x.id||String(Date.now()+Math.random()*1000|0);
- d.innerHTML='<div class="g2"><input type="text" class="vt" placeholder="العنوان"><input type="text" class="vy" placeholder="السنة"></div><input type="text" class="vd" placeholder="الوصف (اختياري)"><div class="g2"><input type="text" class="vp" placeholder="رابط البوستر (يتعبأ تلقائياً)"><button type="button" class="ubp">🖼 بوستر من المعرض</button></div><div class="g2"><input type="text" class="vu" placeholder="رابط يوتيوب أو رابط فيديو (mp4/m3u8)"><button type="button" class="ubv">🎞 فيديو من المعرض</button></div><input type="file" class="fp" accept="image/*" style="display:none"><input type="file" class="fv" accept="video/*" style="display:none"><div class="note vs"></div><button class="d" onclick="this.parentNode.remove()">حذف</button>';
+ d.innerHTML='<div class="g2"><input type="text" class="vt" placeholder="العنوان"><input type="text" class="vy" placeholder="السنة"></div><div class="g2"><select class="vk"><option value="movie">🎬 فيلم</option><option value="series">📺 مسلسل (حلقات)</option></select><select class="vf"><option value="0">💰 مدفوع (لمشتركي VIP)</option><option value="1">🆓 مجاني للجميع</option></select></div><input type="text" class="vd" placeholder="الوصف (اختياري)"><div class="g2"><input type="text" class="vp" placeholder="رابط البوستر (يتعبأ تلقائياً)"><button type="button" class="ubp">🖼 بوستر من المعرض</button></div><div class="mvbox"><div class="g2"><input type="text" class="vu" placeholder="رابط يوتيوب أو رابط فيديو (mp4/m3u8)"><button type="button" class="ubv">🎞 فيديو من المعرض</button></div></div><div class="srbox" style="display:none"><div class="note">الحلقات: الحلقة الأولى مجانية افتراضياً وبقية الحلقات مدفوعة، تقدر تغيّر لكل حلقة.</div><div class="eps"></div><button type="button" class="adde">+ حلقة</button></div><input type="file" class="fp" accept="image/*" style="display:none"><input type="file" class="fv" accept="video/*" style="display:none"><div class="note vs"></div><button class="d" onclick="this.parentNode.remove()">حذف</button>';
  d.querySelector(".vt").value=x.title||"";d.querySelector(".vy").value=x.year||"";d.querySelector(".vp").value=x.poster||"";d.querySelector(".vu").value=x.url||"";d.querySelector(".vd").value=x.desc||"";
- const st=d.querySelector(".vs"),fp=d.querySelector(".fp"),fv=d.querySelector(".fv");
+ const st=d.querySelector(".vs"),fp=d.querySelector(".fp"),fv=d.querySelector(".fv"),vk=d.querySelector(".vk");
+ vk.value=x.type==="series"?"series":"movie";d.querySelector(".vf").value=x.free?"1":"0";
+ const sync=()=>{const s=vk.value==="series";d.querySelector(".mvbox").style.display=s?"none":"";d.querySelector(".srbox").style.display=s?"":"none";d.querySelector(".vf").style.display=s?"none":""};
+ vk.onchange=()=>{sync();if(vk.value==="series"&&!d.querySelector(".eps").children.length)addEp(d)};sync();
  d.querySelector(".ubp").onclick=()=>fp.click();
  d.querySelector(".ubv").onclick=()=>fv.click();
+ d.querySelector(".adde").onclick=()=>addEp(d);
+ (x.eps||[]).forEach(e=>addEp(d,e));
  fp.onchange=async()=>{const f=fp.files[0];if(!f)return;st.textContent="جاري رفع البوستر...";try{d.querySelector(".vp").value=await uploadImg(f,"vip"+d.dataset.id);st.textContent="تم رفع البوستر ✓"}catch(e){st.textContent="فشل: "+e.message}fp.value=""};
  fv.onchange=async()=>{const f=fv.files[0];if(!f)return;try{d.querySelector(".vu").value=await uploadVideo(f,d.dataset.id,m=>st.textContent=m);st.textContent="تم رفع الفيديو ✓ لا تنسَ حفظ المحتوى الحصري"}catch(e){st.textContent="فشل: "+e.message}fv.value=""};
  $("vips").appendChild(d)}
+function addEp(d,e){
+ const box=d.querySelector(".eps"),n=box.children.length+1,r=document.createElement("div");
+ r.className="ep";r.style.cssText="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:6px 0";
+ r.innerHTML='<div class="g2"><input type="text" class="et" placeholder="عنوان الحلقة"><select class="ef"><option value="0">💰 مدفوعة</option><option value="1">🆓 مجانية</option></select></div><div class="g2"><input type="text" class="eu" placeholder="رابط يوتيوب أو فيديو"><button type="button" class="ebv">🎞 فيديو من المعرض</button></div><input type="file" class="efv" accept="video/*" style="display:none"><div class="note es"></div><button type="button" class="d">حذف الحلقة</button>';
+ e=e||{t:"الحلقة "+n,u:"",free:n===1};
+ r.querySelector(".et").value=e.t||"";r.querySelector(".eu").value=e.u||"";r.querySelector(".ef").value=e.free?"1":"0";
+ const f=r.querySelector(".efv"),s=r.querySelector(".es");
+ r.querySelector(".ebv").onclick=()=>f.click();
+ r.querySelector(".d").onclick=()=>r.remove();
+ f.onchange=async()=>{const fl=f.files[0];if(!fl)return;try{r.querySelector(".eu").value=await uploadVideo(fl,d.dataset.id+"e"+(Date.now()%100000),m=>s.textContent=m);s.textContent="تم الرفع ✓ لا تنسَ الحفظ"}catch(er){s.textContent="فشل: "+er.message}f.value=""};
+ box.appendChild(r)}
 async function saveExt(){
   try{
     const db=$("fbDb").value.trim().replace(/\/+$/,"");
@@ -395,7 +411,12 @@ async function saveExt(){
 }
 async function saveVip(){
   try{
-    const l=[...document.querySelectorAll("#vips > .row")].map(r=>({id:r.dataset.id,type:"movie",title:r.querySelector(".vt").value.trim(),year:r.querySelector(".vy").value.trim(),poster:r.querySelector(".vp").value.trim(),url:r.querySelector(".vu").value.trim(),desc:r.querySelector(".vd").value.trim()})).filter(x=>x.title&&x.url);
+    const l=[...document.querySelectorAll("#vips > .row")].map(r=>{
+      const series=r.querySelector(".vk").value==="series";
+      const o={id:r.dataset.id,type:series?"series":"movie",title:r.querySelector(".vt").value.trim(),year:r.querySelector(".vy").value.trim(),poster:r.querySelector(".vp").value.trim(),desc:r.querySelector(".vd").value.trim()};
+      if(series)o.eps=[...r.querySelectorAll(".eps > .ep")].map(e=>({t:e.querySelector(".et").value.trim(),u:e.querySelector(".eu").value.trim(),free:e.querySelector(".ef").value==="1"})).filter(e=>e.u);
+      else{o.url=r.querySelector(".vu").value.trim();o.free=r.querySelector(".vf").value==="1"}
+      return o}).filter(x=>x.title&&(x.type==="series"?x.eps.length:x.url));
     await putFile("app","vip.json",l,"panel: vip content");
     toast("تم حفظ المحتوى الحصري");
   }catch(e){toast("خطأ: "+e.message)}
