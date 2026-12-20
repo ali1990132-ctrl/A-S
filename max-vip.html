@@ -87,6 +87,7 @@ function draw(){
 }
 function ytid(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m?m[1]:""}
 function play(u,t){
+  if(Date.now()-_sht<800)return;
   const y=ytid(u);
   if(y){location.href="https://m.youtube.com/watch?v="+y;return}
   if(hasMX)MX.play(u,t);else window.open(u)
@@ -96,7 +97,7 @@ function open_(i){
   if(x.kind==="ex"&&x.x.type==="series"){
     const d=x.x,E=d.eps||[];window._ex=E;window._exn=d.title;
     sh('<h3>'+esc(d.title)+'</h3><p>'+esc((d.year?d.year+" • ":"")+(d.desc||""))+'</p><div id="el">'+E.map((e,j)=>'<button class="ep" onclick="xe('+j+')">'+((e.free||isVip())?'▶ ':'🔒 ')+esc(e.t||("حلقة "+(j+1)))+(e.free?' <small style="color:#2ecc71">مجانية</small>':'')+'</button>').join("")+'</div><div class="row"><button class="chip" onclick="closeSh()">إغلاق</button></div>');
-    const f0=document.querySelector("#el .ep");if(f0)f0.focus();
+    setTimeout(()=>{const f0=document.querySelector("#el .ep");if(f0)f0.focus()},500);
     return;
   }
   if(!isVip()&&!(x.kind==="ex"&&x.x.free)){lockSheet();return}
@@ -123,7 +124,8 @@ function eps_(){
   $("el").innerHTML=l.map((e,i)=>'<button class="ep" onclick="pe('+i+')">'+esc((e.episode_num||i+1)+" - "+(e.title||"حلقة"))+'</button>').join("");
 }
 function pe(i){const s=$("sn").value,e=window._eps[s][i];play(MX.eurl(String(e.id),e.container_extension||"mp4"),window._sn+" - "+(e.title||""))}
-function sh(h){$("sh").innerHTML=h;$("ov").className="ov on"}
+let _sht=0;
+function sh(h){_sht=Date.now();$("sh").innerHTML=h;$("ov").className="ov on"}
 function closeSh(){$("ov").className="ov"}
 document.addEventListener("keydown",e=>{if(e.keyCode===4||e.keyCode===27){if($("ov").className.indexOf("on")>=0){closeSh();e.preventDefault()}}});
 async function init(){
