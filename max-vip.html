@@ -53,13 +53,13 @@ function isVip(){
   const l=(CFG.vip||[]).map(x=>String(x).trim().toLowerCase());
   return !!USER&&l.indexOf(USER.toLowerCase())>=0;
 }
-function pay(){
+function payBox(){
   const ph=(CFG.phone||"").replace(/\D/g,"");
   const price=CFG.vip_price||"";
   const msg=encodeURIComponent("اريد تفعيل اشتراك VIP لحسابي: "+USER);
-  $("app").innerHTML='<div class="pay"><h2>👑 اشتراك VIP</h2><p>أحدث الأفلام والمسلسلات + محتوى حصري يتم رفعه باستمرار.<br>'+(price?'<b>السعر: '+esc(price)+'</b><br>':'')+'اسم حسابك: <b>'+esc(USER||"غير معروف")+'</b></p>'+(ph?'<a class="btn" id="wa" href="https://wa.me/'+ph+'?text='+msg+'">تفعيل عبر واتساب</a>':'<p>تواصل مع الدعم للتفعيل.</p>')+'</div>';
-  const w=$("wa");if(w)w.focus();
+  return '<div class="pay"><h2>👑 اشتراك VIP</h2><p>أحدث الأفلام والمسلسلات + محتوى حصري يتم رفعه باستمرار.<br>'+(price?'<b>السعر: '+esc(price)+'</b><br>':'')+'اسم حسابك: <b>'+esc(USER||"غير معروف")+'</b></p>'+(ph?'<a class="btn" id="wa" href="https://wa.me/'+ph+'?text='+msg+'">تفعيل عبر واتساب</a>':'<p>تواصل مع الدعم للتفعيل.</p>')+'</div>';
 }
+function lockSheet(){sh(payBox()+'<div class="row"><button class="chip" onclick="closeSh()">إغلاق</button></div>');const w=$("wa");if(w)w.focus()}
 function shell(){
   $("app").innerHTML='<div class="chips"><button class="chip" id="t_ex" onclick="tab(\'ex\')">حصري</button><button class="chip" id="t_mv" onclick="tab(\'mv\')">أفلام جديدة</button><button class="chip" id="t_sr" onclick="tab(\'sr\')">مسلسلات جديدة</button></div><div id="list"></div>';
   tab(TAB);
@@ -82,11 +82,12 @@ function draw(){
   a=a.slice(0,q?120:60);
   if(!a.length){$("list").innerHTML='<div class="msg">'+(TAB==="ex"?"لا يوجد محتوى حصري حالياً.":"لا توجد نتائج.")+'</div>';return}
   window._a=a;
-  $("list").innerHTML='<div class="grid">'+a.map((x,i)=>'<div class="c" tabindex="0" onclick="open_('+i+')" onkeydown="if(event.keyCode==13)open_('+i+')">'+(x.kind==="ex"?'<span class="ex">حصري</span>':'')+'<img loading="lazy" src="'+esc(x.img||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="n">'+esc(x.name)+'</div></div>').join("")+'</div>';
+  $("list").innerHTML='<div class="grid">'+a.map((x,i)=>'<div class="c" tabindex="0" onclick="open_('+i+')" onkeydown="if(event.keyCode==13)open_('+i+')">'+(x.kind==="ex"?'<span class="ex">حصري</span>':'')+(isVip()?'':'<span class="ex" style="left:6px;right:auto;background:#000a;color:#f1c40f;font-size:16px">🔒</span>')+'<img loading="lazy" src="'+esc(x.img||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="n">'+esc(x.name)+'</div></div>').join("")+'</div>';
 }
 function play(u,t){if(hasMX)MX.play(u,t);else window.open(u)}
 function open_(i){
   const x=window._a[i];
+  if(!isVip()){lockSheet();return}
   if(x.kind==="ex"){
     const d=x.x;
     sh('<h3>'+esc(d.title)+'</h3><p>'+esc((d.year?d.year+" • ":"")+(d.desc||""))+'</p><div class="row"><button class="btn" id="pl">▶ تشغيل</button><button class="chip" onclick="closeSh()">إغلاق</button></div>');
@@ -115,7 +116,6 @@ document.addEventListener("keydown",e=>{if(e.keyCode===4||e.keyCode===27){if($("
 async function init(){
   if(hasMX){CFG=safe(()=>MX.cfg(),{});USER=MX.user()||""}
   else{try{CFG=await (await fetch(RAW+"config.json?"+Date.now())).json()}catch(e){}}
-  if(!isVip()){pay();return}
   try{EX=await (await fetch(RAW+"vip.json?"+Date.now())).json();if(!Array.isArray(EX))EX=EX.items||[]}catch(e){EX=[]}
   shell();
   setTimeout(()=>{VOD=safe(()=>MX.vod(),[]);if(!Array.isArray(VOD))VOD=[];SER=safe(()=>MX.series(),[]);if(!Array.isArray(SER))SER=[];draw()},50);

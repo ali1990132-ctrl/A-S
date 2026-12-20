@@ -49,13 +49,13 @@ const $=i=>document.getElementById(i);
 const API="https://www.thesportsdb.com/api/v1/json/3/";
 let LEAGUES=[{id:"4328",name:"الدوري الإنجليزي"},{id:"4335",name:"الدوري الإسباني"},{id:"4332",name:"الدوري الإيطالي"},{id:"4331",name:"الدوري الألماني"},{id:"4334",name:"الدوري الفرنسي"},{id:"4480",name:"دوري الأبطال"},{id:"4668",name:"الدوري السعودي"}];
 try{if(window.MX){const c=JSON.parse(MX.cfg()||"{}");if(Array.isArray(c.leagues)&&c.leagues.length)LEAGUES=c.leagues.map(x=>({id:String(x.id),name:x.name}))}}catch(e){}
-let SEL="all",MODE="next",DATA={next:{},past:{}},TAB="next";
+let ERR="",DAYS={},SEL="all",MODE="next",DATA={next:{},past:{}},TAB="next";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function season(){const d=new Date(),y=d.getFullYear();return d.getMonth()>=6?y+"-"+(y+1):(y-1)+"-"+y}
 async function jget(path,ttl){
   const k="mxm_"+path;
   try{const c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-c.t<ttl)return c.d}catch(e){}
-  const r=await fetch(API+path);if(!r.ok)throw new Error(r.status);
+  let r;try{r=await fetch(API+path)}catch(e){ERR="تعذر الاتصال بالمصدر";throw e}if(!r.ok){ERR="رد المصدر: "+r.status;throw new Error(r.status)}
   const d=await r.json();
   try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d}))}catch(e){}
   return d;
@@ -96,6 +96,25 @@ async function table(lid){
   }
   return null;
 }
+
+function ymd(d){return d.toISOString().slice(0,10)}
+async function loadDays(mode){
+  const out={};for(const l of LEAGUES)out[l.id]=[];
+  const now=Date.now(),n=mode==="next"?7:4;
+  for(let i=0;i<n;i++){
+    const d=new Date(now+(mode==="next"?i:-(i+1))*864e5);
+    try{
+      const j=await jget("eventsday.php?d="+ymd(d)+"&s=Soccer",1800e3);
+      for(const e of (j&&j.events)||[]){if(out[e.idLeague])out[e.idLeague].push(e)}
+    }catch(x){}
+    await sleep(250);
+  }
+  for(const l of LEAGUES){
+    const ev=out[l.id];
+    const tb=(mode==="next"&&ev.length)?await table(l.id):null;
+    DATA[mode][l.id]=ev.map(e=>({e,lg:l.name,pr:mode==="next"?predict(tb,{id:e.idHomeTeam,name:e.strHomeTeam},{id:e.idAwayTeam,name:e.strAwayTeam}):null}));
+  }
+}
 async function loadLeague(lg,mode){
   if(DATA[mode][lg.id])return;
   try{
@@ -133,7 +152,7 @@ function draw(){
   for(const lg of LEAGUES){if(SEL!=="all"&&SEL!==lg.id)continue;all=all.concat(DATA[mode][lg.id]||[])}
   all=all.filter(x=>when(x.e));
   all.sort((a,b)=>mode==="next"?when(a.e)-when(b.e):when(b.e)-when(a.e));
-  if(!all.length){$("out").innerHTML='<div class="msg">لا توجد مباريات حالياً.</div>';return}
+  if(!all.length){$("out").innerHTML='<div class="msg">لا توجد مباريات حالياً.'+(ERR?'<br><small>'+esc(ERR)+'</small>':'')+'</div>';return}
   let h="",last="";
   for(const it of all.slice(0,80)){
     const d=when(it.e),day=fd(d);
@@ -156,6 +175,8 @@ async function run(){
   for(const lg of list){
     if(!DATA[TAB][lg.id]){await loadLeague(lg,TAB);n++;draw();await sleep(250)}
   }
+  const tot=LEAGUES.reduce((a,l)=>a+((DATA[TAB][l.id]||[]).length),0);
+  if(!tot&&!DAYS[TAB]){DAYS[TAB]=1;$("out").innerHTML='<div class="msg">جاري البحث بطريقة ثانية...</div>';await loadDays(TAB)}
   draw();
 }
 function setTab(t){TAB=t;run()}
