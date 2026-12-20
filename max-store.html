@@ -146,7 +146,7 @@ function openCart(){
     h+='<div class="tot"><div><span>المجموع</span><span>'+money(sub)+'</span></div>'+(d.on?'<div><span>التوصيل</span><span>'+dt+'</span></div>':'')+'<div class="g"><span>الإجمالي</span><span>'+money(sub+dv)+'</span></div></div>';
     if(d.on&&d.note)h+='<div class="note">'+esc(d.note)+'</div>';
     h+='<div class="f"><input id="cn" placeholder="الاسم" value="'+esc(localStorage.getItem("mx_cn")||"")+'"><input id="ca" placeholder="العنوان (للتوصيل)" value="'+esc(localStorage.getItem("mx_ca")||"")+'"></div>';
-    h+='<div class="row"><a class="b w" id="send" href="#" onclick="return sendOrder(event)">📲 إرسال الطلب عبر واتساب</a><button class="b x" onclick="clr()">إفراغ</button><button class="b x" onclick="closeM()">إغلاق</button></div>';
+    h+='<div class="row"><a class="b w" id="send" href="#" onclick="return sendOrder(event)">📲 إرسال الطلب عبر واتساب</a><button class="b x" onclick="showQR()">📷 باركود</button><button class="b x" onclick="clr()">إفراغ</button><button class="b x" onclick="closeM()">إغلاق</button></div>';
     window.__tot={sub,dv,ids};
   }
   $("modC").innerHTML=h;show("ovC",true);if(OPEN!=="c")push("c");
@@ -154,16 +154,40 @@ function openCart(){
 }
 function cq(k,d){CART[k]=(CART[k]||0)+d;if(CART[k]<=0)delete CART[k];save();cnt();openCart()}
 function clr(){CART={};save();cnt();openCart()}
-function sendOrder(e){
+function buildMsg(short){
   const n=$("cn").value.trim(),a=$("ca").value.trim();
   try{localStorage.setItem("mx_cn",n);localStorage.setItem("mx_ca",a)}catch(x){}
   const t=window.__tot;let m="السلام عليكم، طلب جديد:\n";
-  for(const k of t.ids){const p=find(k);m+="• "+p.name+" × "+CART[k]+" = "+money(num(p.price)*CART[k])+"\n"}
+  if(short){let c=0;for(const k of t.ids)c+=CART[k];m+="عدد القطع: "+c+"\n"}
+  else for(const k of t.ids){const p=find(k);m+="• "+p.name+" × "+CART[k]+" = "+money(num(p.price)*CART[k])+"\n"}
   m+="\nالمجموع: "+money(t.sub);
   if(S.delivery.on)m+="\nالتوصيل: "+(t.dv?money(t.dv):"مجاني");
   m+="\nالإجمالي: "+money(t.sub+t.dv);
   if(n)m+="\nالاسم: "+n;if(a)m+="\nالعنوان: "+a;
-  $("send").href=wa(S.phone,m);return true;
+  return m;
+}
+const IS_TV=(navigator.maxTouchPoints||0)===0;
+function sendOrder(e){
+  if(IS_TV){showQR();return false}
+  $("send").href=wa(S.phone,buildMsg(false));return true;
+}
+function loadQR(){
+  return new Promise((ok,no)=>{
+    if(window.QRCode)return ok();
+    const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+    sc.onload=()=>ok();sc.onerror=()=>no(new Error("qr"));document.head.appendChild(sc);
+  });
+}
+async function showQR(){
+  let link=wa(S.phone,buildMsg(false));
+  if(link.length>1300)link=wa(S.phone,buildMsg(true));
+  $("modC").innerHTML='<h2>📱 أكمل الطلب بالواتساب</h2><div class="note">صوّر الباركود بكاميرا هاتفك، يفتح الواتساب برقم المتجر ومعلومات طلبك جاهزة، وتضغط إرسال.</div><div id="qrbox" style="background:#fff;padding:12px;border-radius:14px;width:fit-content;margin:10px auto;min-width:200px;min-height:200px"></div><div class="note" style="text-align:center">رقم الواتساب: <b dir="ltr">'+esc(S.phone)+'</b></div><div class="row"><button class="b x" id="qb" onclick="openCart()">رجوع للسلة</button></div>';
+  const f=$("qb");if(f)f.focus();
+  try{
+    await loadQR();
+    const make=(txt)=>{$("qrbox").innerHTML="";new QRCode($("qrbox"),{text:txt,width:260,height:260,correctLevel:QRCode.CorrectLevel.L})};
+    try{make(link)}catch(e1){make(wa(S.phone,"طلب جديد من "+(S.name||"المتجر")))}
+  }catch(e){$("qrbox").innerHTML='<div style="color:#000;padding:20px;text-align:center">تعذر تحميل الباركود. تحقق من الإنترنت.</div>'}
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&OPEN)closeM()});
 load();
