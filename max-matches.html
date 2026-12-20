@@ -43,32 +43,48 @@ header h1{margin:0;font-size:20px}
 <div class="chips" id="tabs"></div>
 <div class="chips" id="chips"></div>
 <div id="out"><div class="msg">جاري التحميل...</div></div>
-<div class="note">الأوقات بتوقيت العراق. التوقعات إحصائية للترفيه فقط وتعتمد على أهداف الفرق بالموسم، وما هي ضمان للنتيجة. البيانات من TheSportsDB.</div>
+<div class="note">الأوقات بتوقيت العراق. التوقعات إحصائية للترفيه فقط وتعتمد على أهداف الفرق بالموسم، وما هي ضمان للنتيجة. البيانات من ESPN.</div>
 <script>
 const $=i=>document.getElementById(i);
-const API="https://www.thesportsdb.com/api/v1/json/3/";
-let LEAGUES=[{id:"4328",name:"الدوري الإنجليزي"},{id:"4335",name:"الدوري الإسباني"},{id:"4332",name:"الدوري الإيطالي"},{id:"4331",name:"الدوري الألماني"},{id:"4334",name:"الدوري الفرنسي"},{id:"4480",name:"دوري الأبطال"},{id:"4668",name:"الدوري السعودي"}];
+const API="https://site.api.espn.com/apis/site/v2/sports/soccer/";
+let LEAGUES=[{id:"eng.1",name:"الدوري الإنجليزي"},{id:"esp.1",name:"الدوري الإسباني"},{id:"ita.1",name:"الدوري الإيطالي"},{id:"ger.1",name:"الدوري الألماني"},{id:"fra.1",name:"الدوري الفرنسي"},{id:"uefa.champions",name:"دوري الأبطال"},{id:"ksa.1",name:"الدوري السعودي"}];
 try{if(window.MX){const c=JSON.parse(MX.cfg()||"{}");if(Array.isArray(c.leagues)&&c.leagues.length)LEAGUES=c.leagues.map(x=>({id:String(x.id),name:x.name}))}}catch(e){}
-let ERR="",DAYS={},SEL="all",MODE="next",DATA={next:{},past:{}},TAB="next";
+let SEL="all",TAB="next",DATA={},ERR="";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function season(){const d=new Date(),y=d.getFullYear();return d.getMonth()>=6?y+"-"+(y+1):(y-1)+"-"+y}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ymd=d=>d.toISOString().slice(0,10).replace(/-/g,"");
 async function jget(path,ttl){
-  const k="mxm_"+path;
+  const k="mxe_"+path;
   try{const c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-c.t<ttl)return c.d}catch(e){}
-  let r;try{r=await fetch(API+path)}catch(e){ERR="تعذر الاتصال بالمصدر";throw e}if(!r.ok){ERR="رد المصدر: "+r.status;throw new Error(r.status)}
+  let r;try{r=await fetch(API+path)}catch(e){ERR="تعذر الاتصال بالمصدر";throw e}
+  if(!r.ok){ERR="رد المصدر: "+r.status;throw new Error(r.status)}
   const d=await r.json();
   try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d}))}catch(e){}
   return d;
 }
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function fact(n){let f=1;for(let i=2;i<=n;i++)f*=i;return f}
 function pois(l,k){return Math.exp(-l)*Math.pow(l,k)/fact(k)}
-function predict(tb,h,a){
-  if(!tb)return null;
-  const T=x=>tb[x.id]||tb["n:"+(x.name||"").toLowerCase()];
-  const H=T(h),A=T(a);
+function norm(ev,lg){
+  try{
+    const c=ev.competitions[0],h=c.competitors.find(x=>x.homeAway==="home"),a=c.competitors.find(x=>x.homeAway==="away");
+    const t=x=>({id:x.team.id,n:x.team.displayName||x.team.name,l:x.team.logo,s:x.score==null?"":(typeof x.score==="object"?x.score.displayValue:x.score)});
+    return {d:new Date(ev.date),h:t(h),a:t(a),st:(ev.status&&ev.status.type&&ev.status.type.state)||"pre",lg:lg.name};
+  }catch(e){return null}
+}
+function formTable(list){
+  const tb={};
+  for(const m of list){
+    if(m.st!=="post")continue;
+    const hs=+m.h.s,as=+m.a.s;if(isNaN(hs)||isNaN(as))continue;
+    const H=tb[m.h.id]=tb[m.h.id]||{p:0,gf:0,ga:0},A=tb[m.a.id]=tb[m.a.id]||{p:0,gf:0,ga:0};
+    H.p++;H.gf+=hs;H.ga+=as;A.p++;A.gf+=as;A.ga+=hs;
+  }
+  return tb;
+}
+function predict(tb,m){
+  const H=tb[m.h.id],A=tb[m.a.id];
   if(!H||!A||H.p<3||A.p<3)return null;
-  const lh=Math.min(4,Math.max(.3,((H.gf/H.p)+(A.ga/A.p))/2*1.12));
+  const lh=Math.min(4,Math.max(.3,((H.gf/H.p)+(A.ga/A.p))/2*1.1));
   const la=Math.min(4,Math.max(.3,((A.gf/A.p)+(H.ga/H.p))/2*.92));
   let w=0,d=0,l=0,best=0,bs=[1,1];
   for(let i=0;i<=7;i++)for(let j=0;j<=7;j++){
@@ -77,87 +93,47 @@ function predict(tb,h,a){
     if(p>best){best=p;bs=[i,j]}
   }
   const s=w+d+l;
-  return {w:w/s,d:d/s,l:l/s,sc:bs,lh,la};
+  return {w:w/s,d:d/s,l:l/s,sc:bs};
 }
-async function table(lid){
-  const out={};
-  for(const s of [season(),(()=>{const y=+season().slice(0,4);return (y-1)+"-"+y})()]){
-    try{
-      const j=await jget("lookuptable.php?l="+lid+"&s="+s,3600e3*6);
-      const rows=j&&j.table;
-      if(rows&&rows.length){
-        for(const r of rows){
-          const o={p:+r.intPlayed||0,gf:+(r.intGoalsFor!=null?r.intGoalsFor:r.intGoalsScored)||0,ga:+(r.intGoalsAgainst!=null?r.intGoalsAgainst:r.intGoalsConceded)||0};
-          out[r.idTeam]=o;out["n:"+(r.strTeam||"").toLowerCase()]=o;
-        }
-        return out;
-      }
-    }catch(e){}
-  }
-  return null;
-}
-
-function ymd(d){return d.toISOString().slice(0,10)}
-async function loadDays(mode){
-  const out={};for(const l of LEAGUES)out[l.id]=[];
-  const now=Date.now(),n=mode==="next"?7:4;
-  for(let i=0;i<n;i++){
-    const d=new Date(now+(mode==="next"?i:-(i+1))*864e5);
-    try{
-      const j=await jget("eventsday.php?d="+ymd(d)+"&s=Soccer",1800e3);
-      for(const e of (j&&j.events)||[]){if(out[e.idLeague])out[e.idLeague].push(e)}
-    }catch(x){}
-    await sleep(250);
-  }
-  for(const l of LEAGUES){
-    const ev=out[l.id];
-    const tb=(mode==="next"&&ev.length)?await table(l.id):null;
-    DATA[mode][l.id]=ev.map(e=>({e,lg:l.name,pr:mode==="next"?predict(tb,{id:e.idHomeTeam,name:e.strHomeTeam},{id:e.idAwayTeam,name:e.strAwayTeam}):null}));
-  }
-}
-async function loadLeague(lg,mode){
-  if(DATA[mode][lg.id])return;
+async function loadLeague(lg){
+  if(DATA[lg.id])return;
+  const now=Date.now();
+  const from=new Date(now-75*864e5),to=new Date(now+14*864e5);
   try{
-    const ep=mode==="next"?"eventsnextleague.php?id=":"eventspastleague.php?id=";
-    const j=await jget(ep+lg.id,mode==="next"?1800e3:900e3);
-    const ev=(j&&j.events)||[];
-    const tb=mode==="next"?await table(lg.id):null;
-    DATA[mode][lg.id]=ev.map(e=>({e,lg:lg.name,pr:mode==="next"?predict(tb,{id:e.idHomeTeam,name:e.strHomeTeam},{id:e.idAwayTeam,name:e.strAwayTeam}):null}));
-  }catch(e){DATA[mode][lg.id]=[]}
-}
-function when(e){
-  let d=null;
-  if(e.strTimestamp)d=new Date(e.strTimestamp.replace(" ","T")+(/Z|\+/.test(e.strTimestamp)?"":"Z"));
-  else if(e.dateEvent)d=new Date(e.dateEvent+"T"+(e.strTime||"00:00:00")+"Z");
-  return d&&!isNaN(d)?d:null;
+    const j=await jget(lg.id+"/scoreboard?limit=500&dates="+ymd(from)+"-"+ymd(to),20*60e3);
+    const all=((j&&j.events)||[]).map(e=>norm(e,lg)).filter(Boolean);
+    const tb=formTable(all);
+    DATA[lg.id]={
+      next:all.filter(m=>m.st!=="post").map(m=>({m,pr:predict(tb,m)})),
+      past:all.filter(m=>m.st==="post").map(m=>({m,pr:null}))
+    };
+  }catch(e){DATA[lg.id]={next:[],past:[]}}
 }
 const fd=d=>new Intl.DateTimeFormat("ar-IQ",{timeZone:"Asia/Baghdad",weekday:"long",day:"numeric",month:"long"}).format(d);
 const ft=d=>new Intl.DateTimeFormat("ar-IQ",{timeZone:"Asia/Baghdad",hour:"numeric",minute:"2-digit",hour12:true}).format(d);
-function pct(x){return Math.round(x*100)}
+const pct=x=>Math.round(x*100);
 function card(it,mode){
-  const e=it.e,d=when(e),pr=it.pr;
-  const img=(u)=>u?'<img src="'+esc(u)+'" alt="" onerror="this.remove()">':'';
+  const m=it.m,pr=it.pr;
+  const img=u=>u?'<img src="'+esc(u)+'" alt="" onerror="this.remove()">':'';
   let mid;
-  if(mode==="past"||(e.intHomeScore!=null&&e.intHomeScore!==""&&e.intAwayScore!=null&&e.intAwayScore!=="")){mid='<div class="res">'+esc(e.intHomeScore)+' - '+esc(e.intAwayScore)+'</div>'}
-  else mid='<div class="tm">'+(d?ft(d):"--")+'<small>'+(d?"بتوقيت العراق":"")+'</small></div>';
+  if(m.st==="post"||m.st==="in")mid='<div class="res">'+esc(m.h.s)+' - '+esc(m.a.s)+'</div>'+(m.st==="in"?'<div class="tm"><small>جارية الآن</small></div>':'');
+  else mid='<div class="tm">'+ft(m.d)+'<small>بتوقيت العراق</small></div>';
   let p="";
-  if(mode==="next"){
-    p=pr?'<div class="pred">التوقع: <b>'+esc(e.strHomeTeam)+' '+pr.sc[0]+' - '+pr.sc[1]+' '+esc(e.strAwayTeam)+'</b><div class="bar"><i class="b1" style="width:'+pct(pr.w)+'%"></i><i class="bx" style="width:'+pct(pr.d)+'%"></i><i class="b2" style="width:'+pct(pr.l)+'%"></i></div><div class="leg"><span>فوز المضيف '+pct(pr.w)+'%</span><span>تعادل '+pct(pr.d)+'%</span><span>فوز الضيف '+pct(pr.l)+'%</span></div></div>':'<div class="pred">التوقع غير متاح لهذه المباراة (بيانات غير كافية)</div>';
+  if(mode==="next"&&m.st==="pre"){
+    p=pr?'<div class="pred">التوقع: <b>'+esc(m.h.n)+' '+pr.sc[0]+' - '+pr.sc[1]+' '+esc(m.a.n)+'</b><div class="bar"><i class="b1" style="width:'+pct(pr.w)+'%"></i><i class="bx" style="width:'+pct(pr.d)+'%"></i><i class="b2" style="width:'+pct(pr.l)+'%"></i></div><div class="leg"><span>فوز المضيف '+pct(pr.w)+'%</span><span>تعادل '+pct(pr.d)+'%</span><span>فوز الضيف '+pct(pr.l)+'%</span></div></div>':'<div class="pred">التوقع غير متاح (بيانات غير كافية)</div>';
   }
-  return '<div class="m"><div class="lg"><span>'+esc(it.lg)+(e.intRound?' • الجولة '+esc(e.intRound):'')+'</span><span>'+(d&&mode==="past"?fd(d):'')+'</span></div><div class="t"><div class="tn">'+img(e.strHomeTeamBadge)+'<span>'+esc(e.strHomeTeam)+'</span></div>'+mid+'<div class="tn a">'+img(e.strAwayTeamBadge)+'<span>'+esc(e.strAwayTeam)+'</span></div></div>'+p+'</div>';
+  return '<div class="m"><div class="lg"><span>'+esc(m.lg)+'</span><span>'+(mode==="past"?fd(m.d):'')+'</span></div><div class="t"><div class="tn">'+img(m.h.l)+'<span>'+esc(m.h.n)+'</span></div>'+mid+'<div class="tn a">'+img(m.a.l)+'<span>'+esc(m.a.n)+'</span></div></div>'+p+'</div>';
 }
 function draw(){
-  const mode=TAB;
   let all=[];
-  for(const lg of LEAGUES){if(SEL!=="all"&&SEL!==lg.id)continue;all=all.concat(DATA[mode][lg.id]||[])}
-  all=all.filter(x=>when(x.e));
-  all.sort((a,b)=>mode==="next"?when(a.e)-when(b.e):when(b.e)-when(a.e));
+  for(const lg of LEAGUES){if(SEL!=="all"&&SEL!==lg.id)continue;const d=DATA[lg.id];if(d)all=all.concat(d[TAB])}
+  all.sort((a,b)=>TAB==="next"?a.m.d-b.m.d:b.m.d-a.m.d);
   if(!all.length){$("out").innerHTML='<div class="msg">لا توجد مباريات حالياً.'+(ERR?'<br><small>'+esc(ERR)+'</small>':'')+'</div>';return}
   let h="",last="";
   for(const it of all.slice(0,80)){
-    const d=when(it.e),day=fd(d);
+    const day=fd(it.m.d);
     if(day!==last){h+='<div class="day">'+day+'</div>';last=day}
-    h+=card(it,mode);
+    h+=card(it,TAB);
   }
   $("out").innerHTML=h;
 }
@@ -169,14 +145,11 @@ function tabs(){
 }
 async function run(){
   tabs();
-  const list=LEAGUES.filter(l=>SEL==="all"||SEL===l.id);
   $("out").innerHTML='<div class="msg">جاري التحميل...</div>';
-  let n=0;
-  for(const lg of list){
-    if(!DATA[TAB][lg.id]){await loadLeague(lg,TAB);n++;draw();await sleep(250)}
+  for(const lg of LEAGUES){
+    if(SEL!=="all"&&SEL!==lg.id)continue;
+    if(!DATA[lg.id]){await loadLeague(lg);draw();await sleep(120)}
   }
-  const tot=LEAGUES.reduce((a,l)=>a+((DATA[TAB][l.id]||[]).length),0);
-  if(!tot&&!DAYS[TAB]){DAYS[TAB]=1;$("out").innerHTML='<div class="msg">جاري البحث بطريقة ثانية...</div>';await loadDays(TAB)}
   draw();
 }
 function setTab(t){TAB=t;run()}
