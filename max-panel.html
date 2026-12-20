@@ -141,7 +141,7 @@ button.d{color:#ff6b6b}
 
 <section id="storeSec">
   <h2>🛍 المتجر (store.json)</h2>
-  <div class="g2"><div><label>اسم المتجر</label><input type="text" id="stName" placeholder="المتجر"></div><div><label>رقم واتساب الطلبات (يبدأ بـ 0)</label><input type="text" id="stPhone" placeholder="07711608207"></div></div>
+  <div class="g2"><div><label>اسم المتجر</label><input type="text" id="stName" placeholder="تسوق الان"></div><div><label>رقم واتساب الطلبات (يبدأ بـ 0)</label><input type="text" id="stPhone" placeholder="07711608207"></div></div>
   <div class="g2"><div><label>العملة</label><input type="text" id="stCur" placeholder="د.ع"></div><div><label>رابط التطبيق للمشاركة (اختياري)</label><input type="text" id="stShare" placeholder="https://..."></div></div>
   <label>التوصيل</label>
   <div class="sw"><input type="checkbox" id="dvOn"><span>تفعيل التوصيل</span></div>
@@ -331,6 +331,20 @@ async function uploadImg(file,id){
   await gh("PUT",`/repos/${t.o}/${t.r}/contents/${name}`,{message:"panel: store image",content:b64,branch:t.b});
   return `https://raw.githubusercontent.com/${t.o}/${t.r}/${t.b}/${name}`;
 }
+function fileB64(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=()=>no(new Error("تعذر قراءة الملف"));r.readAsDataURL(f)})}
+async function uploadVideo(f,id,say){
+  if(!tok())throw new Error("ادخل التوكن أول");
+  const MB=f.size/1048576;
+  if(MB>60)throw new Error("الفيديو "+MB.toFixed(0)+"MB، الحد الأقصى 60MB. استعمل رابط يوتيوب أو رابط مباشر للفيديوهات الكبيرة");
+  say("جاري قراءة الفيديو ("+MB.toFixed(1)+"MB)...");
+  const b64=await fileB64(f);
+  say("جاري الرفع... قد يأخذ دقيقة");
+  const t=target("app");
+  const ext=(f.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
+  const name="vip-media/"+String(id).replace(/[^\w-]/g,"")+"-"+Date.now()+"."+ext;
+  await gh("PUT",`/repos/${t.o}/${t.r}/contents/${name}`,{message:"panel: vip video",content:b64,branch:t.b});
+  return `https://raw.githubusercontent.com/${t.o}/${t.r}/${t.b}/${name}`;
+}
 let ST={};
 async function loadStore(){
   try{ST=await getFile("app","store.json")}catch(e){ST={};if(!/404/.test(e.message))throw e}
@@ -351,7 +365,7 @@ async function saveStore(){
       desc:r.querySelector(".pd2").value.trim(),available:r.querySelector(".pa2").checked,hot:r.querySelector(".ph2").checked
     })).filter(p=>p.name);
     if(products.some(p=>!p.price)){toast("كل منتج لازم يكون له سعر");return}
-    const out={name:$("stName").value.trim()||"المتجر",phone:phone||"07711608207",currency:$("stCur").value.trim()||"د.ع",share_link:$("stShare").value.trim(),
+    const out={name:$("stName").value.trim()||"تسوق الان",phone:phone||"07711608207",currency:$("stCur").value.trim()||"د.ع",share_link:$("stShare").value.trim(),
       delivery:{on:$("dvOn").checked,price:Number($("dvPrice").value)||0,free_over:Number($("dvFree").value)||0,note:$("dvNote").value.trim()},
       categories,products};
     await putFile("app","store.json",out,"panel: update store");
@@ -359,17 +373,15 @@ async function saveStore(){
   }catch(e){toast("خطأ: "+e.message)}
 }
 
-function rowVip(x={}){const d=document.createElement("div");d.className="row";d.style.flexWrap="wrap";d.dataset.id=x.id||String(Date.now()+Math.random()*1000|0);
- d.innerHTML='<input type="text" class="vt" placeholder="العنوان"><input type="text" class="vy" placeholder="السنة" style="max-width:90px"><input type="text" class="vp" placeholder="رابط البوستر"><input type="text" class="vu" placeholder="رابط التشغيل (mp4/m3u8)"><input type="text" class="vd" placeholder="الوصف"><button class="d" onclick="this.parentNode.remove()">حذف</button>';
- d.querySelector(".vt").value=x.title||"";d.querySelector(".vy").value=x.year||"";d.querySelector(".vp").value=x.poster||"";d.querySelector(".vu").value=x.url||"";d.querySelector(".vd").value=x.desc||"";$("vips").appendChild(d)}
-async function loadExt(){
-  $("vipUsers").value=(CFG.vip||[]).join("\n");$("vipPrice").value=CFG.vip_price||"";
-  $("fbDb").value=(CFG.firebase&&CFG.firebase.db)||"";
-  $("leagues").value=(CFG.leagues||[]).map(l=>l.id+"|"+l.name).join("\n");
-  $("vips").innerHTML="";
-  let V=[];try{V=await getFile("app","vip.json")}catch(e){if(!/404/.test(e.message))throw e}
-  (Array.isArray(V)?V:[]).forEach(rowVip);
-}
+function rowVip(x={}){const d=document.createElement("div");d.className="row";d.style.cssText="flex-direction:column;align-items:stretch;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;gap:6px";d.dataset.id=x.id||String(Date.now()+Math.random()*1000|0);
+ d.innerHTML='<div class="g2"><input type="text" class="vt" placeholder="العنوان"><input type="text" class="vy" placeholder="السنة"></div><input type="text" class="vd" placeholder="الوصف (اختياري)"><div class="g2"><input type="text" class="vp" placeholder="رابط البوستر (يتعبأ تلقائياً)"><button type="button" class="ubp">🖼 بوستر من المعرض</button></div><div class="g2"><input type="text" class="vu" placeholder="رابط يوتيوب أو رابط فيديو (mp4/m3u8)"><button type="button" class="ubv">🎞 فيديو من المعرض</button></div><input type="file" class="fp" accept="image/*" style="display:none"><input type="file" class="fv" accept="video/*" style="display:none"><div class="note vs"></div><button class="d" onclick="this.parentNode.remove()">حذف</button>';
+ d.querySelector(".vt").value=x.title||"";d.querySelector(".vy").value=x.year||"";d.querySelector(".vp").value=x.poster||"";d.querySelector(".vu").value=x.url||"";d.querySelector(".vd").value=x.desc||"";
+ const st=d.querySelector(".vs"),fp=d.querySelector(".fp"),fv=d.querySelector(".fv");
+ d.querySelector(".ubp").onclick=()=>fp.click();
+ d.querySelector(".ubv").onclick=()=>fv.click();
+ fp.onchange=async()=>{const f=fp.files[0];if(!f)return;st.textContent="جاري رفع البوستر...";try{d.querySelector(".vp").value=await uploadImg(f,"vip"+d.dataset.id);st.textContent="تم رفع البوستر ✓"}catch(e){st.textContent="فشل: "+e.message}fp.value=""};
+ fv.onchange=async()=>{const f=fv.files[0];if(!f)return;try{d.querySelector(".vu").value=await uploadVideo(f,d.dataset.id,m=>st.textContent=m);st.textContent="تم رفع الفيديو ✓ لا تنسَ حفظ المحتوى الحصري"}catch(e){st.textContent="فشل: "+e.message}fv.value=""};
+ $("vips").appendChild(d)}
 async function saveExt(){
   try{
     const db=$("fbDb").value.trim().replace(/\/+$/,"");

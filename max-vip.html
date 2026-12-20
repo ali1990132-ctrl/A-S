@@ -84,7 +84,12 @@ function draw(){
   window._a=a;
   $("list").innerHTML='<div class="grid">'+a.map((x,i)=>'<div class="c" tabindex="0" onclick="open_('+i+')" onkeydown="if(event.keyCode==13)open_('+i+')">'+(x.kind==="ex"?'<span class="ex">حصري</span>':'')+(isVip()?'':'<span class="ex" style="left:6px;right:auto;background:#000a;color:#f1c40f;font-size:16px">🔒</span>')+'<img loading="lazy" src="'+esc(x.img||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="n">'+esc(x.name)+'</div></div>').join("")+'</div>';
 }
-function play(u,t){if(hasMX)MX.play(u,t);else window.open(u)}
+function ytid(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m?m[1]:""}
+function play(u,t){
+  const y=ytid(u);
+  if(y){location.href="https://m.youtube.com/watch?v="+y;return}
+  if(hasMX)MX.play(u,t);else window.open(u)
+}
 function open_(i){
   const x=window._a[i];
   if(!isVip()){lockSheet();return}

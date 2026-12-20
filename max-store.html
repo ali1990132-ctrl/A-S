@@ -61,7 +61,7 @@ header h1{margin:0;font-size:20px;flex:1}
 </style>
 </head>
 <body>
-<header><h1>🛍 المتجر</h1><button class="cartb" id="cartBtn" onclick="openCart()">🛒 السلة<i id="cnt">0</i></button></header>
+<header><h1>🛍 تسوق الان</h1><button class="cartb" id="cartBtn" onclick="openCart()">🛒 السلة<i id="cnt">0</i></button></header>
 <div class="search"><input id="q" type="search" placeholder="ابحث عن منتج..." oninput="draw()"></div>
 <div class="chips" id="chips"></div>
 <div id="list"></div>
@@ -72,7 +72,7 @@ header h1{margin:0;font-size:20px;flex:1}
 <script>
 const DATA_URL="https://raw.githubusercontent.com/ali1990132-ctrl/Kara-Pro-IPTV/max-show-tv-update/store.json";
 const $=i=>document.getElementById(i);
-let S={name:"المتجر",phone:"07711608207",currency:"د.ع",categories:[],products:[],delivery:{on:false,price:0,free_over:0,note:""}};
+let S={name:"تسوق الان",phone:"07711608207",currency:"د.ع",categories:[],products:[],delivery:{on:false,price:0,free_over:0,note:""}};
 let CAT="all",CART={},CUR=null,OPEN="";
 try{CART=JSON.parse(localStorage.getItem("mx_cart")||"{}")}catch(e){}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -90,7 +90,7 @@ async function load(){
     S=Object.assign(S,j);S.delivery=Object.assign({on:false,price:0,free_over:0,note:""},j.delivery||{});
     S.categories=j.categories||[];S.products=j.products||[];
   }catch(e){$("list").innerHTML='<div class="err">تعذر تحميل المتجر. تأكد من الاتصال بالإنترنت.</div>';return}
-  document.querySelector("header h1").textContent="🛍 "+(S.name||"المتجر");
+  document.querySelector("header h1").textContent="🛍 "+(S.name||"تسوق الان");
   for(const k in CART){if(!find(k))delete CART[k]}
   save();cnt();chips();draw();
 }
