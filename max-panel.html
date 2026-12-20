@@ -221,6 +221,7 @@ async function loadAll(){
     (PR.payment||[]).forEach(x=>rowPay(typeof x==="string"?x:(x.name||"")));
     await loadStore();
     await loadExt();
+    await loadVipList();
     toast("تم تحميل البيانات");
   }catch(e){toast("خطأ: "+e.message)}
 }
@@ -388,6 +389,12 @@ function rowVip(x={}){const d=document.createElement("div");d.className="row";d.
  fp.onchange=async()=>{const f=fp.files[0];if(!f)return;st.textContent="جاري رفع البوستر...";try{d.querySelector(".vp").value=await uploadImg(f,"vip"+d.dataset.id);st.textContent="تم رفع البوستر ✓"}catch(e){st.textContent="فشل: "+e.message}fp.value=""};
  fv.onchange=async()=>{const f=fv.files[0];if(!f)return;try{d.querySelector(".vu").value=await uploadVideo(f,d.dataset.id,m=>st.textContent=m);st.textContent="تم رفع الفيديو ✓ لا تنسَ حفظ المحتوى الحصري"}catch(e){st.textContent="فشل: "+e.message}fv.value=""};
  $("vips").appendChild(d)}
+async function loadVipList(){
+  $("vips").innerHTML="";
+  let l=[];try{l=await getFile("app","vip.json")}catch(e){if(!/404/.test(e.message))throw e}
+  if(!Array.isArray(l))l=l.items||[];
+  l.forEach(x=>rowVip(x));
+}
 function addEp(d,e){
  const box=d.querySelector(".eps"),n=box.children.length+1,r=document.createElement("div");
  r.className="ep";r.style.cssText="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:6px 0";
