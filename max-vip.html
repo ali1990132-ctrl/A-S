@@ -56,9 +56,16 @@ function isVip(){
 }
 function payBox(){
   let ph=(CFG.phone||"").replace(/\D/g,"");if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="964"+ph.slice(1);
-  const price=CFG.vip_price||"";
-  const msg=encodeURIComponent("اريد تفعيل اشتراك VIP لحسابي: "+USER);
-  return '<div class="pay"><h2>👑 اشتراك VIP</h2><p>أحدث الأفلام والمسلسلات + محتوى حصري يتم رفعه باستمرار.<br>'+(price?'<b>السعر: '+esc(price)+'</b><br>':'')+'اسم حسابك: <b>'+esc(USER||"غير معروف")+'</b></p>'+(ph?'<a class="btn" id="wa" href="https://wa.me/'+ph+'?text='+msg+'">تفعيل عبر واتساب</a>':'<p>تواصل مع الدعم للتفعيل.</p>')+'</div>';
+  const pl=Array.isArray(CFG.vip_plans)?CFG.vip_plans:[];
+  const link=n=>"https://wa.me/"+ph+"?text="+encodeURIComponent("اريد "+(n?("اشتراك VIP ("+n+")"):"تفعيل اشتراك VIP")+" لحسابي: "+USER);
+  let h='<div class="pay"><h2>👑 اشتراك VIP</h2><p>أحدث الأفلام والمسلسلات + محتوى حصري يتم رفعه باستمرار.<br>اسم حسابك: <b>'+esc(USER||"غير معروف")+'</b></p>';
+  if(ph&&pl.length){
+    h+=pl.map((x,i)=>'<a class="btn" style="display:block;margin:8px 0"'+(i===0?' id="wa"':'')+' href="'+link(x.name)+'">'+esc(x.name)+(x.price?' — '+esc(x.price):'')+'</a>').join("");
+  }else if(ph){
+    const price=CFG.vip_price||"";
+    h+=(price?'<p><b>السعر: '+esc(price)+'</b></p>':'')+'<a class="btn" id="wa" href="'+link("")+'">تفعيل عبر واتساب</a>';
+  }else h+='<p>تواصل مع الدعم للتفعيل.</p>';
+  return h+'</div>';
 }
 function lockSheet(){sh(payBox()+'<div class="row"><button class="chip" onclick="closeSh()">إغلاق</button></div>');const w=$("wa");if(w)w.focus()}
 function shell(){
