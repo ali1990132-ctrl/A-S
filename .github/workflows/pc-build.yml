@@ -1,0 +1,26 @@
+name: Build PC (Windows)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'pc/**'
+      - '.github/workflows/pc-build.yml'
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: pc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npx electron-builder --win nsis portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MAX_TV_PRO_PC
+          path: |
+            pc/dist/*.exe
+          retention-days: 30

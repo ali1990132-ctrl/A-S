@@ -1,0 +1,32 @@
+{
+  "name": "max-tv-pro-pc",
+  "version": "1.0.0",
+  "description": "MAX TV PRO for Windows",
+  "main": "main.js",
+  "author": "Ali Jamal Al-Amri",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --publish never"
+  },
+  "dependencies": {
+    "hls.js": "^1.5.15",
+    "mpegts.js": "^1.7.3"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.alijamal.maxtvpro.pc",
+    "productName": "MAX TV PRO",
+    "files": ["main.js", "preload.js", "preload-web.js", "renderer/**/*", "build/icon.png", "package.json"],
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "MAX_TV_PRO_Setup_${version}.${ext}"
+    },
+    "portable": { "artifactName": "MAX_TV_PRO_Portable_${version}.${ext}" }
+  }
+}

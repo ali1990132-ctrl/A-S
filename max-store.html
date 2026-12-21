@@ -170,7 +170,7 @@ function buildMsg(short){
   if(n)m+="\nالاسم: "+n;if(a)m+="\nالعنوان: "+a;
   return m;
 }
-const IS_TV=(navigator.maxTouchPoints||0)===0;
+const IS_TV=(navigator.maxTouchPoints||0)===0&&!(window.MX&&MX.pc);
 function sendOrder(e){
   if(IS_TV){showQR();return false}
   $("send").href=wa(S.phone,buildMsg(false));return true;

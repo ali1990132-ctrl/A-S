@@ -138,7 +138,7 @@ function play(u,t){
   if(y){location.href="https://m.youtube.com/watch?v="+y;return}
   if(hasMX)MX.play(u,t);else window.open(u)
 }
-function open_(i){
+async function open_(i){
   const x=window._a[i];
   if(x.kind==="ex"&&x.x.type==="series"){
     const d=x.x,E=d.eps||[];window._ex=E;window._exn=d.title;
@@ -156,7 +156,7 @@ function open_(i){
     $("pl").onclick=()=>play(MX.vurl(String(x.id),x.ext),x.name);$("pl").focus();
   }else{
     sh('<h3>'+esc(x.name)+'</h3><div class="msg">جاري التحميل...</div>');
-    let info={};try{info=JSON.parse(MX.sinfo(String(x.id)))}catch(e){}
+    let info={};try{info=JSON.parse(MX.sinfoP?await MX.sinfoP(String(x.id)):MX.sinfo(String(x.id)))}catch(e){}
     const eps=info.episodes||{};const keys=Object.keys(eps).sort((a,b)=>a-b);
     if(!keys.length){sh('<h3>'+esc(x.name)+'</h3><div class="msg">لا توجد حلقات.</div><button class="chip" onclick="closeSh()">إغلاق</button>');return}
     let h='<h3>'+esc(x.name)+'</h3><div class="row"><select id="sn" onchange="eps()">'+keys.map(k=>'<option value="'+esc(k)+'">الموسم '+esc(k)+'</option>').join("")+'</select><button class="chip" onclick="closeSh()">إغلاق</button></div><div id="el"></div>';

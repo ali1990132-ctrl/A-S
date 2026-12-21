@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>MAX TV PRO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="login" class="screen">
+  <div class="lbox">
+    <img src="logo.png" class="logo" alt="">
+    <h1>MAX TV PRO</h1>
+    <input id="lu" placeholder="اسم المستخدم" autocomplete="username">
+    <input id="lp" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+    <label class="chk"><input type="checkbox" id="lrem" checked> تذكرني</label>
+    <button id="lgo" class="btn p">تسجيل الدخول</button>
+    <div id="lerr" class="err"></div>
+    <div class="lbtns">
+      <button class="btn" id="lvip">👑 أفلام VIP</button>
+      <button class="btn" id="lstore">🛍 تسوق الان</button>
+    </div>
+  </div>
+</div>
+
+<div id="home" class="screen" style="display:none">
+  <header>
+    <div class="brand"><img src="logo.png" alt=""><b>MAX TV PRO</b></div>
+    <div class="tabs" id="tabs">
+      <button data-t="live" class="on">📺 القنوات</button>
+      <button data-t="vod">🎬 الأفلام</button>
+      <button data-t="series">🎞 المسلسلات</button>
+    </div>
+    <input id="q" placeholder="بحث...">
+    <div class="hr">
+      <span id="exp" class="pill"></span>
+      <button class="btn" id="bvip">👑 VIP</button>
+      <button class="btn" id="bstore">🛍 تسوق الان</button>
+      <button class="btn d" id="bout">خروج</button>
+    </div>
+  </header>
+  <div id="upd" class="upd" style="display:none"></div>
+  <div class="body">
+    <aside id="cats"></aside>
+    <main><div id="grid"></div><div id="more" class="more" style="display:none"><button class="btn" id="bmore">عرض المزيد</button></div></main>
+  </div>
+</div>
+
+<div id="modal" class="ov"><div class="mbox" id="mbox"></div></div>
+<div id="adov" class="ov"><div class="mbox" id="adbox"></div></div>
+
+<div id="player" class="ov pl">
+  <div class="ptop"><button class="btn d" id="pclose">✕ إغلاق</button><b id="ptitle"></b><span id="perr"></span></div>
+  <video id="vid" controls autoplay></video>
+</div>
+
+<div id="toast"></div>
+
+<script src="../node_modules/hls.js/dist/hls.min.js"></script>
+<script src="../node_modules/mpegts.js/dist/mpegts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
