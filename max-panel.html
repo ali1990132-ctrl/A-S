@@ -169,6 +169,8 @@ button.d{color:#ff6b6b}
   <h2>🛍 المتجر (store.json)</h2>
   <div class="g2"><div><label>اسم المتجر</label><input type="text" id="stName" placeholder="تسوق الان"></div><div><label>رقم واتساب الطلبات (يبدأ بـ 0)</label><input type="text" id="stPhone" placeholder="07711608207"></div></div>
   <div class="g2"><div><label>العملة</label><input type="text" id="stCur" placeholder="د.ع"></div><div><label>رابط التطبيق للمشاركة (اختياري)</label><input type="text" id="stShare" placeholder="https://..."></div></div>
+  <label>📰 شريط الأخبار أعلى المتجر (خبر بكل سطر، اتركه فارغاً لإخفائه)</label>
+  <textarea id="stNews" placeholder="خصم 20% على أجهزة العناية هذا الأسبوع&#10;توصيل مجاني للطلبات فوق 50,000"></textarea>
   <label>التوصيل</label>
   <div class="sw"><input type="checkbox" id="dvOn"><span>تفعيل التوصيل</span></div>
   <div class="g2"><div><label>سعر التوصيل</label><input type="number" id="dvPrice" placeholder="5000"></div><div><label>توصيل مجاني إذا المجموع أكثر من (0 = معطّل)</label><input type="number" id="dvFree" placeholder="0"></div></div>
@@ -407,7 +409,7 @@ async function uploadVideo(f,id,say){
 let ST={};
 async function loadStore(){
   try{ST=await getFile("app","store.json")}catch(e){ST={};if(!/404/.test(e.message))throw e}
-  $("stName").value=ST.name||"";$("stPhone").value=ST.phone||"";$("stCur").value=ST.currency||"";$("stShare").value=ST.share_link||"";
+  $("stName").value=ST.name||"";$("stPhone").value=ST.phone||"";$("stCur").value=ST.currency||"";$("stShare").value=ST.share_link||"";$("stNews").value=(ST.news||[]).join("\n");
   const D=ST.delivery||{};$("dvOn").checked=!!D.on;$("dvPrice").value=D.price||"";$("dvFree").value=D.free_over||"";$("dvNote").value=D.note||"";
   $("cats").innerHTML="";$("prods").innerHTML="";
   (ST.categories||[]).forEach(rowCat);
@@ -424,7 +426,7 @@ async function saveStore(){
       desc:r.querySelector(".pd2").value.trim(),available:r.querySelector(".pa2").checked,hot:r.querySelector(".ph2").checked
     })).filter(p=>p.name);
     if(products.some(p=>!p.price)){toast("كل منتج لازم يكون له سعر");return}
-    const out={name:$("stName").value.trim()||"تسوق الان",phone:phone||"07711608207",currency:$("stCur").value.trim()||"د.ع",share_link:$("stShare").value.trim(),
+    const out={name:$("stName").value.trim()||"تسوق الان",phone:phone||"07711608207",currency:$("stCur").value.trim()||"د.ع",share_link:$("stShare").value.trim(),news:$("stNews").value.split("\n").map(x=>x.trim()).filter(Boolean),
       delivery:{on:$("dvOn").checked,price:Number($("dvPrice").value)||0,free_over:Number($("dvFree").value)||0,note:$("dvNote").value.trim()},
       categories,products};
     await putFile("app","store.json",out,"panel: update store");
