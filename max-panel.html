@@ -430,6 +430,7 @@ async function saveStore(){
       delivery:{on:$("dvOn").checked,price:Number($("dvPrice").value)||0,free_over:Number($("dvFree").value)||0,note:$("dvNote").value.trim()},
       categories,products};
     await putFile("app","store.json",out,"panel: update store");
+    try{const c=await getFile("app","config.json");c.news=out.news;await putFile("app","config.json",c,"panel: news ticker");CFG=c}catch(e2){toast("المتجر انحفظ لكن الأخبار للتطبيق ما انحفظت: "+e2.message);return}
     ST=out;toast("تم حفظ المتجر. يوصل للمستخدمين خلال دقائق.");
   }catch(e){toast("خطأ: "+e.message)}
 }
