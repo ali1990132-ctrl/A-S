@@ -37,8 +37,8 @@ header h1{margin:0;font-size:20px;flex:1}
 .news.on{display:block}
 .news span{display:inline-block;direction:rtl;color:#f1c40f;font-weight:700;padding:0 20px;animation:mq 30s linear infinite;-webkit-animation:mq 30s linear infinite}
 .news:hover span{animation-play-state:paused}
-@keyframes mq{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
-@-webkit-keyframes mq{from{-webkit-transform:translateX(100vw)}to{-webkit-transform:translateX(-100%)}}
+@keyframes mq{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+@-webkit-keyframes mq{from{-webkit-transform:translateX(-100%)}to{-webkit-transform:translateX(100vw)}}
 #toastq{position:fixed;bottom:22px;left:50%;margin-left:-110px;width:220px;text-align:center;background:#000d;border:1px solid var(--g);padding:10px;border-radius:12px;display:none;z-index:99;font-weight:700}
 .img{height:0;padding-top:100%;background:#0a1f15;font-size:44px;position:relative;overflow:hidden}
 .img>span.ic{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}

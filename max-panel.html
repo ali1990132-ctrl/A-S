@@ -153,6 +153,7 @@ button.d{color:#ff6b6b}
 <section id="extSec">
   <h2>👑 اشتراكات VIP</h2>
   <label>تفعيل مشترك VIP (اسم حساب IPTV + المدة)</label>
+  <input type="text" id="vsN" placeholder="اسم الزبون (للتعريف بالقائمة)" style="margin-bottom:6px">
   <div class="g2"><input type="text" id="vsU" placeholder="اسم المستخدم"><select id="vsD"><option value="7">🆓 7 أيام (تجربة)</option><option value="30">شهر</option><option value="90">3 أشهر</option><option value="0">دائم</option></select></div>
   <button class="p" onclick="addSub()">✅ تفعيل</button>
   <label>المشتركون الحاليون</label>
@@ -468,7 +469,7 @@ function drawSubs(){
     else if(s.exp<now){st="منتهي منذ "+fmtD(s.exp);col="#ff6b6b"}
     else{const left=Math.ceil((s.exp-now)/DAY);st="ينتهي "+fmtD(s.exp)+" (باقي "+left+" يوم)";col=left<=3?"#ffb43c":"var(--ok)"}
     d.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between"><b class="su"></b><span class="ss" style="font-size:13px"></span></div><div class="g2" style="margin-top:6px"><select class="sr"><option value="7">+ 7 أيام</option><option value="30" selected>+ شهر</option><option value="90">+ 3 أشهر</option><option value="0">دائم</option></select><button type="button" class="rn">🔄 تجديد</button></div><button type="button" class="d" style="margin-top:6px;width:100%">حذف المشترك</button>';
-    d.querySelector(".su").textContent=s.u;const e=d.querySelector(".ss");e.textContent=st;e.style.color=col;
+    d.querySelector(".su").textContent=(s.n?s.n+" • ":"")+s.u;const e=d.querySelector(".ss");e.textContent=st;e.style.color=col;
     d.querySelector(".rn").onclick=()=>{const n=parseInt(d.querySelector(".sr").value,10);s.exp=n?Math.max(Date.now(),s.exp||0)+n*DAY:0;drawSubs();saveExt()};
     d.querySelector(".d").onclick=()=>{if(!confirm("حذف "+s.u+"؟"))return;SUBS=SUBS.filter(x=>x!==s);drawSubs();saveExt()};
     $("vsubs").appendChild(d);
@@ -479,8 +480,9 @@ function addSub(){
   const n=parseInt($("vsD").value,10);
   let s=SUBS.find(x=>x.u.toLowerCase()===u.toLowerCase());
   if(!s){s={u,exp:0};SUBS.push(s)}
+  const nm=$("vsN").value.trim();if(nm)s.n=nm;
   s.exp=n?Math.max(Date.now(),(s.exp&&s.exp>Date.now())?s.exp:0)+n*DAY:0;
-  $("vsU").value="";drawSubs();saveExt();
+  $("vsU").value="";$("vsN").value="";drawSubs();saveExt();
 }
 function rowLB(x){
   x=x||{};const d=document.createElement("div");d.className="row";d.style.cssText="display:block;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0";
@@ -508,8 +510,9 @@ function presetVPlans(){
   rowVPlan("تجربة 7 أيام","مجاناً");rowVPlan("اشتراك شهر","5000 د.ع");rowVPlan("اشتراك 3 أشهر","10000 د.ع");
 }
 async function loadExt(){
-  SUBS=(Array.isArray(CFG.vip_subs)?CFG.vip_subs:[]).map(x=>({u:String(x.u),exp:x.exp||0}));
-  (CFG.vip||[]).forEach(n=>{n=String(n).trim();if(n&&!SUBS.some(s=>s.u.toLowerCase()===n.toLowerCase()))SUBS.push({u:n,exp:0})});
+  SUBS=(Array.isArray(CFG.vip_subs)?CFG.vip_subs:[]).map(x=>({u:String(x.u),exp:x.exp||0,n:x.n||""}));
+  const VN=(CFG.vip_names&&typeof CFG.vip_names==="object")?CFG.vip_names:{};
+  (CFG.vip||[]).forEach(n=>{n=String(n).trim();if(n&&!SUBS.some(s=>s.u.toLowerCase()===n.toLowerCase()))SUBS.push({u:n,exp:0,n:VN[n]||""})});
   drawSubs();window._extLoaded=true;
   $("lbtns").innerHTML="";(Array.isArray(CFG.login_btns)?CFG.login_btns:[{i:"👑",t:"أفلام VIP",u:"vip"}]).forEach(x=>rowLB(x));
   $("vplans").innerHTML="";
@@ -539,7 +542,7 @@ async function saveExt(){
   try{
     if(!window._extLoaded){toast("حمّل البيانات أول (حفظ وتحميل البيانات)");return}
     const cur=await getFile("app","config.json");
-    const cfg={...cur,vip:SUBS.filter(s=>!s.exp).map(s=>s.u),vip_subs:SUBS.filter(s=>s.exp),vip_plans:[...document.querySelectorAll("#vplans .row")].map(r=>({name:r.querySelector(".vpn").value.trim(),price:r.querySelector(".vpp").value.trim()})).filter(x=>x.name)};
+    const cfg={...cur,vip:SUBS.filter(s=>!s.exp).map(s=>s.u),vip_subs:SUBS.filter(s=>s.exp).map(s=>s.n?s:{u:s.u,exp:s.exp}),vip_names:Object.fromEntries(SUBS.filter(s=>!s.exp&&s.n).map(s=>[s.u,s.n])),vip_plans:[...document.querySelectorAll("#vplans .row")].map(r=>({name:r.querySelector(".vpn").value.trim(),price:r.querySelector(".vpp").value.trim()})).filter(x=>x.name)};
     await putFile("app","config.json",cfg,"panel: vip users");
     CFG=cfg;toast("تم الحفظ. يوصل للمستخدمين خلال دقائق.");
   }catch(e){toast("خطأ: "+e.message)}
