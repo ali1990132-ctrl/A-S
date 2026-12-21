@@ -113,7 +113,7 @@ button.d{color:#ff6b6b}
 
 <section>
   <h2>🔘 أزرار شاشة تسجيل الدخول</h2>
-  <div class="note">تظهر تحت زر "تسوق الان" بشاشة الدخول (حد أقصى 6). ما تحتاج تحديث للتطبيق. الأيقونة إيموجي. الرابط: واتساب (https://wa.me/964…) أو تليجرام أو يوتيوب أو أي رابط، أو اكتب <b>store</b> لفتح التسوق.</div>
+  <div class="note">تظهر تحت زر "تسوق الان" بشاشة الدخول (حد أقصى 6). ما تحتاج تحديث للتطبيق. الأيقونة إيموجي. الرابط: واتساب (https://wa.me/964…) أو تليجرام أو يوتيوب أو أي رابط، أو اكتب <b>store</b> لفتح التسوق، أو <b>vip</b> لفتح قسم VIP (يتصفحه الزائر بدون تسجيل دخول).</div>
   <div id="lbtns"></div>
   <button onclick="rowLB()">+ زر</button>
   <div style="margin-top:10px"><button class="p" onclick="saveLB()">حفظ أزرار الدخول</button></div>
@@ -486,7 +486,7 @@ async function saveLB(){
   try{
     if(!window._extLoaded){toast("حمّل البيانات أول (حفظ وتحميل البيانات)");return}
     const l=[...document.querySelectorAll("#lbtns .row")].map(r=>({i:r.querySelector(".li").value.trim(),t:r.querySelector(".lt").value.trim(),u:r.querySelector(".lu").value.trim()})).filter(x=>x.t&&x.u);
-    if(l.some(x=>x.u!=="store"&&!/^(https?:\/\/|tg:|whatsapp:|mailto:|tel:)/.test(x.u))){toast("الرابط لازم يبدأ بـ https:// أو يكون store");return}
+    if(l.some(x=>x.u!=="store"&&x.u!=="vip"&&!/^(https?:\/\/|tg:|whatsapp:|mailto:|tel:)/.test(x.u))){toast("الرابط لازم يبدأ بـ https:// أو يكون store أو vip");return}
     const cur=await getFile("app","config.json");
     const cfg={...cur,login_btns:l.slice(0,6)};
     await putFile("app","config.json",cfg,"panel: login buttons");
@@ -505,7 +505,7 @@ async function loadExt(){
   SUBS=(Array.isArray(CFG.vip_subs)?CFG.vip_subs:[]).map(x=>({u:String(x.u),exp:x.exp||0}));
   (CFG.vip||[]).forEach(n=>{n=String(n).trim();if(n&&!SUBS.some(s=>s.u.toLowerCase()===n.toLowerCase()))SUBS.push({u:n,exp:0})});
   drawSubs();window._extLoaded=true;
-  $("lbtns").innerHTML="";(Array.isArray(CFG.login_btns)?CFG.login_btns:[]).forEach(x=>rowLB(x));
+  $("lbtns").innerHTML="";(Array.isArray(CFG.login_btns)?CFG.login_btns:[{i:"👑",t:"أفلام VIP",u:"vip"}]).forEach(x=>rowLB(x));
   $("vplans").innerHTML="";
   if(Array.isArray(CFG.vip_plans)&&CFG.vip_plans.length)CFG.vip_plans.forEach(x=>rowVPlan(x.name,x.price));else presetVPlans();
 }
