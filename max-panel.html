@@ -157,6 +157,7 @@ button.d{color:#ff6b6b}
   <div class="g2"><input type="text" id="vsU" placeholder="اسم المستخدم"><select id="vsD"><option value="7">🆓 7 أيام (تجربة)</option><option value="30">شهر</option><option value="90">3 أشهر</option><option value="0">دائم</option></select></div>
   <button class="p" onclick="addSub()">✅ تفعيل</button>
   <label>المشتركون الحاليون</label>
+  <input type="search" id="vsQ" placeholder="🔍 ابحث عن مشترك (اسم الزبون أو اسم الحساب)" oninput="drawSubs()" style="margin-bottom:6px">
   <div id="vsubs"></div>
   <label>باقات اشتراك VIP (تظهر للمستخدم، وكل باقة لها زر طلب بالواتساب)</label>
   <div id="vplans"></div>
@@ -459,9 +460,11 @@ const DAY=86400000;
 function fmtD(ms){const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function drawSubs(){
   const now=Date.now();
-  const L=SUBS.slice().sort((a,b)=>{const ea=!!(a.exp&&a.exp<now),eb=!!(b.exp&&b.exp<now);if(ea!==eb)return ea?1:-1;return (a.exp||9e15)-(b.exp||9e15)});
+  let L=SUBS.slice().sort((a,b)=>{const ea=!!(a.exp&&a.exp<now),eb=!!(b.exp&&b.exp<now);if(ea!==eb)return ea?1:-1;return (a.exp||9e15)-(b.exp||9e15)});
+  const q=($("vsQ").value||"").trim().toLowerCase();
+  if(q)L=L.filter(s=>(s.u+" "+(s.n||"")).toLowerCase().indexOf(q)>=0);
   $("vsubs").innerHTML="";
-  if(!L.length){$("vsubs").innerHTML='<div class="note">لا يوجد مشتركون.</div>';return}
+  if(!L.length){$("vsubs").innerHTML='<div class="note">'+(q?"ما لقيت مشترك بهذا الاسم.":"لا يوجد مشتركون.")+'</div>';return}
   L.forEach(s=>{
     const d=document.createElement("div");d.className="row";d.style.cssText="display:block;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0";
     let st,col;
