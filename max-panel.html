@@ -112,6 +112,14 @@ button.d{color:#ff6b6b}
 </section>
 
 <section>
+  <h2>🔘 أزرار شاشة تسجيل الدخول</h2>
+  <div class="note">تظهر تحت زر "تسوق الان" بشاشة الدخول (حد أقصى 6). ما تحتاج تحديث للتطبيق. الأيقونة إيموجي. الرابط: واتساب (https://wa.me/964…) أو تليجرام أو يوتيوب أو أي رابط، أو اكتب <b>store</b> لفتح التسوق.</div>
+  <div id="lbtns"></div>
+  <button onclick="rowLB()">+ زر</button>
+  <div style="margin-top:10px"><button class="p" onclick="saveLB()">حفظ أزرار الدخول</button></div>
+</section>
+
+<section>
   <button class="p" onclick="saveConfig()" style="width:100%">حفظ هذه الإعدادات (config.json)</button>
 </section>
 
@@ -315,7 +323,7 @@ function fold(d,get,open){
   d._up=up;up();
   setTimeout(up,1500);
 }
-const TABS=[["⚙️ الإعدادات",[0,1,2,3,4,5,6,7]],["⬆️ التحديث والأسعار",[8,9]],["👑 VIP",[10]],["🛍 المتجر",[11]]];
+const TABS=[["⚙️ الإعدادات",[0,1,2,3,4,5,6,7,8]],["⬆️ التحديث والأسعار",[9,10]],["👑 VIP",[11]],["🛍 المتجر",[12]]];
 function showTab(i){
   const secs=document.querySelector("main").children;
   [...secs].forEach((s,k)=>{s.style.display=TABS[i][1].indexOf(k)>=0?"":"none"});
@@ -468,6 +476,23 @@ function addSub(){
   s.exp=n?Math.max(Date.now(),(s.exp&&s.exp>Date.now())?s.exp:0)+n*DAY:0;
   $("vsU").value="";drawSubs();saveExt();
 }
+function rowLB(x){
+  x=x||{};const d=document.createElement("div");d.className="row";d.style.cssText="display:block;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0";
+  d.innerHTML='<div class="g2"><input type="text" class="li" placeholder="أيقونة (إيموجي) مثل 📢"><input type="text" class="lt" placeholder="اسم الزر مثل: قناتنا"></div><input type="text" class="lu" placeholder="الرابط https://… أو store" style="margin-top:6px"><button class="d" style="margin-top:6px;width:100%" onclick="this.parentNode.remove()">حذف</button>';
+  d.querySelector(".li").value=x.i||"";d.querySelector(".lt").value=x.t||"";d.querySelector(".lu").value=x.u||"";
+  $("lbtns").appendChild(d);
+}
+async function saveLB(){
+  try{
+    if(!window._extLoaded){toast("حمّل البيانات أول (حفظ وتحميل البيانات)");return}
+    const l=[...document.querySelectorAll("#lbtns .row")].map(r=>({i:r.querySelector(".li").value.trim(),t:r.querySelector(".lt").value.trim(),u:r.querySelector(".lu").value.trim()})).filter(x=>x.t&&x.u);
+    if(l.some(x=>x.u!=="store"&&!/^(https?:\/\/|tg:|whatsapp:|mailto:|tel:)/.test(x.u))){toast("الرابط لازم يبدأ بـ https:// أو يكون store");return}
+    const cur=await getFile("app","config.json");
+    const cfg={...cur,login_btns:l.slice(0,6)};
+    await putFile("app","config.json",cfg,"panel: login buttons");
+    CFG=cfg;toast("تم الحفظ. تظهر بالتطبيق خلال دقائق.");
+  }catch(e){toast("خطأ: "+e.message)}
+}
 function rowVPlan(n,pr){
   const d=document.createElement("div");d.className="row";
   d.innerHTML='<input type="text" class="vpn" placeholder="اسم الباقة"><input type="text" class="vpp" placeholder="السعر"><button class="d" onclick="this.parentNode.remove()">حذف</button>';
@@ -480,6 +505,7 @@ async function loadExt(){
   SUBS=(Array.isArray(CFG.vip_subs)?CFG.vip_subs:[]).map(x=>({u:String(x.u),exp:x.exp||0}));
   (CFG.vip||[]).forEach(n=>{n=String(n).trim();if(n&&!SUBS.some(s=>s.u.toLowerCase()===n.toLowerCase()))SUBS.push({u:n,exp:0})});
   drawSubs();window._extLoaded=true;
+  $("lbtns").innerHTML="";(Array.isArray(CFG.login_btns)?CFG.login_btns:[]).forEach(x=>rowLB(x));
   $("vplans").innerHTML="";
   if(Array.isArray(CFG.vip_plans)&&CFG.vip_plans.length)CFG.vip_plans.forEach(x=>rowVPlan(x.name,x.price));else presetVPlans();
 }
