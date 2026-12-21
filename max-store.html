@@ -36,6 +36,7 @@ header h1{margin:0;font-size:20px;flex:1}
 .news{background:#0a2216;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;direction:ltr;display:none;padding:8px 0}
 .news.on{display:block}
 .news span{display:inline-block;direction:rtl;color:#f1c40f;font-weight:700;padding:0 20px;animation:mq 30s linear infinite;-webkit-animation:mq 30s linear infinite}
+.nlg{width:26px;height:26px;border-radius:50%;vertical-align:middle;margin:0 18px}
 .news:hover span{animation-play-state:paused}
 @keyframes mq{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
 @-webkit-keyframes mq{from{-webkit-transform:translateX(-100%)}to{-webkit-transform:translateX(100vw)}}
@@ -144,8 +145,8 @@ function ticker(){
   const n=Array.isArray(S.news)?S.news.filter(Boolean):[];
   const b=$("news");
   if(!n.length){b.className="news";return}
-  const t=n.join("   ✦   ");
-  $("newsT").textContent=t;b.className="news on";
+  const t=n.join("          ");
+  $("newsT").innerHTML=n.map(esc).join('<img class="nlg" src="max-logo.png" alt="">');b.className="news on";
   const d=Math.max(14,Math.round(t.length*0.3));
   $("newsT").style.animationDuration=d+"s";$("newsT").style.webkitAnimationDuration=d+"s";
 }
