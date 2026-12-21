@@ -51,8 +51,11 @@ let CFG={},USER="",TAB="ex",VOD=[],SER=[],EX=[];
 const hasMX=!!window.MX;
 function safe(f,d){try{return JSON.parse(f())}catch(e){return d}}
 function isVip(){
+  if(!USER)return false;
+  const u=USER.toLowerCase();
   const l=(CFG.vip||[]).map(x=>String(x).trim().toLowerCase());
-  return !!USER&&l.indexOf(USER.toLowerCase())>=0;
+  if(l.indexOf(u)>=0)return true;
+  return (CFG.vip_subs||[]).some(s=>String(s.u).trim().toLowerCase()===u&&+s.exp>Date.now());
 }
 function payBox(){
   let ph=(CFG.phone||"").replace(/\D/g,"");if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="964"+ph.slice(1);

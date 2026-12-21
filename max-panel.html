@@ -141,8 +141,11 @@ button.d{color:#ff6b6b}
 
 <section id="extSec">
   <h2>👑 اشتراكات VIP</h2>
-  <label>مشتركو VIP (اسم حساب IPTV، واحد بكل سطر)</label>
-  <textarea id="vipUsers"></textarea>
+  <label>تفعيل مشترك VIP (اسم حساب IPTV + المدة)</label>
+  <div class="g2"><input type="text" id="vsU" placeholder="اسم المستخدم"><select id="vsD"><option value="7">🆓 7 أيام (تجربة)</option><option value="30">شهر</option><option value="90">3 أشهر</option><option value="0">دائم</option></select></div>
+  <button class="p" onclick="addSub()">✅ تفعيل</button>
+  <label>المشتركون الحاليون</label>
+  <div id="vsubs"></div>
   <label>باقات اشتراك VIP (تظهر للمستخدم، وكل باقة لها زر طلب بالواتساب)</label>
   <div id="vplans"></div>
   <button onclick="rowVPlan()">+ باقة VIP</button>
@@ -436,6 +439,35 @@ function rowVip(x={}){const d=document.createElement("div");d.className="row";d.
  fv.onchange=async()=>{const f=fv.files[0];if(!f)return;try{d.querySelector(".vu").value=await uploadVideo(f,d.dataset.id,m=>st.textContent=m);st.textContent="تم رفع الفيديو ✓ لا تنسَ حفظ المحتوى الحصري"}catch(e){st.textContent="فشل: "+e.message}fv.value=""};
  $("vips").appendChild(d);
  fold(d,r=>{const s=r.querySelector(".vk").value==="series";return {t:r.querySelector(".vt").value.trim(),s:(s?"مسلسل • "+r.querySelectorAll(".eps > .ep").length+" حلقة":"فيلم • "+(r.querySelector(".vf").value==="1"?"مجاني":"مدفوع")),i:r.querySelector(".vp").value.trim()}},!x.id)}
+let SUBS=[];
+const DAY=86400000;
+function fmtD(ms){const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function drawSubs(){
+  const now=Date.now();
+  const L=SUBS.slice().sort((a,b)=>{const ea=!!(a.exp&&a.exp<now),eb=!!(b.exp&&b.exp<now);if(ea!==eb)return ea?1:-1;return (a.exp||9e15)-(b.exp||9e15)});
+  $("vsubs").innerHTML="";
+  if(!L.length){$("vsubs").innerHTML='<div class="note">لا يوجد مشتركون.</div>';return}
+  L.forEach(s=>{
+    const d=document.createElement("div");d.className="row";d.style.cssText="display:block;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0";
+    let st,col;
+    if(!s.exp){st="دائم";col="var(--gold)"}
+    else if(s.exp<now){st="منتهي منذ "+fmtD(s.exp);col="#ff6b6b"}
+    else{const left=Math.ceil((s.exp-now)/DAY);st="ينتهي "+fmtD(s.exp)+" (باقي "+left+" يوم)";col=left<=3?"#ffb43c":"var(--ok)"}
+    d.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between"><b class="su"></b><span class="ss" style="font-size:13px"></span></div><div class="g2" style="margin-top:6px"><select class="sr"><option value="7">+ 7 أيام</option><option value="30" selected>+ شهر</option><option value="90">+ 3 أشهر</option><option value="0">دائم</option></select><button type="button" class="rn">🔄 تجديد</button></div><button type="button" class="d" style="margin-top:6px;width:100%">حذف المشترك</button>';
+    d.querySelector(".su").textContent=s.u;const e=d.querySelector(".ss");e.textContent=st;e.style.color=col;
+    d.querySelector(".rn").onclick=()=>{const n=parseInt(d.querySelector(".sr").value,10);s.exp=n?Math.max(Date.now(),s.exp||0)+n*DAY:0;drawSubs();saveExt()};
+    d.querySelector(".d").onclick=()=>{if(!confirm("حذف "+s.u+"؟"))return;SUBS=SUBS.filter(x=>x!==s);drawSubs();saveExt()};
+    $("vsubs").appendChild(d);
+  });
+}
+function addSub(){
+  const u=$("vsU").value.trim();if(!u){toast("اكتب اسم المستخدم");return}
+  const n=parseInt($("vsD").value,10);
+  let s=SUBS.find(x=>x.u.toLowerCase()===u.toLowerCase());
+  if(!s){s={u,exp:0};SUBS.push(s)}
+  s.exp=n?Math.max(Date.now(),(s.exp&&s.exp>Date.now())?s.exp:0)+n*DAY:0;
+  $("vsU").value="";drawSubs();saveExt();
+}
 function rowVPlan(n,pr){
   const d=document.createElement("div");d.className="row";
   d.innerHTML='<input type="text" class="vpn" placeholder="اسم الباقة"><input type="text" class="vpp" placeholder="السعر"><button class="d" onclick="this.parentNode.remove()">حذف</button>';
@@ -445,7 +477,9 @@ function presetVPlans(){
   rowVPlan("تجربة 7 أيام","مجاناً");rowVPlan("اشتراك شهر","5000 د.ع");rowVPlan("اشتراك 3 أشهر","10000 د.ع");
 }
 async function loadExt(){
-  $("vipUsers").value=(CFG.vip||[]).join("\n");
+  SUBS=(Array.isArray(CFG.vip_subs)?CFG.vip_subs:[]).map(x=>({u:String(x.u),exp:x.exp||0}));
+  (CFG.vip||[]).forEach(n=>{n=String(n).trim();if(n&&!SUBS.some(s=>s.u.toLowerCase()===n.toLowerCase()))SUBS.push({u:n,exp:0})});
+  drawSubs();window._extLoaded=true;
   $("vplans").innerHTML="";
   if(Array.isArray(CFG.vip_plans)&&CFG.vip_plans.length)CFG.vip_plans.forEach(x=>rowVPlan(x.name,x.price));else presetVPlans();
 }
@@ -471,8 +505,9 @@ function addEp(d,e){
  if(d._up)d._up()}
 async function saveExt(){
   try{
+    if(!window._extLoaded){toast("حمّل البيانات أول (حفظ وتحميل البيانات)");return}
     const cur=await getFile("app","config.json");
-    const cfg={...cur,vip:lines($("vipUsers").value),vip_plans:[...document.querySelectorAll("#vplans .row")].map(r=>({name:r.querySelector(".vpn").value.trim(),price:r.querySelector(".vpp").value.trim()})).filter(x=>x.name)};
+    const cfg={...cur,vip:SUBS.filter(s=>!s.exp).map(s=>s.u),vip_subs:SUBS.filter(s=>s.exp),vip_plans:[...document.querySelectorAll("#vplans .row")].map(r=>({name:r.querySelector(".vpn").value.trim(),price:r.querySelector(".vpp").value.trim()})).filter(x=>x.name)};
     await putFile("app","config.json",cfg,"panel: vip users");
     CFG=cfg;toast("تم الحفظ. يوصل للمستخدمين خلال دقائق.");
   }catch(e){toast("خطأ: "+e.message)}
