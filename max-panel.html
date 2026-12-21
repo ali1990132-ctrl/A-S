@@ -70,7 +70,10 @@ button.d{color:#ff6b6b}
   <div class="sw"><input type="checkbox" id="msgPush" checked><label style="margin:0">إرسال كإشعار للهاتف (حتى والتطبيق مغلق)</label></div>
   <div class="note">الإشعار الخارجي يوصل خلال ~15-30 دقيقة (فحص دوري بالخلفية) وقد يتأخر مع توفير البطارية.</div>
   <div class="note">تظهر مرة وحدة لكل مستخدم. عند تغيير النص يتولد رقم جديد تلقائياً فتظهر من جديد.</div>
-<button class="p" onclick="saveConfig()" style="width:100%;margin-top:12px">حفظ ونشر الرسالة والإشعار</button>
+<h2 style="margin-top:18px">📰 شريط الأخبار (الواجهة الرئيسية للتطبيق)</h2>
+  <label>خبر بكل سطر (اتركه فارغاً لإخفاء الشريط)</label><textarea id="appNews" placeholder="أهلاً بكم في MAX TV PRO&#10;عروض جديدة على الاشتراكات"></textarea>
+  <div class="note">يظهر أسفل الصفحة الرئيسية بالتطبيق، وشريط المتجر منفصل ويتحكم به من قسم المتجر.</div>
+<button class="p" onclick="saveConfig()" style="width:100%;margin-top:12px">حفظ ونشر الرسالة والإشعار والأخبار</button>
 </section>
 
 <section>
@@ -237,7 +240,7 @@ async function loadAll(){
     const A=CFG.ad||{};$("adOn").checked=!!A.on;$("adTitle").value=A.title||"";$("adText").value=A.text||"";$("adImg").value=A.image||"";$("adUrl").value=A.url||"";$("adBtn").value=A.button||"";
     $("mOn").checked=!!(CFG.maintenance&&CFG.maintenance.on);
     $("mText").value=(CFG.maintenance&&CFG.maintenance.text)||"";
-    $("phone").value=CFG.phone||"";
+    $("phone").value=CFG.phone||"";$("appNews").value=(CFG.news||[]).join("\n");
     $("blocked").value=(CFG.blocked||[]).join("\n");
     $("hosts").value=(CFG.hosts||[]).join("\n");
     VER=await getFile("app","version.json");
@@ -276,6 +279,7 @@ async function saveConfig(){
       message:{on:$("msgOn").checked,id,title:$("msgTitle").value.trim()||"تنبيه",text},
       maintenance:{on:$("mOn").checked,text:$("mText").value.trim()},
       blocked:lines($("blocked").value),
+      news:lines($("appNews").value),
       hosts
     };
     await putFile("app","config.json",cfg,"panel: update config");
@@ -430,7 +434,6 @@ async function saveStore(){
       delivery:{on:$("dvOn").checked,price:Number($("dvPrice").value)||0,free_over:Number($("dvFree").value)||0,note:$("dvNote").value.trim()},
       categories,products};
     await putFile("app","store.json",out,"panel: update store");
-    try{const c=await getFile("app","config.json");c.news=out.news;await putFile("app","config.json",c,"panel: news ticker");CFG=c}catch(e2){toast("المتجر انحفظ لكن الأخبار للتطبيق ما انحفظت: "+e2.message);return}
     ST=out;toast("تم حفظ المتجر. يوصل للمستخدمين خلال دقائق.");
   }catch(e){toast("خطأ: "+e.message)}
 }
