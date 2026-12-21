@@ -160,6 +160,14 @@ button.d{color:#ff6b6b}
   <div id="vstat" style="display:flex;flex-wrap:wrap;margin-bottom:6px"></div>
   <input type="search" id="vsQ" placeholder="🔍 ابحث عن مشترك (اسم الزبون أو اسم الحساب)" oninput="drawSubs()" style="margin-bottom:6px">
   <div id="vsubs"></div>
+  <h2 style="margin-top:18px">👥 المسجلون بالتطبيق</h2>
+  <div class="note">التطبيق يرسل اسم الحساب فقط (بدون كلمة السر) مرة باليوم لجدول Google عندك. الرابط يجي من خطوات السكربت.</div>
+  <input type="text" id="regUrl" placeholder="رابط السكربت (Web app URL)">
+  <input type="text" id="regKey" placeholder="كلمة سر السكربت (لعرض القائمة)" style="margin-top:6px">
+  <div class="g2" style="margin-top:6px"><button type="button" class="p" onclick="saveRegUrl()">💾 حفظ الرابط للتطبيق</button><button type="button" onclick="loadRegs()">🔄 تحميل المسجلين</button></div>
+  <input type="search" id="rgQ" placeholder="🔍 ابحث عن مسجّل" oninput="drawRegs()" style="margin-top:6px">
+  <div id="rgInfo" class="note"></div>
+  <div id="rgList"></div>
   <label>باقات اشتراك VIP (تظهر للمستخدم، وكل باقة لها زر طلب بالواتساب)</label>
   <div id="vplans"></div>
   <button onclick="rowVPlan()">+ باقة VIP</button>
@@ -530,7 +538,7 @@ async function loadExt(){
   const VP=(CFG.vip_phones&&typeof CFG.vip_phones==="object")?CFG.vip_phones:{};
   const VN=(CFG.vip_names&&typeof CFG.vip_names==="object")?CFG.vip_names:{};
   (CFG.vip||[]).forEach(n=>{n=String(n).trim();if(n&&!SUBS.some(s=>s.u.toLowerCase()===n.toLowerCase()))SUBS.push({u:n,exp:0,n:VN[n]||"",p:VP[n]||""})});
-  drawSubs();window._extLoaded=true;
+  drawSubs();window._extLoaded=true;$("regUrl").value=CFG.reg_url||"";$("regKey").value=localStorage.getItem("mx_rgk")||"";
   $("lbtns").innerHTML="";(Array.isArray(CFG.login_btns)?CFG.login_btns:[{i:"👑",t:"أفلام VIP",u:"vip"}]).forEach(x=>rowLB(x));
   $("vplans").innerHTML="";
   if(Array.isArray(CFG.vip_plans)&&CFG.vip_plans.length)CFG.vip_plans.forEach(x=>rowVPlan(x.name,x.price));else presetVPlans();
@@ -555,6 +563,52 @@ function addEp(d,e){
  box.appendChild(r);
  fold(r,q=>({t:q.querySelector(".et").value.trim(),s:(q.querySelector(".ef").value==="1"?"🆓 مجانية":"💰 مدفوعة")+(q.querySelector(".eu").value?"":" • بدون رابط")}),isNewEp);
  if(d._up)d._up()}
+let REGS=[];
+async function saveRegUrl(){
+  try{
+    if(!window._extLoaded){toast("حمّل البيانات أول");return}
+    const u=$("regUrl").value.trim();
+    if(u&&!/^https:\/\/script\.google\.com\//.test(u)){toast("الرابط لازم يبدأ بـ https://script.google.com/");return}
+    localStorage.setItem("mx_rgk",$("regKey").value.trim());
+    const cur=await getFile("app","config.json");cur.reg_url=u;
+    await putFile("app","config.json",cur,"panel: registration url");CFG=cur;toast("تم حفظ الرابط. التطبيق يبدأ يرسل خلال دقائق.");
+  }catch(e){toast("خطأ: "+e.message)}
+}
+async function loadRegs(){
+  const u=$("regUrl").value.trim(),k=$("regKey").value.trim();
+  if(!u||!k){toast("اكتب الرابط وكلمة السر");return}
+  localStorage.setItem("mx_rgk",k);$("rgInfo").textContent="جاري التحميل...";
+  try{
+    const r=await fetch(u+(u.indexOf("?")>=0?"&":"?")+"list=1&key="+encodeURIComponent(k));
+    const j=await r.json();
+    if(j.error){$("rgInfo").textContent="";toast("كلمة السر غلط");return}
+    REGS=j.users||[];drawRegs();
+  }catch(e){$("rgInfo").textContent="";toast("ما كدرت أجلب القائمة: "+e.message)}
+}
+function actReg(u,days,n){
+  let s=SUBS.find(x=>x.u.toLowerCase()===u.toLowerCase());
+  if(!s){s={u,exp:0,n:"",p:""};SUBS.push(s)}
+  if(n&&!s.n)s.n=n;
+  s.exp=days?Math.max(Date.now(),(s.exp&&s.exp>Date.now())?s.exp:0)+days*DAY:0;
+  drawSubs();saveExt();drawRegs();
+}
+function drawRegs(){
+  const q=($("rgQ").value||"").trim().toLowerCase(),now=Date.now();
+  let L=REGS.filter(x=>!q||String(x.u).toLowerCase().indexOf(q)>=0).sort((a,b)=>String(b.l).localeCompare(String(a.l)));
+  $("rgInfo").textContent=REGS.length?("المسجلون: "+REGS.length+(q?" • المطابق: "+L.length:"")):"";
+  $("rgList").innerHTML="";
+  L.slice(0,60).forEach(x=>{
+    const sb=SUBS.find(y=>y.u.toLowerCase()===String(x.u).toLowerCase());
+    let st="";if(sb){st=!sb.exp?"👑 VIP دائم":(sb.exp<now?"⛔ VIP منتهي":"👑 VIP حتى "+fmtD(sb.exp))}
+    const d=document.createElement("div");d.className="row";d.style.cssText="display:block;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0";
+    d.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between"><b class="ru"></b><span class="rs" style="font-size:13px"></span></div><div class="note rl"></div><div class="g2" style="margin-top:6px"><select class="rd"><option value="7">7 أيام</option><option value="30" selected>شهر</option><option value="90">3 أشهر</option><option value="0">دائم</option></select><button type="button" class="ra">👑 تفعيل VIP</button></div>';
+    d.querySelector(".ru").textContent=x.u;d.querySelector(".rs").textContent=st;
+    d.querySelector(".rl").textContent="آخر دخول: "+(x.l?fmtD(new Date(x.l).getTime()):"-")+" • مرات الدخول: "+(x.n||1);
+    d.querySelector(".ra").onclick=()=>actReg(String(x.u),parseInt(d.querySelector(".rd").value,10),"");
+    $("rgList").appendChild(d);
+  });
+  if(L.length>60){const m=document.createElement("div");m.className="note";m.textContent="يعرض أول 60، استعمل البحث للباقي.";$("rgList").appendChild(m)}
+}
 async function saveExt(){
   try{
     if(!window._extLoaded){toast("حمّل البيانات أول (حفظ وتحميل البيانات)");return}
