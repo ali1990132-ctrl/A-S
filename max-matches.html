@@ -40,7 +40,7 @@ header h1{margin:0;font-size:22px}
 .fl.on{background:var(--gold,#f1c40f);color:#000;font-weight:800}
 .fl:focus{outline:3px solid var(--g,#2ecc71)}
 #bn{position:fixed;top:10px;left:10px;right:10px;z-index:30;background:#0b2016;border:2px solid var(--g,#2ecc71);border-radius:14px;padding:12px;text-align:center;font-weight:800;display:none}
-</style>
+#pov{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.94);z-index:99;overflow:auto;padding:10px}#pbx iframe{width:100%;height:230px;border:0;border-radius:12px;background:#000}.plist{margin:10px 0}.pit{display:block;width:100%;text-align:right;margin:6px 0;padding:10px;border-radius:10px;border:1px solid #1d4d33;background:#0e2a1d;color:#e8f5ec;font-size:14px;font-family:inherit}.pit.on{border-color:#22c55e;background:#14532d}</style>
 </head>
 <body>
 <header><h1>⚽ المباريات</h1></header>
@@ -151,7 +151,26 @@ function card(m,mode){
   const fb=(m.st!=="post"&&mode!=="sum")?'<button class="fl'+(getF()[m.k]?' on':'')+'" onclick="follow(\''+m.k+'\')">'+(getF()[m.k]?'🔔 مفعّل (إلغاء)':'🔔 نبّهني')+'</button>':'';
   return '<div class="m"><div class="t"><div class="tn">'+img(m.h.l)+'<span>'+esc(tr(m.h.n))+'</span></div>'+mid+'<div class="tn">'+img(m.a.l)+'<span>'+esc(tr(m.a.n))+'</span></div></div>'+p+b+fb+'</div>';
 }
-function summ(q){location.href="https://m.youtube.com/results?search_query="+encodeURIComponent("ملخص مباراة "+q)}
+async function summ(q){
+  const ov=$("pov"),bx=$("pbx");ov.style.display="block";bx.innerHTML='<div class="msg">جاري البحث عن الملخص...</div>';
+  const url="https://www.youtube.com/results?sp=EgIQAQ%253D%253D&search_query="+encodeURIComponent("ملخص مباراة "+q);
+  let t="";
+  try{if(window.MX&&MX.http)t=MX.http(url)||"";else t=await (await fetch(url)).text()}catch(e){}
+  const ids=[],tt={};
+  const re=/"videoRenderer":\{"videoId":"([\w-]{11})"/g;let r;
+  while((r=re.exec(t))&&ids.length<6){if(ids.indexOf(r[1])<0){ids.push(r[1]);
+    const m=new RegExp('"videoRenderer":\\{"videoId":"'+r[1]+'".{0,1500}?"title":\\{"runs":\\[\\{"text":"(.*?)"').exec(t);tt[r[1]]=m?m[1].replace(/\\u0026/g,"&").replace(/\\"/g,'"'):"فيديو"}}
+  if(!ids.length){bx.innerHTML='<div class="msg">تعذر العثور على ملخص داخل التطبيق.<br><button class="sum" onclick="location.href=\'https://m.youtube.com/results?search_query='+encodeURIComponent("ملخص مباراة "+q)+'\'">فتح البحث في يوتيوب</button></div><button class="sum" onclick="pclose()">إغلاق ✕</button>';return}
+  window._ids=ids;window._tt=tt;pplay(ids[0]);
+}
+function pplay(id){
+  const ids=window._ids||[],tt=window._tt||{};
+  let h='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="plist">';
+  ids.forEach(i=>{h+='<button class="pit'+(i===id?' on':'')+'" onclick="pplay(\''+i+'\')">▶ '+esc(tt[i]).slice(0,70)+'</button>'});
+  h+='</div><button class="sum" onclick="pclose()">إغلاق ✕</button>';
+  $("pbx").innerHTML=h;
+}
+function pclose(){$("pov").style.display="none";$("pbx").innerHTML=""}
 function pick(){
   const want={yest:bag(new Date(Date.now()-864e5)),today:bag(new Date()),tom:bag(new Date(Date.now()+864e5))}[TAB];
   const out=[];
@@ -267,5 +286,5 @@ setInterval(tick,45000);setTimeout(tick,4000);
 function setTab(t){TAB=t;tabs();draw()}
 tabs();run();
 </script>
-</body>
+<div id="pov"><div id="pbx"></div></div></body>
 </html>
