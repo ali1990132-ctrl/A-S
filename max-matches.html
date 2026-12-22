@@ -52,7 +52,7 @@ header h1{margin:0;font-size:22px}
 <script>
 const $=i=>document.getElementById(i);
 const API="https://site.api.espn.com/apis/site/v2/sports/soccer/";
-let LEAGUES=[{id:"eng.1",name:"الدوري الإنجليزي الممتاز"},{id:"esp.1",name:"الدوري الإسباني"},{id:"ita.1",name:"الدوري الإيطالي"},{id:"ger.1",name:"الدوري الألماني"},{id:"fra.1",name:"الدوري الفرنسي"},{id:"uefa.champions",name:"دوري أبطال أوروبا"},{id:"ksa.1",name:"الدوري السعودي"}];
+let LEAGUES=[{id:"eng.1",name:"الدوري الإنجليزي الممتاز"},{id:"esp.1",name:"الدوري الإسباني"},{id:"ita.1",name:"الدوري الإيطالي"},{id:"ger.1",name:"الدوري الألماني"},{id:"fra.1",name:"الدوري الفرنسي"},{id:"uefa.champions",name:"دوري أبطال أوروبا"}];
 try{if(window.MX){const c=JSON.parse(MX.cfg()||"{}");if(Array.isArray(c.leagues)&&c.leagues.length)LEAGUES=c.leagues.map(x=>({id:String(x.id),name:x.name}))}}catch(e){}
 const TABS=[["yest","أمس"],["today","اليوم"],["tom","باچر"],["pred","🎯 التوقعات"],["sum","🎬 الملخصات"]];
 let TAB="today",DATA={},ERR="",BUSY=false;
@@ -124,7 +124,7 @@ async function loadLeague(lg){
     const tb=formTable(all);
     let logo="";try{logo=j.leagues[0].logos[0].href}catch(e){}
     all.forEach(m=>{m.pr=m.st==="pre"?predict(tb,m):null});
-    DATA[lg.id]={lg,logo,all};
+    DATA[lg.id]={lg,logo,all};if(all.length)ERR="";
   }catch(e){DATA[lg.id]={lg,logo:"",all:[]}}
 }
 const ft=d=>new Intl.DateTimeFormat("ar-IQ",{timeZone:"Asia/Baghdad",hour:"numeric",minute:"2-digit",hour12:true}).format(d);
@@ -178,10 +178,36 @@ function draw(){
 function tabs(){
   $("tabs").innerHTML=TABS.map(t=>'<button class="tab'+(TAB===t[0]?" on":"")+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>').join("");
 }
+const TS="https://www.thesportsdb.com/api/v1/json/3/eventsday.php?s=Soccer&d=";
+function stOf(x){x=String(x||"").toLowerCase();if(/finish|ft|aet|pen|after/.test(x))return"post";if(/not started|ns|postp|cancel|tbd|sched/.test(x)||!x)return"pre";return"in"}
+async function loadAlt(){
+  const out={};
+  for(let i=-2;i<=3;i++){
+    const day=bag(new Date(Date.now()+i*864e5));
+    let j;try{j=await raw(TS+day)}catch(e){ERR="تعذر جلب البيانات: "+(e.message||"خطأ");continue}
+    for(const e of ((j&&j.events)||[])){
+      try{
+        const ts=e.strTimestamp?new Date(String(e.strTimestamp).replace(" ","T")+(/[zZ+]/.test(e.strTimestamp)?"":"Z")):new Date(e.dateEvent+"T"+(e.strTime||"00:00:00")+"Z");
+        if(isNaN(ts))continue;
+        const id="t"+e.idLeague;
+        const o=out[id]=out[id]||{lg:{id,name:e.strLeague||"مباريات"},logo:"",all:[]};
+        const m={d:ts,h:{id:e.idHomeTeam,n:e.strHomeTeam,l:e.strHomeTeamBadge||"",s:e.intHomeScore==null?"":e.intHomeScore},a:{id:e.idAwayTeam,n:e.strAwayTeam,l:e.strAwayTeamBadge||"",s:e.intAwayScore==null?"":e.intAwayScore},st:stOf(e.strStatus),lg:id,pr:null};
+        m.k=id+"_"+m.h.id+"_"+m.a.id+"_"+ts.getTime();
+        if(!o.all.some(x=>x.k===m.k))o.all.push(m);
+      }catch(x){}
+    }
+  }
+  return out;
+}
 async function run(){
   BUSY=true;draw();
   for(const lg of LEAGUES){
     if(!DATA[lg.id]){await loadLeague(lg);draw();await sleep(100)}
+  }
+  const has=LEAGUES.some(l=>DATA[l.id]&&DATA[l.id].all.length);
+  if(!has){
+    const alt=await loadAlt(),ids=Object.keys(alt);
+    if(ids.length){ERR="";LEAGUES=ids.map(i=>alt[i].lg);ids.forEach(i=>{DATA[i]=alt[i]})}
   }
   BUSY=false;draw();
 }
