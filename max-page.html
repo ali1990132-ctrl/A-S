@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAX TV PRO</title>
+<style>
+body{margin:0;background:#07140d;color:#e8f5ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;line-height:1.7}
+h1{font-size:22px;color:#22c55e;margin:0 0 12px}
+a{color:#4ade80}img{max-width:100%;height:auto;border-radius:12px}
+.msg{text-align:center;opacity:.8;padding:40px 10px}
+</style></head><body>
+<h1 id="ttl"></h1><div id="out"><div class="msg">جاري التحميل...</div></div>
+<script>
+(function(){
+  var U="https://raw.githubusercontent.com/ali1990132-ctrl/Kara-Pro-IPTV/max-show-tv-update/pages.json?t="+Date.now();
+  var id=(new URLSearchParams(location.search).get("p")||"").trim();
+  function show(j){
+    var pg=((j&&j.pages)||[]).filter(function(x){return x.id===id})[0];
+    if(!pg){document.getElementById("out").innerHTML='<div class="msg">الصفحة غير موجودة.</div>';return}
+    document.title=pg.title;document.getElementById("ttl").textContent=pg.title;
+    document.getElementById("out").innerHTML=pg.html||"";
+  }
+  function fail(){document.getElementById("out").innerHTML='<div class="msg">تعذر تحميل الصفحة.</div>'}
+  try{
+    if(window.MX&&MX.http){var t=MX.http(U);if(t&&t.slice(0,4)!=="ERR:"){show(JSON.parse(t));return}}
+  }catch(e){}
+  fetch(U).then(function(r){return r.json()}).then(show).catch(fail);
+})();
+</script></body></html>

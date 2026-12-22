@@ -72,6 +72,27 @@ button.d{color:#ff6b6b}
   <div class="note">تظهر مرة وحدة لكل مستخدم. عند تغيير النص يتولد رقم جديد تلقائياً فتظهر من جديد.</div>
 <h2 style="margin-top:18px">📰 شريط الأخبار (الواجهة الرئيسية للتطبيق)</h2>
   <label>خبر بكل سطر (اتركه فارغاً لإخفاء الشريط)</label><textarea id="appNews" placeholder="أهلاً بكم في MAX TV PRO&#10;عروض جديدة على الاشتراكات"></textarea>
+  <div id="advBox" style="margin-top:14px;padding:10px;border:1px solid #1d4d33;border-radius:12px">
+    <h2 style="margin:0 0 6px">🧩 تحكم متقدم (بدون APK)</h2>
+    <label>✏️ أسماء عناصر القائمة (اتركه فارغاً للاسم الأصلي)</label><div id="mnBox"></div>
+    <label style="display:block;margin-top:10px">➕ عناصر قائمة جانبية مخصصة (تفتح رابط)</label><div id="mcBox"></div>
+    <button type="button" onclick="addMc()">+ عنصر</button>
+    <label style="display:block;margin-top:10px">🧩 مربعات خدمات مخصصة بصفحة حسابي</label><div id="scBox"></div>
+    <button type="button" onclick="addSc()">+ مربع</button>
+    <div class="note">الرابط العادي ينفتح داخل التطبيق. لفتح تطبيق خارجي (واتساب، تيليجرام) اكتب قبله ext: مثل ext:https://wa.me/964...</div>
+    <label style="display:block;margin-top:10px">🔒 قفل مؤقت لقسم (اكتب الرسالة لقفله، وافرغها لفتحه)</label>
+    <input type="text" id="lkM" placeholder="المباريات: رسالة القفل">
+    <input type="text" id="lkS" placeholder="المتجر: رسالة القفل">
+    <input type="text" id="lkV" placeholder="VIP: رسالة القفل">
+    <label style="display:block;margin-top:10px">🎁 عروض ورسائل (تظهر مرة وحدة لكل مشترك عند فتح التطبيق)</label><div id="ofBox"></div>
+    <button type="button" onclick="addOf()">+ عرض</button>
+    <label style="display:block;margin-top:10px">⚽ دوريات المباريات (سطر لكل دوري: الرمز|الاسم، اتركه فارغاً للافتراضي)</label>
+    <textarea id="lgTx" placeholder="eng.1|الدوري الإنجليزي&#10;esp.1|الدوري الإسباني&#10;ita.1|الدوري الإيطالي&#10;ger.1|الدوري الألماني&#10;fra.1|الدوري الفرنسي&#10;uefa.champions|دوري أبطال أوروبا" style="min-height:90px"></textarea>
+    <div class="note">اضغط "حفظ" الرئيسي لحفظ كل ما بالقسم أعلاه. الصفحات المخصصة أدناه لها حفظ مستقل.</div>
+    <label style="display:block;margin-top:10px">📄 صفحات مخصصة (تُفتح من عنصر قائمة أو مربع)</label><div id="pgBox"></div>
+    <button type="button" onclick="addPg()">+ صفحة</button>
+    <button type="button" class="p" onclick="savePages()">💾 حفظ الصفحات</button>
+  </div>
   <div style="margin-top:14px;padding:10px;border:1px solid #1d4d33;border-radius:12px">
     <label>📋 عناصر القائمة الجانبية (شيل العلامة لإخفاء العنصر)</label>
     <div id="menuBox"></div>
@@ -82,6 +103,8 @@ button.d{color:#ff6b6b}
     <label>📣 إرسال إشعار للمشتركين (يوصل حتى لو التطبيق مغلق، خلال حوالي 15 دقيقة)</label>
     <input type="text" id="pushT" placeholder="عنوان الإشعار">
     <textarea id="pushX" placeholder="نص الإشعار" style="min-height:60px"></textarea>
+    <select id="pushA"><option value="all">لكل المشتركين</option><option value="exp">من اشتراكه قرب ينتهي (أقل من 7 أيام)</option><option value="vip">مشتركو VIP</option><option value="nonvip">غير VIP</option><option value="u">مستخدمين محددين</option></select>
+    <input type="text" id="pushU" placeholder="أسماء المستخدمين مفصولة بفاصلة (للخيار الأخير)">
     <button type="button" class="p" onclick="sendPush()">📣 أرسل الآن</button>
     <div class="note">آخر إشعار: <span id="pushLast">-</span></div>
   </div>
@@ -274,10 +297,59 @@ async function loadAll(){
 const MENU_ITEMS=["تسوق الان","القنوات","الأفلام","المسلسلات","بحث","أفلام VIP","المباريات","الإشعارات","يوتيوب","تقسيم الشاشة"];
 const SVC_ITEMS=[["clear","🗑 مسح السجل"],["sleep","😴 مؤقت النوم"],["upd","⬆️ تحديث التطبيق"],["vip","👑 اشتراكات VIP"]];
 function hideRow(id,val,label,hidden){return '<label style="display:block;margin:6px 0;font-size:15px"><input type="checkbox" class="'+id+'" value="'+val+'" '+(hidden?'':'checked')+' style="width:auto;margin-left:8px"> '+label+'</label>'}
+const MN_ITEMS=["تسوق الان","أفلام VIP","المباريات","الإشعارات","يوتيوب","تقسيم الشاشة"];
+const ICONS=[["ball","⚽ كرة"],["star","⭐ نجمة"],["crown","👑 تاج"],["bell","🔔 جرس"],["store","🛍 متجر"],["youtube","▶ يوتيوب"],["split","▦ تقسيم"],["cast","📡 بث"]];
+const AUDS=[["all","الكل"],["exp","قرب الانتهاء"],["vip","VIP"],["nonvip","غير VIP"],["u","مستخدمين محددين"]];
+function esc2(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function rowDiv(box,h){const d=document.createElement("div");d.className="advr";d.style.cssText="border:1px solid #1d4d33;border-radius:10px;padding:8px;margin:6px 0";d.innerHTML=h+'<button type="button" onclick="this.parentNode.remove()" style="margin-top:4px">🗑 حذف</button>';$(box).appendChild(d);return d}
+function addMc(o){o=o||{};rowDiv("mcBox",'<input class="t" placeholder="الاسم" value="'+esc2(o.t)+'"><input class="u" placeholder="الرابط" value="'+esc2(o.u)+'"><select class="ic">'+ICONS.map(i=>'<option value="'+i[0]+'"'+(o.ic===i[0]?' selected':'')+'>'+i[1]+'</option>').join("")+'</select>')}
+function addSc(o){o=o||{};rowDiv("scBox",'<input class="e" placeholder="إيموجي مثل 💬" value="'+esc2(o.e)+'"><input class="t" placeholder="الاسم" value="'+esc2(o.t)+'"><input class="u" placeholder="الرابط" value="'+esc2(o.u)+'"><div class="row"><span>لون 1</span><input type="color" class="c1" value="'+(o.c1||"#00acc1")+'"><span>لون 2</span><input type="color" class="c2" value="'+(o.c2||"#006064")+'"></div>')}
+function d2ms(v,end){if(!v)return 0;return new Date(v+(end?"T23:59:59":"T00:00:00")).getTime()}
+function ms2d(m){if(!m)return "";const d=new Date(m);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addOf(o){o=o||{};const a=String(o.aud||"all"),au=a.indexOf("u:")===0?"u":a;
+  const d=rowDiv("ofBox",'<input type="hidden" class="id" value="'+esc2(o.id||("o"+Date.now()))+'"><input class="t" placeholder="العنوان" value="'+esc2(o.t)+'"><textarea class="x" placeholder="النص" style="min-height:60px">'+esc2(o.x)+'</textarea><input class="b" placeholder="نص الزر (اختياري)" value="'+esc2(o.b)+'"><input class="u" placeholder="رابط الزر (اختياري، ext: لتطبيق خارجي)" value="'+esc2(o.u)+'"><div class="row"><span>من</span><input type="date" class="f" value="'+ms2d(o.from)+'"><span>إلى</span><input type="date" class="to" value="'+ms2d(o.to)+'"></div><select class="a">'+AUDS.map(x=>'<option value="'+x[0]+'"'+(au===x[0]?' selected':'')+'>'+x[1]+'</option>').join("")+'</select><input class="au" placeholder="أسماء المستخدمين بفاصلة" value="'+esc2(a.indexOf("u:")===0?a.slice(2):"")+'">')}
+function addPg(o){o=o||{};rowDiv("pgBox",'<input class="id" placeholder="معرّف قصير بالإنجليزي مثل offer1" value="'+esc2(o.id)+'"><input class="t" placeholder="عنوان الصفحة" value="'+esc2(o.title)+'"><textarea class="h" placeholder="محتوى الصفحة (HTML بسيط)" style="min-height:120px">'+esc2(o.html)+'</textarea><div class="note">الرابط: https://ali1990132-ctrl.github.io/A-S/max-page.html?p=<b>المعرّف</b></div>')}
+function vals(box,sel){return [...document.querySelectorAll("#"+box+" .advr")].map(r=>{const o={};r.querySelectorAll("input,select,textarea").forEach(i=>{o[i.className]=i.value.trim()});return o})}
+function drawAdv(){
+  const mn=CFG.menu_names||{};
+  $("mnBox").innerHTML=MN_ITEMS.map(t=>'<div class="row"><span style="min-width:90px">'+t+'</span><input class="mnv" data-k="'+esc2(t)+'" placeholder="اسم جديد" value="'+esc2(mn[t]||"")+'"></div>').join("");
+  $("mcBox").innerHTML="";(CFG.menu_custom||[]).forEach(addMc);
+  $("scBox").innerHTML="";(CFG.svc_custom||[]).forEach(addSc);
+  const lk=CFG.lock||{};$("lkM").value=lk.matches||"";$("lkS").value=lk.store||"";$("lkV").value=lk.vip||"";
+  $("ofBox").innerHTML="";(CFG.offers||[]).forEach(addOf);
+  $("lgTx").value=(CFG.leagues||[]).map(x=>x.id+"|"+x.name).join("\n");
+  loadPages();
+}
+function getAdv(){
+  if(!$("mnBox").children.length)return {};
+  const mn={};document.querySelectorAll(".mnv").forEach(i=>{if(i.value.trim())mn[i.dataset.k]=i.value.trim()});
+  const lk={};if($("lkM").value.trim())lk.matches=$("lkM").value.trim();if($("lkS").value.trim())lk.store=$("lkS").value.trim();if($("lkV").value.trim())lk.vip=$("lkV").value.trim();
+  const lg=$("lgTx").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|");return {id:p[0].trim(),name:(p[1]||p[0]).trim()}});
+  return {
+    menu_names:mn,
+    menu_custom:vals("mcBox").filter(x=>x.t).map(x=>({t:x.t,u:x.u,ic:x.ic})),
+    svc_custom:vals("scBox").filter(x=>x.t).map(x=>({e:x.e,t:x.t,u:x.u,c1:x.c1,c2:x.c2})),
+    lock:lk,
+    offers:vals("ofBox").filter(x=>x.t||x.x).map(x=>({id:x.id,t:x.t,x:x.x,b:x.b,u:x.u,from:d2ms(x.f,0),to:d2ms(x.to,1),aud:x.a==="u"?"u:"+x.au:x.a})),
+    leagues:lg
+  };
+}
+async function loadPages(){
+  $("pgBox").innerHTML="";
+  try{const j=await getFile("app","pages.json");(j.pages||[]).forEach(addPg)}catch(e){SH["apppages.json"]=undefined}
+}
+async function savePages(){
+  try{
+    const pages=vals("pgBox").filter(x=>x.id&&x.t).map(x=>({id:x.id.replace(/[^A-Za-z0-9_-]/g,""),title:x.t,html:x.h}));
+    await putFile("app","pages.json",{pages},"panel: pages");
+    toast("تم حفظ الصفحات ✓");
+  }catch(e){toast("خطأ: "+e.message)}
+}
 function drawHide(){
   const mh=Array.isArray(CFG.menu_hide)?CFG.menu_hide:[],sh=Array.isArray(CFG.svc_hide)?CFG.svc_hide:[];
   $("menuBox").innerHTML=MENU_ITEMS.map(t=>hideRow("mh",t,t,mh.indexOf(t)>=0)).join("");
   $("svcBox").innerHTML=SVC_ITEMS.map(x=>hideRow("sh",x[0],x[1],sh.indexOf(x[0])>=0)).join("");
+  drawAdv();
 }
 function getHide(c){return [...document.querySelectorAll("."+c)].filter(x=>!x.checked).map(x=>x.value)}
 async function saveConfig(){
@@ -304,7 +376,7 @@ async function saveConfig(){
       message:{on:$("msgOn").checked,id,title:$("msgTitle").value.trim()||"تنبيه",text},
       maintenance:{on:$("mOn").checked,text:$("mText").value.trim()},
       blocked:lines($("blocked").value),
-      news:lines($("appNews").value),menu_hide:getHide("mh"),svc_hide:getHide("sh"),
+      news:lines($("appNews").value),menu_hide:getHide("mh"),svc_hide:getHide("sh"),...getAdv(),
       hosts
     };
     await putFile("app","config.json",cfg,"panel: update config");
@@ -576,7 +648,7 @@ async function sendPush(){
     if(!t){toast("اكتب عنوان الإشعار");return}
     if(!confirm("إرسال هذا الإشعار لكل المشتركين؟"))return;
     const cur=await getFile("app","config.json");
-    const cfg={...cur,push:{id:String(Date.now()),t:t,x:x}};
+    const cfg={...cur,push:{id:String(Date.now()),t:t,x:x,aud:($("pushA").value==="u"?"u:"+$("pushU").value.trim():$("pushA").value)}};
     await putFile("app","config.json",cfg,"panel: push");
     CFG=cfg;$("pushLast").textContent=t+" • "+new Date().toLocaleString("ar-IQ");
     toast("تم الإرسال ✓ يوصل خلال حوالي 15 دقيقة");
