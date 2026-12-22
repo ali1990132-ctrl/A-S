@@ -73,6 +73,12 @@ button.d{color:#ff6b6b}
 <h2 style="margin-top:18px">📰 شريط الأخبار (الواجهة الرئيسية للتطبيق)</h2>
   <label>خبر بكل سطر (اتركه فارغاً لإخفاء الشريط)</label><textarea id="appNews" placeholder="أهلاً بكم في MAX TV PRO&#10;عروض جديدة على الاشتراكات"></textarea>
   <div style="margin-top:14px;padding:10px;border:1px solid #1d4d33;border-radius:12px">
+    <label>📋 عناصر القائمة الجانبية (شيل العلامة لإخفاء العنصر)</label>
+    <div id="menuBox"></div>
+    <label style="margin-top:10px;display:block">🧩 مربعات الخدمات بصفحة حسابي</label>
+    <div id="svcBox"></div>
+  </div>
+  <div style="margin-top:14px;padding:10px;border:1px solid #1d4d33;border-radius:12px">
     <label>📣 إرسال إشعار للمشتركين (يوصل حتى لو التطبيق مغلق، خلال حوالي 15 دقيقة)</label>
     <input type="text" id="pushT" placeholder="عنوان الإشعار">
     <textarea id="pushX" placeholder="نص الإشعار" style="min-height:60px"></textarea>
@@ -250,7 +256,7 @@ async function loadAll(){
     const A=CFG.ad||{};$("adOn").checked=!!A.on;$("adTitle").value=A.title||"";$("adText").value=A.text||"";$("adImg").value=A.image||"";$("adUrl").value=A.url||"";$("adBtn").value=A.button||"";
     $("mOn").checked=!!(CFG.maintenance&&CFG.maintenance.on);
     $("mText").value=(CFG.maintenance&&CFG.maintenance.text)||"";
-    $("phone").value=CFG.phone||"";$("appNews").value=(CFG.news||[]).join("\n");
+    $("phone").value=CFG.phone||"";$("appNews").value=(CFG.news||[]).join("\n");drawHide();
     $("blocked").value=(CFG.blocked||[]).join("\n");
     $("hosts").value=(CFG.hosts||[]).join("\n");
     VER=await getFile("app","version.json");
@@ -265,6 +271,15 @@ async function loadAll(){
     toast("تم تحميل البيانات");
   }catch(e){toast("خطأ: "+e.message)}
 }
+const MENU_ITEMS=["تسوق الان","القنوات","الأفلام","المسلسلات","بحث","أفلام VIP","المباريات","الإشعارات","يوتيوب","تقسيم الشاشة"];
+const SVC_ITEMS=[["clear","🗑 مسح السجل"],["sleep","😴 مؤقت النوم"],["upd","⬆️ تحديث التطبيق"],["vip","👑 اشتراكات VIP"]];
+function hideRow(id,val,label,hidden){return '<label style="display:block;margin:6px 0;font-size:15px"><input type="checkbox" class="'+id+'" value="'+val+'" '+(hidden?'':'checked')+' style="width:auto;margin-left:8px"> '+label+'</label>'}
+function drawHide(){
+  const mh=Array.isArray(CFG.menu_hide)?CFG.menu_hide:[],sh=Array.isArray(CFG.svc_hide)?CFG.svc_hide:[];
+  $("menuBox").innerHTML=MENU_ITEMS.map(t=>hideRow("mh",t,t,mh.indexOf(t)>=0)).join("");
+  $("svcBox").innerHTML=SVC_ITEMS.map(x=>hideRow("sh",x[0],x[1],sh.indexOf(x[0])>=0)).join("");
+}
+function getHide(c){return [...document.querySelectorAll("."+c)].filter(x=>!x.checked).map(x=>x.value)}
 async function saveConfig(){
   try{
     const phone=$("phone").value.trim();
@@ -289,7 +304,7 @@ async function saveConfig(){
       message:{on:$("msgOn").checked,id,title:$("msgTitle").value.trim()||"تنبيه",text},
       maintenance:{on:$("mOn").checked,text:$("mText").value.trim()},
       blocked:lines($("blocked").value),
-      news:lines($("appNews").value),
+      news:lines($("appNews").value),menu_hide:getHide("mh"),svc_hide:getHide("sh"),
       hosts
     };
     await putFile("app","config.json",cfg,"panel: update config");
