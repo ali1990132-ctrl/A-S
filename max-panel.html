@@ -497,14 +497,20 @@ function fileB64(f){return new Promise((ok,no)=>{const r=new FileReader();r.onlo
 async function uploadVideo(f,id,say){
   if(!tok())throw new Error("ادخل التوكن أول");
   const MB=f.size/1048576;
-  if(MB>20)throw new Error("الفيديو "+MB.toFixed(0)+"MB، الحد الأقصى 20MB (GitHub يرفض الأكبر). للأكبر: ارفعه يوتيوب (غير مدرج) وانسخ الرابط، أو قلّل حجمه");
+  if(MB>70)throw new Error("الفيديو "+MB.toFixed(0)+"MB، الحد الأقصى 70MB (GitHub يرفض الأكبر). للأكبر: ارفعه يوتيوب (غير مدرج) وانسخ الرابط، أو قلّل حجمه");
   say("جاري قراءة الفيديو ("+MB.toFixed(1)+"MB)...");
   const b64=await fileB64(f);
   say("جاري الرفع... قد يأخذ دقيقة");
   const t=target("app");
   const ext=(f.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
   const name="vip-media/"+String(id).replace(/[^\w-]/g,"")+"-"+Date.now()+"."+ext;
-  await gh("PUT",`/repos/${t.o}/${t.r}/contents/${name}`,{message:"panel: vip video",content:b64,branch:t.b});
+  const R=`/repos/${t.o}/${t.r}`;
+  const bl=await gh("POST",R+"/git/blobs",{content:b64,encoding:"base64"});
+  const ref=await gh("GET",R+"/git/ref/heads/"+t.b);
+  const cm=await gh("GET",R+"/git/commits/"+ref.object.sha);
+  const tr=await gh("POST",R+"/git/trees",{base_tree:cm.tree.sha,tree:[{path:name,mode:"100644",type:"blob",sha:bl.sha}]});
+  const nc=await gh("POST",R+"/git/commits",{message:"panel: vip video",tree:tr.sha,parents:[ref.object.sha]});
+  await gh("PATCH",R+"/git/refs/heads/"+t.b,{sha:nc.sha});
   return `https://raw.githubusercontent.com/${t.o}/${t.r}/${t.b}/${name}`;
 }
 let ST={};
