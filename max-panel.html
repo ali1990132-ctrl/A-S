@@ -497,7 +497,7 @@ function fileB64(f){return new Promise((ok,no)=>{const r=new FileReader();r.onlo
 async function uploadVideo(f,id,say){
   if(!tok())throw new Error("ادخل التوكن أول");
   const MB=f.size/1048576;
-  if(MB>60)throw new Error("الفيديو "+MB.toFixed(0)+"MB، الحد الأقصى 60MB. استعمل رابط يوتيوب أو رابط مباشر للفيديوهات الكبيرة");
+  if(MB>20)throw new Error("الفيديو "+MB.toFixed(0)+"MB، الحد الأقصى 20MB (GitHub يرفض الأكبر). للأكبر: ارفعه يوتيوب (غير مدرج) وانسخ الرابط، أو قلّل حجمه");
   say("جاري قراءة الفيديو ("+MB.toFixed(1)+"MB)...");
   const b64=await fileB64(f);
   say("جاري الرفع... قد يأخذ دقيقة");
