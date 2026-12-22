@@ -270,11 +270,11 @@ async function tick(){
       for(const e of evs){try{const c=e.competitions[0].competitors;if(c.some(x=>String(x.team.id)===String(f.hid))&&c.some(x=>String(x.team.id)===String(f.aid)))ev=e}catch(x){}}
       if(!ev)continue;
       const m=norm(ev,{id:lg});if(!m)continue;
-      const hs=+m.h.s||0,as=+m.a.s||0,score=" "+hs+" - "+as+" ";
+      const hs=+m.h.s||0,as=+m.a.s||0,score=" "+hs+" - "+as+" ",mn=(ev.status&&ev.status.displayClock)?" • الدقيقة "+ev.status.displayClock:"";
       if(f.st==="pre"&&m.st==="in"){notify("🟢 بدأت المباراة",f.h+score+f.a);f.st="in";ch=true}
       if(m.st==="in"||m.st==="post"){
-        if(hs>f.hs){notify("⚽ هدف لـ "+f.h+"!",f.h+score+f.a);f.hs=hs;ch=true}
-        if(as>f.as){notify("⚽ هدف لـ "+f.a+"!",f.h+score+f.a);f.as=as;ch=true}
+        if(hs>f.hs){notify("⚽ هدف! "+f.h,f.h+score+f.a+mn);f.hs=hs;ch=true}
+        if(as>f.as){notify("⚽ هدف! "+f.a,f.h+score+f.a+mn);f.as=as;ch=true}
       }
       if(m.st==="post"&&f.st!=="post"){notify("🏁 انتهت المباراة",f.h+score+f.a);f.st="post";ch=true;delete F[k]}
     }
