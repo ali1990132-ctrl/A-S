@@ -51,7 +51,7 @@ header h1{margin:0;font-size:22px}
 <div class="note">الأوقات بتوقيت العراق. التوقعات إحصائية للترفيه فقط ولا تضمن النتيجة. البيانات من ESPN.</div>
 <script>
 const $=i=>document.getElementById(i);
-const API="https://site.api.espn.com/apis/site/v2/sports/soccer/";
+let EE="";const API="https://site.api.espn.com/apis/site/v2/sports/soccer/";
 let LEAGUES=[{id:"eng.1",name:"الدوري الإنجليزي الممتاز"},{id:"esp.1",name:"الدوري الإسباني"},{id:"ita.1",name:"الدوري الإيطالي"},{id:"ger.1",name:"الدوري الألماني"},{id:"fra.1",name:"الدوري الفرنسي"},{id:"uefa.champions",name:"دوري أبطال أوروبا"}];
 try{if(window.MX){const c=JSON.parse(MX.cfg()||"{}");if(Array.isArray(c.leagues)&&c.leagues.length)LEAGUES=c.leagues.map(x=>({id:String(x.id),name:x.name}))}}catch(e){}
 const TABS=[["yest","أمس"],["today","اليوم"],["tom","باچر"],["pred","🎯 التوقعات"],["sum","🎬 الملخصات"]];
@@ -73,10 +73,10 @@ async function raw(url){
   catch(e){throw new Error((why?why+" | ":"")+"web: "+(e.message||e))}
 }
 async function jget(path,ttl){
-  const k="mxe2_"+path;
+  const k="mxe2_"+path,full=/^http/.test(path);
   try{const c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-c.t<ttl)return c.d}catch(e){}
   let d;
-  try{d=await raw(API+path)}catch(e){ERR="تعذر جلب البيانات: "+(e.message||"خطأ");throw e}
+  try{d=await raw(full?path:API+path)}catch(e){ERR="تعذر جلب البيانات: "+(e.message||"خطأ");EE=String(e.message||e).replace(/https?:\/\/[^ ]*\//,"").slice(0,70);throw e}
   try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d}))}catch(e){}
   return d;
 }
@@ -119,7 +119,13 @@ async function loadLeague(lg){
   try{
     let j;
     try{j=await jget(lg.id+"/scoreboard?limit=500&dates="+ymd(new Date(now-75*864e5))+"-"+ymd(new Date(now+14*864e5)),15*60e3)}
-    catch(e1){j=await jget(lg.id+"/scoreboard?dates="+ymd(new Date(now-3*864e5))+"-"+ymd(new Date(now+3*864e5)),15*60e3)}
+    catch(e1){
+      try{j=await jget(lg.id+"/scoreboard?dates="+ymd(new Date(now-3*864e5))+"-"+ymd(new Date(now+3*864e5)),15*60e3)}
+      catch(e2){
+        try{j=await jget(lg.id+"/scoreboard",5*60e3)}
+        catch(e3){j=await jget("https://site.web.api.espn.com/apis/site/v2/sports/soccer/"+lg.id+"/scoreboard",5*60e3)}
+      }
+    }
     const all=((j&&j.events)||[]).map(e=>norm(e,lg)).filter(Boolean);
     const tb=formTable(all);
     let logo="";try{logo=j.leagues[0].logos[0].href}catch(e){}
@@ -184,7 +190,7 @@ async function loadAlt(){
   const out={};
   for(let i=-2;i<=3;i++){
     const day=bag(new Date(Date.now()+i*864e5));
-    let j;try{j=await raw(TS+day)}catch(e){ERR="تعذر جلب البيانات: "+(e.message||"خطأ");continue}
+    let j;try{j=await raw(TS+day)}catch(e){ERR="ESPN: "+EE+" | TheSportsDB: "+String(e.message||e).replace(/https?:\/\/[^ ]*\//,"").slice(0,60);continue}
     for(const e of ((j&&j.events)||[])){
       try{
         const ts=e.strTimestamp?new Date(String(e.strTimestamp).replace(" ","T")+(/[zZ+]/.test(e.strTimestamp)?"":"Z")):new Date(e.dateEvent+"T"+(e.strTime||"00:00:00")+"Z");
