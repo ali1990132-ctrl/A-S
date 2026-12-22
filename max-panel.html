@@ -191,17 +191,6 @@ button.d{color:#ff6b6b}
   <div class="note">المتجر يتحدث عند المستخدمين خلال دقائق. صور المنتجات تحط رابطها (رابط صورة مباشر).</div>
 </section>
 
-<section id="subSec">
-  <h2>👥 المشتركون (المسجلون بالتطبيق)</h2>
-  <div class="note">التطبيق يرسل اسم الحساب فقط (بدون كلمة السر) مرة باليوم لجدول Google عندك. الأسماء والأرقام والتواريخ تنحفظ بالجدول الخاص بك فقط، مو بـ GitHub.</div>
-  <input type="text" id="regUrl" placeholder="رابط السكربت (Web app URL)">
-  <input type="text" id="regKey" placeholder="كلمة سر السكربت" style="margin-top:6px">
-  <div class="g2" style="margin-top:6px"><button type="button" class="p" onclick="saveRegUrl()">💾 حفظ الرابط للتطبيق</button><button type="button" onclick="loadRegs()">🔄 تحميل المشتركين</button></div>
-  <div id="rgStat" style="display:flex;flex-wrap:wrap;margin-top:8px"></div>
-  <input type="search" id="rgQ" placeholder="🔍 ابحث (اسم الحساب أو الاسم أو الرقم)" oninput="drawRegs()" style="margin-top:6px">
-  <div id="rgInfo" class="note"></div>
-  <div id="rgList"></div>
-</section>
 </main>
 <div id="toast"></div>
 
@@ -343,7 +332,7 @@ function fold(d,get,open){
   d._up=up;up();
   setTimeout(up,1500);
 }
-const TABS=[["⚙️ الإعدادات",[0,1,2,3,4,5,6,7,8]],["⬆️ التحديث والأسعار",[9,10]],["👑 VIP",[11]],["🛍 المتجر",[12]],["👥 المشتركون",[13]]];
+const TABS=[["⚙️ الإعدادات",[0,1,2,3,4,5,6,7,8]],["⬆️ التحديث والأسعار",[9,10]],["👑 VIP",[11]],["🛍 المتجر",[12]]];
 function showTab(i){
   const secs=document.querySelector("main").children;
   [...secs].forEach((s,k)=>{s.style.display=TABS[i][1].indexOf(k)>=0?"":"none"});
@@ -534,7 +523,7 @@ async function loadExt(){
   SUBS=(Array.isArray(CFG.vip_subs)?CFG.vip_subs:[]).map(x=>({u:String(x.u),exp:x.exp||0,n:x.n||""}));
   const VN=(CFG.vip_names&&typeof CFG.vip_names==="object")?CFG.vip_names:{};
   (CFG.vip||[]).forEach(n=>{n=String(n).trim();if(n&&!SUBS.some(s=>s.u.toLowerCase()===n.toLowerCase()))SUBS.push({u:n,exp:0,n:VN[n]||""})});
-  drawSubs();window._extLoaded=true;CFGsubsInit();
+  drawSubs();window._extLoaded=true;
   $("lbtns").innerHTML="";(Array.isArray(CFG.login_btns)?CFG.login_btns:[{i:"👑",t:"أفلام VIP",u:"vip"}]).forEach(x=>rowLB(x));
   $("vplans").innerHTML="";
   if(Array.isArray(CFG.vip_plans)&&CFG.vip_plans.length)CFG.vip_plans.forEach(x=>rowVPlan(x.name,x.price));else presetVPlans();
@@ -559,80 +548,6 @@ function addEp(d,e){
  box.appendChild(r);
  fold(r,q=>({t:q.querySelector(".et").value.trim(),s:(q.querySelector(".ef").value==="1"?"🆓 مجانية":"💰 مدفوعة")+(q.querySelector(".eu").value?"":" • بدون رابط")}),isNewEp);
  if(d._up)d._up()}
-let REGS=[],RF="all";
-function CFGsubsInit(){$("regUrl").value=CFG.reg_url||"";$("regKey").value=localStorage.getItem("mx_rgk")||""}
-function setRF(v){RF=v;drawRegs()}
-function rgApi(params){
-  const u=$("regUrl").value.trim(),k=$("regKey").value.trim();
-  return fetch(u+(u.indexOf("?")>=0?"&":"?")+params+"&key="+encodeURIComponent(k)).then(r=>r.json());
-}
-async function saveRegUrl(){
-  try{
-    if(!window._extLoaded){toast("حمّل البيانات أول");return}
-    const u=$("regUrl").value.trim();
-    if(u&&!/^https:\/\/script\.google\.com\//.test(u)){toast("الرابط لازم يبدأ بـ https://script.google.com/");return}
-    localStorage.setItem("mx_rgk",$("regKey").value.trim());
-    const cur=await getFile("app","config.json");cur.reg_url=u;
-    await putFile("app","config.json",cur,"panel: registration url");CFG=cur;toast("تم حفظ الرابط. التطبيق يبدأ يرسل خلال دقائق.");
-  }catch(e){toast("خطأ: "+e.message)}
-}
-async function loadRegs(){
-  if(!$("regUrl").value.trim()||!$("regKey").value.trim()){toast("اكتب الرابط وكلمة السر");return}
-  localStorage.setItem("mx_rgk",$("regKey").value.trim());$("rgInfo").textContent="جاري التحميل...";
-  try{
-    const j=await rgApi("list=1");
-    if(j.error){$("rgInfo").textContent="";toast("كلمة السر غلط");return}
-    REGS=(j.users||[]).map(x=>({u:String(x.u),l:x.l,o:x.n||1,n:x.nm||"",p:x.p||"",e:Number(x.e)||0}));drawRegs();
-  }catch(e){$("rgInfo").textContent="";toast("ما كدرت أجلب القائمة: "+e.message)}
-}
-function rgSt(x,now){return !x.e?"none":(x.e<now?"exp":(x.e-now<=3*DAY?"soon":"act"))}
-function isBlk(u){return (CFG.blocked||[]).some(b=>String(b).toLowerCase()===u.toLowerCase())}
-async function rgSave(x){
-  try{const j=await rgApi("set=1&u="+encodeURIComponent(x.u)+"&nm="+encodeURIComponent(x.n||"")+"&p="+encodeURIComponent(x.p||"")+"&e="+(x.e||0));if(j.error){toast("كلمة السر غلط");return false}return true}
-  catch(e){toast("ما انحفظ: "+e.message);return false}
-}
-async function toggleBlock(u){
-  try{
-    const cur=await getFile("app","config.json");let b=(cur.blocked||[]).slice();
-    const has=b.some(y=>String(y).toLowerCase()===u.toLowerCase());
-    b=has?b.filter(y=>String(y).toLowerCase()!==u.toLowerCase()):b.concat([u]);
-    cur.blocked=b;await putFile("app","config.json",cur,"panel: block list");CFG=cur;
-    $("blocked").value=b.join("\n");toast(has?"تم فك الحظر":"تم الحظر");drawRegs();
-  }catch(e){toast("خطأ: "+e.message)}
-}
-function drawRegs(){
-  const now=Date.now(),q=($("rgQ").value||"").trim().toLowerCase();
-  const cnt=k=>REGS.filter(x=>k==="blk"?isBlk(x.u):rgSt(x,now)===k).length;
-  const chip=(k,t)=>'<button type="button" onclick="setRF(\''+k+'\')" style="margin:2px;padding:6px 10px;font-size:13px;'+(RF===k?'background:var(--g);color:#06210f;font-weight:800':'')+'">'+t+'</button>';
-  $("rgStat").innerHTML=chip("all","الكل "+REGS.length)+chip("act","✅ فعّال "+cnt("act"))+chip("soon","⏳ ينتهي قريباً "+cnt("soon"))+chip("exp","⛔ منتهي "+cnt("exp"))+chip("none","بدون اشتراك "+cnt("none"))+chip("blk","🚫 محظور "+cnt("blk"));
-  let L=REGS.filter(x=>(RF==="all"||(RF==="blk"?isBlk(x.u):rgSt(x,now)===RF))&&(!q||(x.u+" "+x.n+" "+x.p).toLowerCase().indexOf(q)>=0));
-  L.sort((a,b)=>String(b.l).localeCompare(String(a.l)));
-  $("rgInfo").textContent=REGS.length?("المسجلون: "+REGS.length+" • المعروض: "+L.length):"";
-  $("rgList").innerHTML="";
-  L.slice(0,50).forEach(x=>{
-    const st=rgSt(x,now),blk=isBlk(x.u);
-    let t,col;
-    if(st==="none"){t="بدون اشتراك مسجّل";col="var(--muted,#9ab)"}
-    else if(st==="exp"){t="منتهي منذ "+fmtD(x.e);col="#ff6b6b"}
-    else{const left=Math.ceil((x.e-now)/DAY);t="ينتهي "+fmtD(x.e)+" (باقي "+left+" يوم)";col=st==="soon"?"#ffb43c":"var(--ok)"}
-    const d=document.createElement("div");d.className="row";d.style.cssText="display:block;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0";
-    d.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between"><b class="ru"></b><span class="rs" style="font-size:13px"></span></div><div class="note rl"></div><div class="g2" style="margin-top:6px"><input type="text" class="rn" placeholder="اسم الزبون"><input type="text" class="rp" placeholder="رقم واتساب" inputmode="tel"></div><div class="g2" style="margin-top:6px"><select class="rd"><option value="7">+ 7 أيام</option><option value="30" selected>+ شهر</option><option value="90">+ 3 أشهر</option><option value="365">+ سنة</option></select><button type="button" class="rr">🔄 تجديد / تفعيل</button></div><div class="g2" style="margin-top:6px"><button type="button" class="rw">📲 واتساب</button><button type="button" class="rv">💾 حفظ الاسم والرقم</button></div><button type="button" class="d rb" style="margin-top:6px;width:100%"></button>';
-    d.querySelector(".ru").textContent=x.u+(blk?" 🚫":"");
-    const s2=d.querySelector(".rs");s2.textContent=t;s2.style.color=col;
-    d.querySelector(".rl").textContent="آخر دخول: "+(x.l?fmtD(new Date(x.l).getTime()):"-")+" • مرات الدخول: "+x.o;
-    d.querySelector(".rn").value=x.n;d.querySelector(".rp").value=x.p;
-    d.querySelector(".rv").onclick=async()=>{x.n=d.querySelector(".rn").value.trim();x.p=d.querySelector(".rp").value.trim();if(await rgSave(x)){toast("تم الحفظ");drawRegs()}};
-    d.querySelector(".rr").onclick=async()=>{const n=parseInt(d.querySelector(".rd").value,10);x.n=d.querySelector(".rn").value.trim();x.p=d.querySelector(".rp").value.trim();x.e=Math.max(Date.now(),x.e||0)+n*DAY;if(await rgSave(x)){toast("تم التجديد حتى "+fmtD(x.e));drawRegs()}};
-    d.querySelector(".rw").onclick=()=>{const p=d.querySelector(".rp").value.trim();if(!p){toast("اكتب رقم الواتساب أول");return}const nm=d.querySelector(".rn").value.trim()||x.u;let m;
-      if(!x.e)m="هلا "+nm+"، شلونك؟ بخصوص اشتراكك بتطبيق MAX TV PRO.";
-      else if(x.e<Date.now())m="هلا "+nm+"، اشتراكك بتطبيق MAX TV PRO انتهى بتاريخ "+fmtD(x.e)+". تريد تجدد؟";
-      else m="هلا "+nm+"، اشتراكك بتطبيق MAX TV PRO ينتهي بتاريخ "+fmtD(x.e)+" (باقي "+Math.ceil((x.e-Date.now())/DAY)+" يوم). تريد تجدد؟";
-      window.open("https://wa.me/"+waNum(p)+"?text="+encodeURIComponent(m),"_blank")};
-    const bb=d.querySelector(".rb");bb.textContent=blk?"✅ فك الحظر":"🚫 حظر المشترك";bb.onclick=()=>{if(!blk&&!confirm("حظر "+x.u+"؟ ما يكدر يستخدم التطبيق."))return;toggleBlock(x.u)};
-    $("rgList").appendChild(d);
-  });
-  if(L.length>50){const m=document.createElement("div");m.className="note";m.textContent="يعرض أول 50، استعمل البحث أو الفلاتر.";$("rgList").appendChild(m)}
-}
 async function saveExt(){
   try{
     if(!window._extLoaded){toast("حمّل البيانات أول (حفظ وتحميل البيانات)");return}
