@@ -72,6 +72,13 @@ button.d{color:#ff6b6b}
   <div class="note">تظهر مرة وحدة لكل مستخدم. عند تغيير النص يتولد رقم جديد تلقائياً فتظهر من جديد.</div>
 <h2 style="margin-top:18px">📰 شريط الأخبار (الواجهة الرئيسية للتطبيق)</h2>
   <label>خبر بكل سطر (اتركه فارغاً لإخفاء الشريط)</label><textarea id="appNews" placeholder="أهلاً بكم في MAX TV PRO&#10;عروض جديدة على الاشتراكات"></textarea>
+  <div style="margin-top:14px;padding:10px;border:1px solid #1d4d33;border-radius:12px">
+    <label>📣 إرسال إشعار للمشتركين (يوصل حتى لو التطبيق مغلق، خلال حوالي 15 دقيقة)</label>
+    <input type="text" id="pushT" placeholder="عنوان الإشعار">
+    <textarea id="pushX" placeholder="نص الإشعار" style="min-height:60px"></textarea>
+    <button type="button" class="p" onclick="sendPush()">📣 أرسل الآن</button>
+    <div class="note">آخر إشعار: <span id="pushLast">-</span></div>
+  </div>
   <div class="note">يظهر أسفل الصفحة الرئيسية بالتطبيق، وشريط المتجر منفصل ويتحكم به من قسم المتجر.</div>
 <button class="p" onclick="saveConfig()" style="width:100%;margin-top:12px">حفظ ونشر الرسالة والإشعار والأخبار</button>
 </section>
@@ -548,6 +555,18 @@ function addEp(d,e){
  box.appendChild(r);
  fold(r,q=>({t:q.querySelector(".et").value.trim(),s:(q.querySelector(".ef").value==="1"?"🆓 مجانية":"💰 مدفوعة")+(q.querySelector(".eu").value?"":" • بدون رابط")}),isNewEp);
  if(d._up)d._up()}
+async function sendPush(){
+  try{
+    const t=$("pushT").value.trim(),x=$("pushX").value.trim();
+    if(!t){toast("اكتب عنوان الإشعار");return}
+    if(!confirm("إرسال هذا الإشعار لكل المشتركين؟"))return;
+    const cur=await getFile("app","config.json");
+    const cfg={...cur,push:{id:String(Date.now()),t:t,x:x}};
+    await putFile("app","config.json",cfg,"panel: push");
+    CFG=cfg;$("pushLast").textContent=t+" • "+new Date().toLocaleString("ar-IQ");
+    toast("تم الإرسال ✓ يوصل خلال حوالي 15 دقيقة");
+  }catch(e){toast("خطأ: "+e.message)}
+}
 async function saveExt(){
   try{
     if(!window._extLoaded){toast("حمّل البيانات أول (حفظ وتحميل البيانات)");return}
