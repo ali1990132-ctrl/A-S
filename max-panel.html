@@ -191,6 +191,28 @@ button.d{color:#ff6b6b}
 </section>
 
 <section>
+  <h2>🖼 واجهة الإعلان بالرئيسية</h2>
+  <div class="note">تطلع مكان "أحدث الأفلام" و"أحدث المسلسلات". إذا طفيتها ترجع الصفوف مثل ما كانت (يحتاج نسخة 4.83 أو أحدث).</div>
+  <label>شنو يظهر؟</label>
+  <select id="haType" onchange="haKind()"><option value="img">📷 صور تتبدل</option><option value="vid">🎬 فيديو يعيد نفسه (بدون صوت)</option></select>
+  <div id="haI">
+    <div id="haL"></div>
+    <button type="button" onclick="$('haF').click()">📷 ارفع صور من المعرض</button>
+    <input type="file" id="haF" accept="image/*" multiple style="display:none" onchange="haUpI(this)">
+    <label>كل صورة تبقى (ثواني)</label><input type="number" id="haSec" min="3" max="60" value="6">
+  </div>
+  <div id="haV" style="display:none">
+    <button type="button" onclick="$('haVF').click()">🎬 ارفع فيديو من المعرض</button>
+    <input type="file" id="haVF" accept="video/*" style="display:none" onchange="haUpV(this)">
+    <input type="text" id="haVid" placeholder="رابط الفيديو mp4 (يتعبأ تلقائياً عند الرفع)">
+    <div class="note">الأفضل فيديو بالعرض، قصير وأقل من 10MB، لأن كل مشترك ينزله مرة وحدة.</div>
+  </div>
+  <label>رابط يفتح عند الضغط (اختياري)</label><input type="text" id="haUrl" placeholder="https://...">
+  <button class="p" onclick="haSave(true)">💾 حفظ وتشغيل</button> <button class="d" onclick="haSave(false)">إطفاء</button>
+  <div id="haS" class="note"></div>
+</section>
+
+<section>
   <h2>🎆 أجواء رأس السنة</h2>
   <div class="note">ثلج وألعاب نارية وعدّاد تنازلي لـ2027 على الواجهة الرئيسية (يحتاج نسخة 4.72 أو أحدث).</div>
   <button class="p" onclick="nySet(true)">تشغيل</button> <button class="d" onclick="nySet(false)">إطفاء</button>
@@ -337,7 +359,7 @@ async function loadAll(){
     const A=CFG.ad||{};$("adOn").checked=!!A.on;$("adTitle").value=A.title||"";$("adText").value=A.text||"";$("adImg").value=A.image||"";$("adUrl").value=A.url||"";$("adBtn").value=A.button||"";
     $("mOn").checked=!!(CFG.maintenance&&CFG.maintenance.on);
     $("bannerT").value=CFG.banner||"";
-    rvShow();nyShow();
+    rvShow();nyShow();haShow();
     $("bannerI").value=CFG.banner_img||"";showBanner();
     $("mText").value=(CFG.maintenance&&CFG.maintenance.text)||"";
     $("phone").value=CFG.phone||"";$("appNews").value=(CFG.news||[]).join("\n");drawHide();
@@ -561,9 +583,9 @@ document.addEventListener("DOMContentLoaded",()=>{
   b.onclick=()=>f.click();
   f.onchange=async()=>{if(!f.files[0])return;$("lgSt").textContent="جاري الرفع...";try{$("lgUrl").value=await uploadLogo(f.files[0]);$("lgSt").textContent="تم الرفع ✓ لا تنسَ الحفظ"}catch(e){$("lgSt").textContent="فشل: "+e.message}f.value=""};
 });
-async function uploadImg(file,id){
+async function uploadImg(file,id,max){
   if(!tok())throw new Error("ادخل التوكن أول");
-  const b64=await shrink(file,900);
+  const b64=await shrink(file,max||900);
   const t=target("app");
   const name="store-img/"+String(id).replace(/[^\w-]/g,"")+"-"+Date.now()+".jpg";
   await gh("PUT",`/repos/${t.o}/${t.r}/contents/${name}`,{message:"panel: store image",content:b64,branch:t.b});
@@ -856,6 +878,56 @@ function socDraw(){
     n.onclick=()=>{if(ban||confirm("تحظر صاحب هذا ال"+kind+"؟"))socSet("social_banned",o.uid,!ban)};
     d.append(h,n);box.appendChild(d);
   });
+}
+let HA=[];
+function haKind(){const v=$("haType").value==="vid";$("haI").style.display=v?"none":"";$("haV").style.display=v?"":"none"}
+function haDraw(){
+  const L=$("haL");L.innerHTML="";
+  HA.forEach((u,i)=>{
+    const d=document.createElement("div");d.style.cssText="display:inline-block;margin:4px;text-align:center";
+    const m=document.createElement("img");m.src=u;m.style.cssText="display:block;height:80px;max-width:150px;object-fit:cover;border-radius:8px";
+    const b=document.createElement("button");b.type="button";b.className="d";b.textContent="حذف";b.onclick=()=>{HA.splice(i,1);haDraw()};
+    d.append(m,b);L.appendChild(d);
+  });
+}
+function haStat(){const A=CFG.home_ad||{};$("haS").textContent="الحالة: "+(A.on?"مشغّلة ("+(A.type==="vid"?"فيديو":(A.imgs||[]).length+" صور")+")":"مطفية")}
+function haShow(){
+  const A=CFG.home_ad||{};HA=(A.imgs||[]).slice();
+  $("haType").value=A.type==="vid"?"vid":"img";$("haSec").value=A.sec||6;$("haVid").value=A.vid||"";$("haUrl").value=A.url||"";
+  haKind();haDraw();haStat();
+}
+async function haUpI(el){
+  const fs=[...el.files];el.value="";
+  try{
+    for(let i=0;i<fs.length;i++){
+      if(HA.length>=20){toast("الحد الأقصى 20 صورة");break}
+      $("haS").textContent="جاري رفع الصورة "+(i+1)+" من "+fs.length+"...";
+      HA.push(await uploadImg(fs[i],"home",1600));haDraw();
+    }
+    $("haS").textContent="تم الرفع ✓ اضغط حفظ وتشغيل";
+  }catch(e){$("haS").textContent="فشل: "+e.message}
+}
+async function haUpV(el){
+  const f=el.files[0];el.value="";if(!f)return;
+  try{
+    if(f.size>25*1048576)throw new Error("الفيديو "+(f.size/1048576).toFixed(0)+"MB، الحد هنا 25MB. قصّره أو قلل جودته");
+    $("haVid").value=await uploadVideo(f,"home",t=>{$("haS").textContent=t});
+    $("haS").textContent="تم الرفع ✓ اضغط حفظ وتشغيل";
+  }catch(e){$("haS").textContent="فشل: "+e.message}
+}
+async function haSave(on){
+  try{
+    if(!tok()){toast("ادخل التوكن أول");return}
+    const type=$("haType").value,vid=$("haVid").value.trim(),url=$("haUrl").value.trim();
+    if(on&&type==="img"&&!HA.length){toast("ارفع صورة وحدة على الأقل");return}
+    if(on&&type==="vid"&&!/^https?:\/\//.test(vid)){toast("ارفع فيديو أول");return}
+    if(on&&/youtu\.?be/.test(vid)&&type==="vid"){toast("رابط يوتيوب ما يشتغل هنا، ارفع الفيديو نفسه");return}
+    if(url&&!/^https?:\/\//.test(url)){toast("الرابط لازم يبدأ بـ https://");return}
+    const cur=await getFile("app","config.json");
+    const cfg={...cur,home_ad:{on,type,imgs:HA.slice(),vid,url,sec:Math.max(3,Math.min(60,+$("haSec").value||6))}};
+    await putFile("app","config.json",cfg,"panel: home ad");
+    CFG=cfg;haStat();toast("تم الحفظ ✓ (يوصل للتطبيق بعد شوية)");
+  }catch(e){toast("خطأ: "+e.message)}
 }
 async function nySet(on){
   try{
