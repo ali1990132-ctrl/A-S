@@ -7,6 +7,7 @@
 <title>المشتركين - MAX TV PRO</title>
 <style>
 :root{--bg:#07150f;--card:#0f2a1d;--card2:#143827;--line:#1f5a3b;--g:#2ecc71;--txt:#eafaf1;--mut:#9fc9b2}
+[hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#0f3b27 0%,var(--bg) 60%) var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding-bottom:40px}
 button,textarea,input{font:inherit;color:inherit}
@@ -34,11 +35,17 @@ textarea{min-height:74px;resize:vertical}
 </head>
 <body>
 <header><h1>👥 المشتركين</h1><p>احترم الجميع، المنشور المسيء ينحذف وصاحبه ينحظر</p></header>
+<div class="m" id="nickBox" hidden>
+  <b>اختار اسمك المستعار</b>
+  <div class="row"><input id="nick" maxlength="12" placeholder="مثال: أبو علي"><button class="go" id="enter">دخول</button></div>
+</div>
+<div id="app" hidden>
 <div class="m">
   <textarea id="nt" maxlength="500" placeholder="اكتب منشورك هنا..."></textarea>
-  <div class="row"><button class="go" id="send">نشر</button><button class="act" id="rf">🔄 تحديث</button></div>
+  <div class="row"><button class="go" id="send">نشر</button><button class="act" id="rf">🔄 تحديث</button><button class="act" id="ch">✏️ اسمي</button></div>
 </div>
 <div id="list"><div class="msg">جارِ التحميل...</div></div>
+</div>
 <div id="tt"></div>
 <script>
 const KEY="AIzaSyCSezEWnAeYJaJmcZ_YXEaP84hRBFLM06E";
@@ -52,9 +59,11 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function toast(t){const e=$("tt");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 
-/* اسم الظهور: آخر 4 أرقام فقط، حتى ما ينكشف اسم المستخدم */
-function myName(){let u="";try{u=String(window.MX&&MX.user&&MX.user()||"")}catch(e){}
-  return u?"••"+u.slice(-4):"مشترك"}
+/* اسم مستعار يختاره المشترك، يبقى بهذا القسم فقط */
+function myName(){return (lsGet("soc_nick")||nick||"").slice(0,12)}
+let nick="";
+function askName(){$("app").hidden=true;$("nickBox").hidden=false;$("nick").value=myName()}
+function open_(){$("nickBox").hidden=true;$("app").hidden=false;load()}
 
 async function auth(){
   if(me&&me.exp>Date.now())return me;
@@ -141,9 +150,14 @@ async function load(){
 }
 
 $("rf").onclick=load;
+$("ch").onclick=askName;
+$("enter").onclick=()=>{const n=$("nick").value.replace(/\s+/g," ").trim();
+  if(n.length<2){toast("اكتب اسم من حرفين على الأقل");return}
+  if(/admin|max ?tv|الإدارة|الادارة|ادارة|إدارة|المطور|الدعم/i.test(n)){toast("هذا الاسم محجوز، اختار غيره");return}
+  nick=n;lsSet("soc_nick",n);open_()};
 $("send").onclick=async()=>{const t=$("nt").value.trim();if(!t)return;$("send").disabled=true;
   if(await publish("posts",newId(),t)){$("nt").value="";await load()}$("send").disabled=false};
-load();
+if(myName())open_();else askName();
 </script>
 </body>
 </html>
