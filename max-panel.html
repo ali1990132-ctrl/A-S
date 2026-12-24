@@ -80,6 +80,9 @@ button.d{color:#ff6b6b}
     <label style="display:block;margin-top:10px">🧩 مربعات خدمات مخصصة بصفحة حسابي</label><div id="scBox"></div>
     <button type="button" onclick="addSc()">+ مربع</button>
     <div class="note">الرابط العادي ينفتح داخل التطبيق. لفتح تطبيق خارجي (واتساب، تيليجرام) اكتب قبله ext: مثل ext:https://wa.me/964...</div>
+    <label style="display:block;margin-top:10px">🖼 شعار التطبيق (القائمة الجانبية) - يحتاج نسخة 4.44 أو أحدث</label>
+    <div class="g2"><input type="text" id="lgUrl" placeholder="رابط الشعار (يتعبأ تلقائياً)"><button type="button" id="lgBtn">🖼 شعار من المعرض</button></div>
+    <input type="file" id="lgFile" accept="image/*" style="display:none"><div class="note" id="lgSt">صورة مربعة PNG شفافة أفضل شي. فرّغ الخانة للرجوع للشعار الأصلي.</div>
     <label style="display:block;margin-top:10px">🔒 قفل مؤقت لقسم (اكتب الرسالة لقفله، وافرغها لفتحه)</label>
     <input type="text" id="lkM" placeholder="المباريات: رسالة القفل">
     <input type="text" id="lkS" placeholder="المتجر: رسالة القفل">
@@ -315,7 +318,7 @@ function drawAdv(){
   $("mnBox").innerHTML=MN_ITEMS.map(t=>'<div class="row"><span style="min-width:90px">'+t+'</span><input class="mnv" data-k="'+esc2(t)+'" placeholder="اسم جديد" value="'+esc2(mn[t]||"")+'"></div>').join("");
   $("mcBox").innerHTML="";(CFG.menu_custom||[]).forEach(addMc);
   $("scBox").innerHTML="";(CFG.svc_custom||[]).forEach(addSc);
-  const lk=CFG.lock||{};$("lkM").value=lk.matches||"";$("lkS").value=lk.store||"";$("lkV").value=lk.vip||"";
+  const lk=CFG.lock||{};$("lgUrl").value=CFG.logo||"";$("lkM").value=lk.matches||"";$("lkS").value=lk.store||"";$("lkV").value=lk.vip||"";
   $("ofBox").innerHTML="";(CFG.offers||[]).forEach(addOf);
   $("lgTx").value=(CFG.leagues||[]).map(x=>x.id+"|"+x.name).join("\n");
   loadPages();
@@ -326,6 +329,7 @@ function getAdv(){
   const lk={};if($("lkM").value.trim())lk.matches=$("lkM").value.trim();if($("lkS").value.trim())lk.store=$("lkS").value.trim();if($("lkV").value.trim())lk.vip=$("lkV").value.trim();
   const lg=$("lgTx").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|");return {id:p[0].trim(),name:(p[1]||p[0]).trim()}});
   return {
+    logo:$("lgUrl").value.trim(),
     menu_names:mn,
     menu_custom:vals("mcBox").filter(x=>x.t).map(x=>({t:x.t,u:x.u,ic:x.ic})),
     svc_custom:vals("scBox").filter(x=>x.t).map(x=>({e:x.e,t:x.t,u:x.u,c1:x.c1,c2:x.c2})),
@@ -485,6 +489,18 @@ function shrink(file,max){
     im.src=u;
   });
 }
+function logoB64(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,512/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/png").split(",")[1])};im.onerror=()=>no(new Error("الصورة غير صالحة"));im.src=u})}
+async function uploadLogo(f){
+  if(!tok())throw new Error("ادخل التوكن أول");
+  const b64=await logoB64(f),t=target("app"),name="logo/logo-"+Date.now()+".png";
+  await gh("PUT",`/repos/${t.o}/${t.r}/contents/${name}`,{message:"panel: logo",content:b64,branch:t.b});
+  return `https://raw.githubusercontent.com/${t.o}/${t.r}/${t.b}/${name}`;
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  const b=$("lgBtn"),f=$("lgFile");if(!b)return;
+  b.onclick=()=>f.click();
+  f.onchange=async()=>{if(!f.files[0])return;$("lgSt").textContent="جاري الرفع...";try{$("lgUrl").value=await uploadLogo(f.files[0]);$("lgSt").textContent="تم الرفع ✓ لا تنسَ الحفظ"}catch(e){$("lgSt").textContent="فشل: "+e.message}f.value=""};
+});
 async function uploadImg(file,id){
   if(!tok())throw new Error("ادخل التوكن أول");
   const b64=await shrink(file,900);
