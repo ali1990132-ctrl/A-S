@@ -191,6 +191,18 @@ button.d{color:#ff6b6b}
 </section>
 
 <section>
+  <h2>🗳 استطلاع رأي المشتركين</h2>
+  <div class="note">يظهر أعلى قسم المشتركين. من خيارين إلى أربعة، ولكل مشترك صوت واحد. "نشر" يبدأ استطلاع جديد بأصوات من الصفر.</div>
+  <input type="text" id="plQ" placeholder="السؤال، مثلاً: أي مسلسل نضيف؟" maxlength="120">
+  <input type="text" class="plO" placeholder="الخيار 1" maxlength="40">
+  <input type="text" class="plO" placeholder="الخيار 2" maxlength="40">
+  <input type="text" class="plO" placeholder="الخيار 3 (اختياري)" maxlength="40">
+  <input type="text" class="plO" placeholder="الخيار 4 (اختياري)" maxlength="40">
+  <div style="margin-top:8px"><button class="p" onclick="plSave()">نشر</button> <button onclick="plShow()">عرض النتائج</button> <button class="d" onclick="plStop()">إيقاف</button></div>
+  <div id="plR" style="margin-top:8px;white-space:pre-wrap"></div>
+</section>
+
+<section>
   <h2>👥 منشورات المشتركين</h2>
   <div class="note">"إخفاء" يشيل المنشور أو التعليق من عند كل المشتركين. "حظر" يخفي كل كتابات صاحبه ويمنعه ينشر من التطبيق. تقدر تلغي الاثنين من الأسفل. (قد يتأخر الظهور بضع دقائق)</div>
   <button class="p" onclick="socLoad()">عرض المنشورات</button>
@@ -837,6 +849,30 @@ function socDraw(){
     n.onclick=()=>{if(ban||confirm("تحظر صاحب هذا ال"+kind+"؟"))socSet("social_banned",o.uid,!ban)};
     d.append(h,n);box.appendChild(d);
   });
+}
+async function plPut(make,msg){
+  try{
+    if(!tok()){toast("ادخل التوكن أول");return}
+    const cur=await getFile("app","config.json");
+    const cfg={...cur,poll:make(cur.poll)};
+    await putFile("app","config.json",cfg,"panel: poll");
+    CFG=cfg;toast(msg);
+  }catch(e){toast("خطأ: "+e.message)}
+}
+function plSave(){
+  const q=$("plQ").value.trim(),o=[...document.querySelectorAll(".plO")].map(x=>x.value.trim()).filter(Boolean);
+  if(!q||o.length<2){toast("اكتب السؤال وخيارين على الأقل");return}
+  plPut(()=>({id:"q"+Date.now().toString(36),q,o,on:true}),"انتشر الاستطلاع ✓ (قد يتأخر بضع دقائق)");
+}
+function plStop(){plPut(p=>p?{...p,on:false}:p,"توقف الاستطلاع ✓")}
+async function plShow(){
+  try{
+    if(!tok()){toast("ادخل التوكن أول");return}
+    CFG=await getFile("app","config.json");
+    const p=CFG.poll;if(!p){$("plR").textContent="ماكو استطلاع";return}
+    const v=Object.entries(await socGet("votes/"+p.id)).filter(([u])=>!(CFG.social_banned||[]).includes(u)).map(x=>x[1]);
+    $("plR").textContent=p.q+(p.on?"":" (متوقف)")+"\n"+p.o.map((t,i)=>t+": "+v.filter(x=>x===i).length).join("\n")+"\nالمجموع: "+v.length;
+  }catch(e){toast("خطأ: "+e.message)}
 }
 async function socSet(key,val,on){
   try{

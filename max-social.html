@@ -29,6 +29,10 @@ textarea{min-height:74px;resize:vertical}
 .act.on{background:#14532d;border-color:var(--g);font-weight:800}
 .cm{background:var(--card2);border-radius:12px;padding:8px 10px;margin-top:8px}
 .cm .tx{margin:4px 0 0;font-size:14px}
+.opt{display:block;width:100%;margin-top:8px;text-align:right;position:relative;overflow:hidden;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.opt i{position:absolute;top:0;bottom:0;right:0;background:#1b6b3f}
+.opt span{position:relative}
+.opt.on{border-color:var(--g);font-weight:800}
 .msg{text-align:center;color:var(--mut);padding:30px 20px;line-height:1.9}
 #tt{position:fixed;bottom:16px;left:16px;right:16px;background:#0b2016;border:2px solid var(--g);border-radius:14px;padding:12px;text-align:center;font-weight:700;display:none}
 </style>
@@ -40,6 +44,7 @@ textarea{min-height:74px;resize:vertical}
   <div class="row"><input id="nick" maxlength="12" placeholder="مثال: أبو علي"><button class="go" id="enter">دخول</button></div>
 </div>
 <div id="app" hidden>
+<div class="m" id="poll" hidden></div>
 <div class="m">
   <textarea id="nt" maxlength="500" placeholder="اكتب منشورك هنا..."></textarea>
   <div class="row"><button class="go" id="send">نشر</button><button class="act" id="rf">🔄 تحديث</button><button class="act" id="ch">✏️ اسمي</button></div>
@@ -52,7 +57,7 @@ const KEY="AIzaSyCSezEWnAeYJaJmcZ_YXEaP84hRBFLM06E";
 const DB="https://max-tv-2a5d5-default-rtdb.europe-west1.firebasedatabase.app";
 const CFG="https://raw.githubusercontent.com/ali1990132-ctrl/Kara-Pro-IPTV/max-show-tv-update/config.json";
 const $=i=>document.getElementById(i);
-let me=null,hidden=new Set(),banned=new Set();
+let me=null,hidden=new Set(),banned=new Set(),poll=null;
 
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -91,7 +96,28 @@ async function loadMod(){
   let c=null;
   try{const r=await fetch(CFG+"?t="+Date.now(),{cache:"no-store"});if(r.ok)c=await r.json()}catch(e){}
   if(!c){try{c=JSON.parse(window.MX&&MX.cfg()||"{}")}catch(e){c={}}}
+  poll=c.poll&&c.poll.on&&c.poll.id?c.poll:null;
   hidden=new Set(c.social_hidden||[]);banned=new Set(c.social_banned||[]);
+}
+
+/* استطلاع الرأي: السؤال من اللوحة، وكل مشترك له صوت واحد */
+async function showPoll(){
+  const box=$("poll"),p=poll;
+  if(!p){box.hidden=true;return}
+  let v={};try{v=await db("GET","votes/"+p.id)||{}}catch(e){box.hidden=true;return}
+  const a=await auth(),mine=v[a.uid],voted=mine!==undefined,all=Object.values(v);
+  box.replaceChildren(el("b","","🗳 "+p.q));
+  p.o.forEach((t,i)=>{
+    const b=el("button","opt"+(mine===i?" on":"")),n=all.filter(x=>x===i).length,pc=all.length?Math.round(n*100/all.length):0;
+    if(voted){const bar=el("i");bar.style.width=pc+"%";b.append(bar)}
+    b.append(el("span","",voted?t+" — "+pc+"%":t));b.disabled=voted;
+    b.onclick=async()=>{box.querySelectorAll("button").forEach(x=>x.disabled=true);
+      if(banned.has(a.uid))toast("تم حظرك من المشاركة");
+      else try{await db("PUT","votes/"+p.id+"/"+a.uid,i)}catch(e){toast("تعذر التصويت")}
+      showPoll()};
+    box.append(b)});
+  if(voted)box.append(el("div","hd","عدد المصوتين: "+all.length));
+  box.hidden=false;
 }
 
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
@@ -142,6 +168,7 @@ function card(pid,p){
 async function load(){
   try{
     await Promise.all([auth(),loadMod()]);
+    showPoll();
     const all=await db("GET","posts",undefined,'&orderBy=%22ts%22&limitToLast=40');
     const items=Object.entries(all||{}).filter(([i,o])=>visible(i,o)).sort((a,b)=>b[1].ts-a[1].ts);
     $("list").replaceChildren(...items.map(([i,o])=>card(i,o)));
