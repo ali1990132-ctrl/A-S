@@ -305,7 +305,7 @@ async function loadAll(){
   }catch(e){toast("خطأ: "+e.message)}
 }
 const MENU_ITEMS=["تسوق الان","القنوات","الأفلام","المسلسلات","بحث","أفلام VIP","المباريات","الإشعارات","يوتيوب","تقسيم الشاشة"];
-const SVC_ITEMS=[["clear","🗑 مسح السجل"],["sleep","😴 مؤقت النوم"],["upd","⬆️ تحديث التطبيق"],["vip","👑 اشتراكات VIP"]];
+const SVC_ITEMS=[["clear","🗑 مسح السجل"],["sleep","😴 مؤقت النوم"],["upd","⬆️ تحديث التطبيق"],["vip","👑 اشتراكات VIP"],["pick","🎬 مساعد الاختيار"]];
 function hideRow(id,val,label,hidden){return '<label style="display:block;margin:6px 0;font-size:15px"><input type="checkbox" class="'+id+'" value="'+val+'" '+(hidden?'':'checked')+' style="width:auto;margin-left:8px"> '+label+'</label>'}
 const MN_ITEMS=["تسوق الان","أفلام VIP","المباريات","الإشعارات","يوتيوب","تقسيم الشاشة"];
 const ICONS=[["ball","⚽ كرة"],["star","⭐ نجمة"],["crown","👑 تاج"],["bell","🔔 جرس"],["store","🛍 متجر"],["youtube","▶ يوتيوب"],["split","▦ تقسيم"],["cast","📡 بث"]];

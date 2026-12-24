@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مساعد الاختيار</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07140d;color:#e8f5ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px;line-height:1.7}
+h1{font-size:20px;color:#22c55e;margin:0 0 4px}p.s{margin:0 0 12px;opacity:.75;font-size:14px}
+textarea{width:100%;min-height:96px;background:#0b2416;border:1px solid #14532d;border-radius:12px;color:#fff;padding:12px;font-size:15px;font-family:inherit;resize:vertical}
+.row{display:flex;gap:8px;margin:10px 0}
+button{background:#22c55e;color:#04140a;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;flex:1}
+button:disabled{opacity:.5}
+.card{background:#0b2416;border:1px solid #14532d;border-radius:14px;padding:12px;margin:10px 0}
+.card h3{margin:0 0 2px;font-size:17px}.card small{opacity:.7}
+.tag{display:inline-block;font-size:12px;border-radius:8px;padding:2px 8px;margin-left:6px}
+.ok{background:#14532d;color:#86efac}.no{background:#3f3f46;color:#d4d4d8}
+.pl{margin-top:8px;background:transparent;color:#22ff6e;border:2px solid #22ff6e;padding:8px 14px;width:auto}
+#st{text-align:center;opacity:.8;padding:10px}
+</style></head><body>
+<h1>🎬 مساعد الاختيار</h1><p class="s">اكتب أحداث الفيلم أو المسلسل اللي تتذكره أو نوع اللي تريده، وأقترح لك خيارات.</p>
+<textarea id="q" placeholder="مثال: فيلم عن واحد يدخل أحلام الناس ويسرق أفكارهم / مسلسل كوري رومانسي عن طبيب..."></textarea>
+<div class="row"><button id="go">اقترح لي</button></div>
+<div id="st"></div><div id="out"></div>
+<script>
+(function(){
+var CU="https://raw.githubusercontent.com/ali1990132-ctrl/Kara-Pro-IPTV/max-show-tv-update/config.json?t="+Date.now();
+var AI={},VOD=[],SER=[],$=function(i){return document.getElementById(i)};
+var SYS="أنت خبير بالأفلام والمسلسلات. المستخدم يصف أحداث أو نوع ما يريد. أجب بـ JSON فقط بدون أي نص آخر، مصفوفة من 6 إلى 8 عناصر، كل عنصر: {\"ar\":\"الاسم بالعربي\",\"en\":\"الاسم الأصلي بالإنكليزية\",\"y\":\"السنة\",\"k\":\"movie أو series\",\"why\":\"سبب الترشيح بجملة قصيرة بالعربي\"}. رتب الأقرب لوصف المستخدم أولاً.";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g," ").trim()}
+function cfg(cb){try{if(window.MX&&MX.http){var t=MX.http(CU);if(t&&t.slice(0,4)!=="ERR:"){cb(JSON.parse(t));return}}}catch(e){}
+  fetch(CU).then(function(r){return r.json()}).then(cb).catch(function(){cb({})})}
+function ask(msg){
+  var url=AI.url||"https://text.pollinations.ai/openai",h={"Content-Type":"application/json"};if(AI.key)h.Authorization="Bearer "+AI.key;
+  return fetch(url,{method:"POST",headers:h,body:JSON.stringify({model:AI.model||"openai",messages:[{role:"system",content:SYS},{role:"user",content:msg}]})})
+   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){var t=j.choices[0].message.content;if(!t)throw 0;return t})
+   .catch(function(){return new Promise(function(ok,no){
+     var u="https://text.pollinations.ai/"+encodeURIComponent(msg.slice(0,1200))+"?model="+encodeURIComponent(AI.model||"openai")+"&system="+encodeURIComponent(SYS);
+     try{if(window.MX&&MX.http){var t=MX.http(u);if(t&&t.slice(0,4)!=="ERR:"){ok(t);return}}}catch(e){}
+     fetch(u).then(function(r){return r.text()}).then(ok).catch(no)})});
+}
+function find(list,x){
+  var a=[norm(x.en),norm(x.ar)].filter(function(v){return v.length>2});
+  for(var i=0;i<list.length;i++){var n=norm(list[i].name);for(var j=0;j<a.length;j++){if(n===a[j]||n.indexOf(a[j])>=0)return list[i]}}
+  return null;
+}
+function draw(arr){
+  var h="";
+  arr.forEach(function(x,i){
+    var isS=x.k==="series",m=find(isS?SER:VOD,x);
+    h+='<div class="card"><h3>'+esc(x.ar||x.en)+'</h3><small>'+esc(x.en||"")+(x.y?" • "+esc(x.y):"")+" • "+(isS?"مسلسل":"فيلم")+'</small><div>'+esc(x.why||"")+'</div><div style="margin-top:6px">'+
+      (m?'<span class="tag ok">✅ موجود بالتطبيق</span>':'<span class="tag no">غير موجود حالياً</span>')+'</div>'+
+      (m&&!isS&&window.MX&&MX.play?'<button class="pl" onclick="pl('+i+')">▶ شغّل</button>':'')+
+      (m&&isS?'<div style="margin-top:6px;font-size:13px;opacity:.8">ابحث عنه باسمه بقسم المسلسلات أو البحث.</div>':'')+'</div>';
+    x._m=m;
+  });
+  $("out").innerHTML=h||'<div id="st">ما لقيت ترشيحات، جرب وصف أوضح.</div>';window._r=arr;
+}
+window.pl=function(i){var x=window._r[i],m=x&&x._m;if(!m)return;try{MX.play(MX.vurl(String(m.stream_id),m.container_extension||"mp4"),m.name)}catch(e){}};
+$("go").onclick=function(){
+  var t=$("q").value.trim();if(t.length<4){$("st").textContent="اكتب وصف أكثر شوي";return}
+  $("go").disabled=true;$("st").textContent="جاري التفكير...";$("out").innerHTML="";
+  ask(t).then(function(r){
+    var m=String(r).match(/\[[\s\S]*\]/);if(!m)throw 0;var arr=JSON.parse(m[0]);if(!Array.isArray(arr))throw 0;
+    $("st").textContent="";draw(arr.slice(0,8));
+  }).catch(function(){$("st").textContent="تعذر الحصول على ترشيحات الآن، جرب بعد قليل."}).then(function(){$("go").disabled=false});
+};
+cfg(function(c){AI=(c&&c.ai)||{}});
+setTimeout(function(){try{if(window.MX){VOD=JSON.parse(MX.vod()||"[]");SER=JSON.parse(MX.series()||"[]")}}catch(e){}if(!Array.isArray(VOD))VOD=[];if(!Array.isArray(SER))SER=[]},50);
+})();
+</script></body></html>
