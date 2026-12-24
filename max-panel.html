@@ -191,6 +191,13 @@ button.d{color:#ff6b6b}
 </section>
 
 <section>
+  <h2>🎆 أجواء رأس السنة</h2>
+  <div class="note">ثلج وألعاب نارية وعدّاد تنازلي لـ2027 على الواجهة الرئيسية (يحتاج نسخة 4.72 أو أحدث).</div>
+  <button class="p" onclick="nySet(true)">تشغيل</button> <button class="d" onclick="nySet(false)">إطفاء</button>
+  <div id="nyS" class="note"></div>
+</section>
+
+<section>
   <h2>🗳 استطلاع رأي المشتركين</h2>
   <div class="note">يظهر أعلى قسم المشتركين. من خيارين إلى أربعة، ولكل مشترك صوت واحد. "نشر" يبدأ استطلاع جديد بأصوات من الصفر.</div>
   <input type="text" id="plQ" placeholder="السؤال، مثلاً: أي مسلسل نضيف؟" maxlength="120">
@@ -330,7 +337,7 @@ async function loadAll(){
     const A=CFG.ad||{};$("adOn").checked=!!A.on;$("adTitle").value=A.title||"";$("adText").value=A.text||"";$("adImg").value=A.image||"";$("adUrl").value=A.url||"";$("adBtn").value=A.button||"";
     $("mOn").checked=!!(CFG.maintenance&&CFG.maintenance.on);
     $("bannerT").value=CFG.banner||"";
-    rvShow();
+    rvShow();nyShow();
     $("bannerI").value=CFG.banner_img||"";showBanner();
     $("mText").value=(CFG.maintenance&&CFG.maintenance.text)||"";
     $("phone").value=CFG.phone||"";$("appNews").value=(CFG.news||[]).join("\n");drawHide();
@@ -850,6 +857,16 @@ function socDraw(){
     d.append(h,n);box.appendChild(d);
   });
 }
+async function nySet(on){
+  try{
+    if(!tok()){toast("ادخل التوكن أول");return}
+    const cur=await getFile("app","config.json");
+    const cfg={...cur,ny:{on}};
+    await putFile("app","config.json",cfg,"panel: new year");
+    CFG=cfg;nyShow();toast("تم الحفظ ✓ (يوصل للتطبيق بعد شوية)");
+  }catch(e){toast("خطأ: "+e.message)}
+}
+function nyShow(){$("nyS").textContent="الحالة: "+(CFG.ny&&CFG.ny.on?"مشغّلة 🎆":"مطفية")}
 async function plPut(make,msg){
   try{
     if(!tok()){toast("ادخل التوكن أول");return}
