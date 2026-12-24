@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الدعم الفني</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#07140d;color:#e8f5ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{padding:12px 16px;background:#0b2416;border-bottom:1px solid #14532d;display:flex;align-items:center;gap:10px}
+header b{font-size:17px;color:#22c55e}header small{opacity:.7;margin-right:auto}
+#wa{display:none;background:#16a34a;color:#fff;border-radius:10px;padding:7px 12px;text-decoration:none;font-size:13px}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:10px 13px;border-radius:14px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+.u{align-self:flex-start;background:#15803d;border-bottom-right-radius:4px}
+.a{align-self:flex-end;background:#12301f;border:1px solid #14532d;border-bottom-left-radius:4px}
+.e{align-self:center;background:#3b1212;border:1px solid #7f1d1d;font-size:13px}
+form{display:flex;gap:8px;padding:10px;background:#0b2416;border-top:1px solid #14532d}
+input{flex:1;background:#07140d;border:1px solid #14532d;border-radius:12px;color:#fff;padding:12px;font-size:15px;font-family:inherit}
+button{background:#22c55e;color:#04140a;border:0;border-radius:12px;padding:0 18px;font-weight:700;font-size:15px}
+button:disabled{opacity:.5}
+</style></head><body>
+<header><b>🤖 الدعم الفني 7/24</b><small>مساعد ذكي</small><a id="wa" href="#">💬 موظف</a></header>
+<div id="log"></div>
+<form id="f"><input id="q" placeholder="اكتب سؤالك..." autocomplete="off"><button id="b">إرسال</button></form>
+<script>
+(function(){
+var CU="https://raw.githubusercontent.com/ali1990132-ctrl/Kara-Pro-IPTV/max-show-tv-update/config.json?t="+Date.now();
+var AI={},H=[],log=document.getElementById("log"),q=document.getElementById("q"),b=document.getElementById("b");
+var DEF="أنت مساعد دعم فني لتطبيق MAX TV PRO لمشاهدة القنوات والأفلام والمسلسلات. جاوب بالعربية وباللهجة العراقية البسيطة وبشكل قصير ومرتب. ساعد في مشاكل: عدم تشغيل القنوات، التقطيع، تسجيل الدخول، تجديد الاشتراك، تحديث التطبيق. إذا لم تعرف أو احتاج الأمر موظف قل للمستخدم يضغط زر موظف. لا تخترع أسعاراً أو معلومات غير موجودة بالتعليمات.";
+function add(t,c){var d=document.createElement("div");d.className="m "+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function cfg(cb){
+  try{if(window.MX&&MX.http){var t=MX.http(CU);if(t&&t.slice(0,4)!=="ERR:"){cb(JSON.parse(t));return}}}catch(e){}
+  fetch(CU).then(function(r){return r.json()}).then(cb).catch(function(){cb({})});
+}
+function sys(){return (AI.sys&&AI.sys.trim())?AI.sys:DEF}
+function viaPost(){
+  var url=AI.url||"https://text.pollinations.ai/openai";
+  var h={"Content-Type":"application/json"};if(AI.key)h.Authorization="Bearer "+AI.key;
+  var msgs=[{role:"system",content:sys()}].concat(H.slice(-12));
+  return fetch(url,{method:"POST",headers:h,body:JSON.stringify({model:AI.model||"openai",messages:msgs})})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(function(j){var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw new Error("empty");return t});
+}
+function viaGet(){
+  return new Promise(function(ok,no){
+    var conv=H.slice(-8).map(function(m){return (m.role==="user"?"المستخدم: ":"المساعد: ")+m.content}).join("\n");
+    var u="https://text.pollinations.ai/"+encodeURIComponent(conv.slice(-1500))+"?model="+encodeURIComponent(AI.model||"openai")+"&system="+encodeURIComponent(sys().slice(0,1200));
+    try{
+      if(window.MX&&MX.http){var t=MX.http(u);if(t&&t.slice(0,4)!=="ERR:"){ok(t);return}}
+    }catch(e){}
+    fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(ok).catch(no);
+  });
+}
+document.getElementById("f").onsubmit=function(e){
+  e.preventDefault();var t=q.value.trim();if(!t)return;q.value="";
+  add(t,"u");H.push({role:"user",content:t});b.disabled=true;
+  var w=add("...","a");
+  viaPost().catch(function(){return viaGet()}).then(function(r){
+    r=String(r).trim();w.textContent=r;H.push({role:"assistant",content:r});
+  }).catch(function(){
+    w.className="m e";w.textContent="تعذر الاتصال بالمساعد الآن. جرب بعد قليل أو اضغط زر موظف.";
+  }).then(function(){b.disabled=false;q.focus()});
+};
+cfg(function(c){
+  AI=(c&&c.ai)||{};
+  var wa=(AI.wa||"").replace(/[^\d]/g,"");
+  if(wa){if(wa.charAt(0)==="0")wa="964"+wa.slice(1);var a=document.getElementById("wa");a.href="https://wa.me/"+wa;a.style.display="inline-block"}
+  add("هلا بيك 👋 آني مساعد الدعم الفني. اكتب مشكلتك أو سؤالك وراح أساعدك.","a");
+});
+})();
+</script></body></html>

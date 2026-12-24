@@ -80,6 +80,12 @@ button.d{color:#ff6b6b}
     <label style="display:block;margin-top:10px">🧩 مربعات خدمات مخصصة بصفحة حسابي</label><div id="scBox"></div>
     <button type="button" onclick="addSc()">+ مربع</button>
     <div class="note">الرابط العادي ينفتح داخل التطبيق. لفتح تطبيق خارجي (واتساب، تيليجرام) اكتب قبله ext: مثل ext:https://wa.me/964...</div>
+    <label style="display:block;margin-top:10px">🤖 الدعم الفني بالذكاء الاصطناعي (يحتاج نسخة 4.46)</label>
+    <input type="text" id="aiUrl" placeholder="رابط الخدمة (فارغ = المجاني الافتراضي)">
+    <input type="text" id="aiKey" placeholder="المفتاح (اختياري) - تنبيه: يظهر علنياً، استعمل مفتاح مجاني محدود فقط">
+    <input type="text" id="aiMod" placeholder="الموديل (افتراضي: openai)">
+    <input type="text" id="aiWa" placeholder="رقم واتساب الموظف لزر موظف (07...)">
+    <textarea id="aiSys" rows="4" placeholder="تعليمات المساعد: معلومات تريده يعرفها (الأسعار، طرق التجديد، حلول المشاكل الشائعة...)"></textarea>
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="snOn" style="width:auto"> ❄️ ثلج متساقط على الشاشة الرئيسية (يحتاج نسخة 4.45 أو أحدث)</label>
     <label style="display:block;margin-top:10px">🖼 شعار التطبيق (القائمة الجانبية) - يحتاج نسخة 4.44 أو أحدث</label>
     <div class="g2"><input type="text" id="lgUrl" placeholder="رابط الشعار (يتعبأ تلقائياً)"><button type="button" id="lgBtn">🖼 شعار من المعرض</button></div>
@@ -319,7 +325,7 @@ function drawAdv(){
   $("mnBox").innerHTML=MN_ITEMS.map(t=>'<div class="row"><span style="min-width:90px">'+t+'</span><input class="mnv" data-k="'+esc2(t)+'" placeholder="اسم جديد" value="'+esc2(mn[t]||"")+'"></div>').join("");
   $("mcBox").innerHTML="";(CFG.menu_custom||[]).forEach(addMc);
   $("scBox").innerHTML="";(CFG.svc_custom||[]).forEach(addSc);
-  const lk=CFG.lock||{};$("lgUrl").value=CFG.logo||"";$("snOn").checked=!!CFG.snow;$("lkM").value=lk.matches||"";$("lkS").value=lk.store||"";$("lkV").value=lk.vip||"";
+  const lk=CFG.lock||{};$("lgUrl").value=CFG.logo||"";$("snOn").checked=!!CFG.snow;const ai=CFG.ai||{};$("aiUrl").value=ai.url||"";$("aiKey").value=ai.key||"";$("aiMod").value=ai.model||"";$("aiWa").value=ai.wa||"";$("aiSys").value=ai.sys||"";$("lkM").value=lk.matches||"";$("lkS").value=lk.store||"";$("lkV").value=lk.vip||"";
   $("ofBox").innerHTML="";(CFG.offers||[]).forEach(addOf);
   $("lgTx").value=(CFG.leagues||[]).map(x=>x.id+"|"+x.name).join("\n");
   loadPages();
@@ -332,6 +338,7 @@ function getAdv(){
   return {
     logo:$("lgUrl").value.trim(),
     snow:$("snOn").checked,
+    ai:{url:$("aiUrl").value.trim(),key:$("aiKey").value.trim(),model:$("aiMod").value.trim(),wa:$("aiWa").value.trim(),sys:$("aiSys").value.trim()},
     menu_names:mn,
     menu_custom:vals("mcBox").filter(x=>x.t).map(x=>({t:x.t,u:x.u,ic:x.ic})),
     svc_custom:vals("scBox").filter(x=>x.t).map(x=>({e:x.e,t:x.t,u:x.u,c1:x.c1,c2:x.c2})),
