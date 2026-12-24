@@ -134,6 +134,17 @@ button.d{color:#ff6b6b}
 </section>
 
 <section>
+  <h2>⭐ آراء المشتركين</h2>
+  <div class="note">انسخ رسالة التقييم من الواتساب والصقها هنا، تتعبأ الحقول وحدها. يظهر بالتطبيق آخر 4 أرقام من المستخدم فقط.</div>
+  <textarea id="rvP" rows="3" placeholder="الصق رسالة التقييم هنا" oninput="rvParse()"></textarea>
+  <select id="rvS"><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option></select>
+  <input type="text" id="rvU" placeholder="رقم المستخدم">
+  <input type="text" id="rvX" maxlength="200" placeholder="الملاحظة (مثل ما كتبها المشترك)">
+  <button type="button" class="p" onclick="rvAdd()">➕ أضف للتطبيق</button>
+  <div id="rvL"></div>
+</section>
+
+<section>
   <h2>إعلان منبثق (يظهر بالشاشة الرئيسية)</h2>
   <div class="sw"><input type="checkbox" id="adOn"><label style="margin:0">تفعيل الإعلان</label></div>
   <label>العنوان</label><input type="text" id="adTitle">
@@ -300,6 +311,7 @@ async function loadAll(){
     const A=CFG.ad||{};$("adOn").checked=!!A.on;$("adTitle").value=A.title||"";$("adText").value=A.text||"";$("adImg").value=A.image||"";$("adUrl").value=A.url||"";$("adBtn").value=A.button||"";
     $("mOn").checked=!!(CFG.maintenance&&CFG.maintenance.on);
     $("bannerT").value=CFG.banner||"";
+    rvShow();
     $("bannerI").value=CFG.banner_img||"";showBanner();
     $("mText").value=(CFG.maintenance&&CFG.maintenance.text)||"";
     $("phone").value=CFG.phone||"";$("appNews").value=(CFG.news||[]).join("\n");drawHide();
@@ -704,6 +716,34 @@ async function upBanner(f){
   try{toast("جاري رفع الصورة...");$("bannerI").value=await uploadImg(f.files[0],"banner");showBanner();toast("تم الرفع ✓ اضغط حفظ العرض")}
   catch(e){toast("فشل: "+e.message)}
   f.value="";
+}
+function rvParse(){
+  const t=$("rvP").value,n=t.match(/\((\d)\/5\)/),u=t.match(/المستخدم:\s*(.+)/),x=t.match(/الملاحظة:\s*(.+)/);
+  if(n)$("rvS").value=n[1];
+  if(u)$("rvU").value=u[1].trim();
+  $("rvX").value=x?x[1].trim():"";
+}
+function rvShow(){
+  const l=(CFG&&CFG.reviews)||[];
+  $("rvL").innerHTML=l.map((r,i)=>'<div class="note">'+"⭐".repeat(Math.max(1,Math.min(5,+r.s||1)))+' …'+esc2(r.u)+' '+esc2(r.x)+' <button type="button" onclick="rvDel('+i+')">🗑 حذف</button></div>').join("");
+}
+async function rvSave(change,msg){
+  try{
+    if(!tok()){toast("ادخل التوكن أول");return false}
+    const cur=await getFile("app","config.json");
+    const cfg={...cur,reviews:change((cur.reviews||[]).slice()).slice(0,30)};
+    await putFile("app","config.json",cfg,"panel: reviews");
+    CFG=cfg;rvShow();toast(msg);return true;
+  }catch(e){toast("خطأ: "+e.message);return false}
+}
+async function rvAdd(){
+  const r={s:+$("rvS").value,u:$("rvU").value.trim().slice(-4),x:$("rvX").value.trim()};
+  if(!r.u){toast("اكتب رقم المستخدم");return}
+  if(await rvSave(l=>[r,...l],"انضاف التقييم ✓")){$("rvP").value=$("rvU").value=$("rvX").value=""}
+}
+function rvDel(i){
+  const r=JSON.stringify(((CFG&&CFG.reviews)||[])[i]);
+  if(confirm("تحذف هذا التقييم؟"))rvSave(l=>{const k=l.findIndex(x=>JSON.stringify(x)===r);if(k>=0)l.splice(k,1);return l},"انحذف ✓");
 }
 async function saveBanner(){
   try{
