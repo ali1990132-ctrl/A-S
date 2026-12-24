@@ -50,7 +50,7 @@ button.d{color:#ff6b6b}
 <div id="tabs"></div>
 <main>
 
-<section>
+<section data-tab="set">
   <h2>الاتصال بـ GitHub</h2>
   <label>التوكن (Personal Access Token بصلاحية Contents: Read and write)</label>
   <input type="password" id="tok" placeholder="github_pat_...">
@@ -62,7 +62,7 @@ button.d{color:#ff6b6b}
   </div>
 </section>
 
-<section>
+<section data-tab="set">
   <h2>رسالة تظهر للمستخدمين</h2>
   <div class="sw"><input type="checkbox" id="msgOn"><label style="margin:0">تفعيل الرسالة</label></div>
   <label>العنوان</label><input type="text" id="msgTitle">
@@ -133,7 +133,7 @@ button.d{color:#ff6b6b}
 <button class="p" onclick="saveConfig()" style="width:100%;margin-top:12px">حفظ ونشر الرسالة والإشعار والأخبار</button>
 </section>
 
-<section>
+<section data-tab="sub">
   <h2>⭐ آراء المشتركين</h2>
   <div class="note">انسخ رسالة التقييم من الواتساب والصقها هنا، تتعبأ الحقول وحدها. يظهر بالتطبيق آخر 4 أرقام من المستخدم فقط.</div>
   <textarea id="rvP" rows="3" placeholder="الصق رسالة التقييم هنا" oninput="rvParse()"></textarea>
@@ -144,7 +144,7 @@ button.d{color:#ff6b6b}
   <div id="rvL"></div>
 </section>
 
-<section>
+<section data-tab="set">
   <h2>إعلان منبثق (يظهر بالشاشة الرئيسية)</h2>
   <div class="sw"><input type="checkbox" id="adOn"><label style="margin:0">تفعيل الإعلان</label></div>
   <label>العنوان</label><input type="text" id="adTitle">
@@ -156,33 +156,33 @@ button.d{color:#ff6b6b}
 <button class="p" onclick="saveConfig()" style="width:100%;margin-top:12px">حفظ ونشر الإعلان المنبثق</button>
 </section>
 
-<section>
+<section data-tab="set">
   <h2>وضع الصيانة</h2>
   <div class="sw"><input type="checkbox" id="mOn"><label style="margin:0">إيقاف التطبيق للصيانة (المستخدم ما يكدر يكمل)</label></div>
   <label>نص الصيانة</label><textarea id="mText"></textarea>
 </section>
 
-<section>
+<section data-tab="set">
   <h2>الأرقام</h2>
   <label>رقم الدفع والواتساب (يبدأ بـ 0)</label><input type="text" id="phone" placeholder="07711608207">
   <div class="note">يتغير بكل أماكن التطبيق: الدفع، التفعيل، واتساب، شاشة الحظر.</div>
 </section>
 
-<section>
+<section data-tab="set">
   <h2>حظر المستخدمين</h2>
   <label>أسماء المستخدمين المحظورين (واحد بكل سطر، اسم حساب IPTV)</label>
   <textarea id="blocked"></textarea>
   <div class="note">الحظر داخل التطبيق: يظهر للمستخدم "حساب موقوف" ويخرج. هذا مو حظر من السيرفر، ومن يستعمل نسخة قديمة بدون هذي الميزة ما ينحظر.</div>
 </section>
 
-<section>
+<section data-tab="set">
   <h2>السيرفرات</h2>
   <div class="warn">انتبه: حذف سيرفر يخلي الحسابات المسجلة عليه ما تدخل. غيّر فقط إذا متأكد.</div>
   <label>قائمة السيرفرات (واحد بكل سطر، تبدأ بـ http)</label>
   <textarea id="hosts" style="min-height:140px"></textarea>
 </section>
 
-<section>
+<section data-tab="set">
   <h2>🔘 أزرار شاشة تسجيل الدخول</h2>
   <div class="note">تظهر تحت زر "تسوق الان" بشاشة الدخول (حد أقصى 6). ما تحتاج تحديث للتطبيق. الأيقونة إيموجي. الرابط: واتساب (https://wa.me/964…) أو تليجرام أو يوتيوب أو أي رابط، أو اكتب <b>store</b> لفتح التسوق، أو <b>vip</b> لفتح قسم VIP (يتصفحه الزائر بدون تسجيل دخول).</div>
   <div id="lbtns"></div>
@@ -190,7 +190,7 @@ button.d{color:#ff6b6b}
   <div style="margin-top:10px"><button class="p" onclick="saveLB()">حفظ أزرار الدخول</button></div>
 </section>
 
-<section>
+<section data-tab="home">
   <h2>🖼 واجهة الإعلان بالرئيسية</h2>
   <div class="note">تطلع مكان "أحدث الأفلام" و"أحدث المسلسلات". إذا طفيتها ترجع الصفوف مثل ما كانت (يحتاج نسخة 4.83 أو أحدث).</div>
   <label>شنو يظهر؟</label>
@@ -212,14 +212,14 @@ button.d{color:#ff6b6b}
   <div id="haS" class="note"></div>
 </section>
 
-<section>
+<section data-tab="home">
   <h2>🎆 أجواء رأس السنة</h2>
   <div class="note">ثلج وألعاب نارية وعدّاد تنازلي لـ2027 على الواجهة الرئيسية (يحتاج نسخة 4.72 أو أحدث).</div>
   <button class="p" onclick="nySet(true)">تشغيل</button> <button class="d" onclick="nySet(false)">إطفاء</button>
   <div id="nyS" class="note"></div>
 </section>
 
-<section>
+<section data-tab="sub">
   <h2>🗳 استطلاع رأي المشتركين</h2>
   <div class="note">يظهر أعلى قسم المشتركين. من خيارين إلى أربعة، ولكل مشترك صوت واحد. "نشر" يبدأ استطلاع جديد بأصوات من الصفر.</div>
   <input type="text" id="plQ" placeholder="السؤال، مثلاً: أي مسلسل نضيف؟" maxlength="120">
@@ -231,18 +231,18 @@ button.d{color:#ff6b6b}
   <div id="plR" style="margin-top:8px;white-space:pre-wrap"></div>
 </section>
 
-<section>
+<section data-tab="sub">
   <h2>👥 منشورات المشتركين</h2>
   <div class="note">"إخفاء" يشيل المنشور أو التعليق من عند كل المشتركين. "حظر" يخفي كل كتابات صاحبه ويمنعه ينشر من التطبيق. تقدر تلغي الاثنين من الأسفل. (قد يتأخر الظهور بضع دقائق)</div>
   <button class="p" onclick="socLoad()">عرض المنشورات</button>
   <div id="socBox"></div>
 </section>
 
-<section>
+<section data-tab="set">
   <button class="p" onclick="saveConfig()" style="width:100%">حفظ هذه الإعدادات (config.json)</button>
 </section>
 
-<section>
+<section data-tab="upd">
   <h2>التحديث الإجباري</h2>
   <div class="g2">
     <div><label>رقم الإصدار (versionCode)</label><input type="number" id="vCode"></div>
@@ -254,7 +254,7 @@ button.d{color:#ff6b6b}
   <button class="p" onclick="saveVersion()">حفظ (version.json)</button>
 </section>
 
-<section>
+<section data-tab="upd">
   <h2>الأسعار وطرق الدفع</h2>
   <div class="warn">هذا الملف (ASLive-new / prices.json) مشترك مع تطبيقات A&amp;S الثانية، فأي تغيير هنا يظهر فيها كلها.</div>
   <label>الباقات (الاسم والسعر)</label>
@@ -266,7 +266,7 @@ button.d{color:#ff6b6b}
   <div style="margin-top:12px"><button class="p" onclick="savePrices()">حفظ الأسعار (prices.json)</button></div>
 </section>
 
-<section id="extSec">
+<section id="extSec" data-tab="vip">
   <h2>👑 اشتراكات VIP</h2>
   <label>تفعيل مشترك VIP (اسم حساب IPTV + المدة)</label>
   <input type="text" id="vsN" placeholder="اسم الزبون (للتعريف بالقائمة)" style="margin-bottom:6px">
@@ -287,7 +287,7 @@ button.d{color:#ff6b6b}
   <div style="margin-top:12px"><button class="p" onclick="saveVip()">حفظ المحتوى الحصري</button></div>
 </section>
 
-<section id="storeSec">
+<section id="storeSec" data-tab="store">
   <h2>🛍 المتجر (store.json)</h2>
   <div class="g2"><div><label>اسم المتجر</label><input type="text" id="stName" placeholder="تسوق الان"></div><div><label>رقم واتساب الطلبات (يبدأ بـ 0)</label><input type="text" id="stPhone" placeholder="07711608207"></div></div>
   <div class="g2"><div><label>العملة</label><input type="text" id="stCur" placeholder="د.ع"></div><div><label>رابط التطبيق للمشاركة (اختياري)</label><input type="text" id="stShare" placeholder="https://..."></div></div>
@@ -512,17 +512,18 @@ function fold(d,get,open){
   d._up=up;up();
   setTimeout(up,1500);
 }
-const TABS=[["⚙️ الإعدادات",[0,1,2,3,4,5,6,7,8]],["⬆️ التحديث والأسعار",[9,10]],["👑 VIP",[11]],["🛍 المتجر",[12]]];
+/* each <section> names its tab in data-tab, so adding a section never shifts the others */
+const TABS=[["⚙️ الإعدادات","set"],["🖼 الواجهة","home"],["👥 المشتركين","sub"],["⬆️ التحديث والأسعار","upd"],["👑 VIP","vip"],["🛍 المتجر","store"]];
 function showTab(i){
   const secs=document.querySelector("main").children;
-  [...secs].forEach((s,k)=>{s.style.display=TABS[i][1].indexOf(k)>=0?"":"none"});
+  [...secs].forEach(s=>{s.style.display=(s.dataset.tab||"set")===TABS[i][1]?"":"none"});
   [...$("tabs").children].forEach((b,k)=>b.className=k===i?"on":"");
-  try{localStorage.setItem("mx_tab",String(i))}catch(e){}
+  try{localStorage.setItem("mx_tab2",String(i))}catch(e){}
   window.scrollTo(0,0);
 }
 (function(){
   TABS.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t[0];b.onclick=()=>showTab(i);$("tabs").appendChild(b)});
-  let i=0;try{i=parseInt(localStorage.getItem("mx_tab")||"0",10)||0}catch(e){}
+  let i=0;try{i=parseInt(localStorage.getItem("mx_tab2")||"0",10)||0}catch(e){}
   showTab(i<TABS.length?i:0);
 })();
 function rowCat(c){
