@@ -115,6 +115,8 @@ button.d{color:#ff6b6b}
     <textarea id="pushX" placeholder="نص الإشعار" style="min-height:60px"></textarea>
     <select id="pushA"><option value="all">لكل المشتركين</option><option value="exp">من اشتراكه قرب ينتهي (أقل من 7 أيام)</option><option value="vip">مشتركو VIP</option><option value="nonvip">غير VIP</option><option value="u">مستخدمين محددين</option></select>
     <input type="text" id="pushU" placeholder="أسماء المستخدمين مفصولة بفاصلة (للخيار الأخير)">
+    <select id="pushO"><option value="">الضغط يفتح التطبيق</option><option value="store">الضغط يفتح المتجر</option><option value="matches">الضغط يفتح المباريات</option><option value="vip">الضغط يفتح أفلام VIP</option><option value="social">الضغط يفتح المشتركين</option></select>
+    <input type="url" id="pushI" placeholder="رابط صورة للإشعار (اختياري، يبدأ بـ https)">
     <button type="button" class="p" onclick="sendPush()">📣 أرسل الآن</button>
     <div class="note">آخر إشعار: <span id="pushLast">-</span></div>
   </div>
@@ -677,9 +679,9 @@ async function sendPush(){
   try{
     const t=$("pushT").value.trim(),x=$("pushX").value.trim();
     if(!t){toast("اكتب عنوان الإشعار");return}
-    if(!confirm("إرسال هذا الإشعار لكل المشتركين؟"))return;
+    if(!confirm("إرسال هذا الإشعار إلى: "+$("pushA").selectedOptions[0].text+"؟"))return;
     const cur=await getFile("app","config.json");
-    const cfg={...cur,push:{id:String(Date.now()),t:t,x:x,aud:($("pushA").value==="u"?"u:"+$("pushU").value.trim():$("pushA").value)}};
+    const cfg={...cur,push:{id:String(Date.now()),t:t,x:x,aud:($("pushA").value==="u"?"u:"+$("pushU").value.trim():$("pushA").value),open:$("pushO").value,img:$("pushI").value.trim()}};
     await putFile("app","config.json",cfg,"panel: push");
     CFG=cfg;$("pushLast").textContent=t+" • "+new Date().toLocaleString("ar-IQ");
     toast("تم الإرسال ✓ يوصل خلال حوالي 15 دقيقة");
