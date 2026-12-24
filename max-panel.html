@@ -192,9 +192,9 @@ button.d{color:#ff6b6b}
 
 <section data-tab="home">
   <h2>🖼 واجهة الإعلان بالرئيسية</h2>
-  <div class="note">تطلع مكان "أحدث الأفلام" و"أحدث المسلسلات". إذا طفيتها ترجع الصفوف مثل ما كانت (يحتاج نسخة 4.83 أو أحدث).</div>
+  <div class="note">تطلع مكان "أحدث الأفلام" و"أحدث المسلسلات". إذا طفيتها ترجع الصفوف مثل ما كانت (يحتاج نسخة 4.84 أو أحدث).<br><b>المقاس: 1920 × 1000 بكسل</b> للصور والفيديو.</div>
   <label>شنو يظهر؟</label>
-  <select id="haType" onchange="haKind()"><option value="img">📷 صور تتبدل</option><option value="vid">🎬 فيديو يعيد نفسه (بدون صوت)</option></select>
+  <select id="haType" onchange="haKind()"><option value="img">📷 صور تتبدل</option><option value="vid">🎬 فيديو يعيد نفسه</option></select>
   <div id="haI">
     <div id="haL"></div>
     <button type="button" onclick="$('haF').click()">📷 ارفع صور من المعرض</button>
@@ -205,7 +205,8 @@ button.d{color:#ff6b6b}
     <button type="button" onclick="$('haVF').click()">🎬 ارفع فيديو من المعرض</button>
     <input type="file" id="haVF" accept="video/*" style="display:none" onchange="haUpV(this)">
     <input type="text" id="haVid" placeholder="رابط الفيديو mp4 (يتعبأ تلقائياً عند الرفع)">
-    <div class="note">الأفضل فيديو بالعرض، قصير وأقل من 10MB، لأن كل مشترك ينزله مرة وحدة.</div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="haSnd" checked style="width:auto"> 🔊 شغّل الصوت (المشترك يكدر يكتمه بزر السماعة)</label>
+    <div class="note">الحد الأقصى 70MB. الفيديو ينزل مرة وحدة عند كل مشترك، فكلما كان أصغر يظهر أسرع.</div>
   </div>
   <label>رابط يفتح عند الضغط (اختياري)</label><input type="text" id="haUrl" placeholder="https://...">
   <button class="p" onclick="haSave(true)">💾 حفظ وتشغيل</button> <button class="d" onclick="haSave(false)">إطفاء</button>
@@ -891,10 +892,10 @@ function haDraw(){
     d.append(m,b);L.appendChild(d);
   });
 }
-function haStat(){const A=CFG.home_ad||{};$("haS").textContent="الحالة: "+(A.on?"مشغّلة ("+(A.type==="vid"?"فيديو":(A.imgs||[]).length+" صور")+")":"مطفية")}
+function haStat(){const A=CFG.home_ad||{};$("haS").textContent="الحالة: "+(A.on?"مشغّلة ("+(A.type==="vid"?(A.snd?"فيديو بالصوت":"فيديو بدون صوت"):(A.imgs||[]).length+" صور")+")":"مطفية")}
 function haShow(){
   const A=CFG.home_ad||{};HA=(A.imgs||[]).slice();
-  $("haType").value=A.type==="vid"?"vid":"img";$("haSec").value=A.sec||6;$("haVid").value=A.vid||"";$("haUrl").value=A.url||"";
+  $("haType").value=A.type==="vid"?"vid":"img";$("haSec").value=A.sec||6;$("haVid").value=A.vid||"";$("haUrl").value=A.url||"";$("haSnd").checked=A.snd!==false;
   haKind();haDraw();haStat();
 }
 async function haUpI(el){
@@ -911,7 +912,6 @@ async function haUpI(el){
 async function haUpV(el){
   const f=el.files[0];el.value="";if(!f)return;
   try{
-    if(f.size>25*1048576)throw new Error("الفيديو "+(f.size/1048576).toFixed(0)+"MB، الحد هنا 25MB. قصّره أو قلل جودته");
     $("haVid").value=await uploadVideo(f,"home",t=>{$("haS").textContent=t});
     $("haS").textContent="تم الرفع ✓ اضغط حفظ وتشغيل";
   }catch(e){$("haS").textContent="فشل: "+e.message}
@@ -925,7 +925,7 @@ async function haSave(on){
     if(on&&/youtu\.?be/.test(vid)&&type==="vid"){toast("رابط يوتيوب ما يشتغل هنا، ارفع الفيديو نفسه");return}
     if(url&&!/^https?:\/\//.test(url)){toast("الرابط لازم يبدأ بـ https://");return}
     const cur=await getFile("app","config.json");
-    const cfg={...cur,home_ad:{on,type,imgs:HA.slice(),vid,url,sec:Math.max(3,Math.min(60,+$("haSec").value||6))}};
+    const cfg={...cur,home_ad:{on,type,imgs:HA.slice(),vid,snd:$("haSnd").checked,url,sec:Math.max(3,Math.min(60,+$("haSec").value||6))}};
     await putFile("app","config.json",cfg,"panel: home ad");
     CFG=cfg;haStat();toast("تم الحفظ ✓ (يوصل للتطبيق بعد شوية)");
   }catch(e){toast("خطأ: "+e.message)}
