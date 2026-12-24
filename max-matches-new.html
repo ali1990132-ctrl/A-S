@@ -42,20 +42,20 @@ header h1{margin:0;font-size:22px}
 #bn{position:fixed;top:10px;left:10px;right:10px;z-index:30;background:#0b2016;border:2px solid var(--g,#2ecc71);border-radius:14px;padding:12px;text-align:center;font-weight:800;display:none}
 #pov{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.94);z-index:99;overflow:auto;padding:10px}#pbx iframe{width:100%;height:230px;border:0;border-radius:12px;background:#000}.plist{margin:10px 0}.pit{display:block;width:100%;text-align:right;margin:6px 0;padding:10px;border-radius:10px;border:1px solid #1d4d33;background:#0e2a1d;color:#e8f5ec;font-size:14px;font-family:inherit}.pit.on{border-color:#22c55e;background:#14532d}
 .m{cursor:pointer}
-#dlg{display:none;position:fixed;inset:0;z-index:50;background:rgba(2,6,23,.82);align-items:center;justify-content:center;padding:6px}
-#dbx{width:100%;max-width:460px;max-height:97vh;overflow:auto;background:#0f2250;border:1px solid #1e5a8c;border-radius:22px;padding:10px 18px;text-align:center}
+#dlg{display:none;position:fixed;inset:0;z-index:50;background:rgba(3,12,8,.85);align-items:center;justify-content:center;padding:6px}
+#dbx{width:100%;max-width:460px;max-height:97vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 18px;text-align:center}
 #dbx h3{margin:2px 0;font-size:19px;color:#fff}
-#dbx .sub{color:#a9c4f5;font-size:14px;margin-bottom:4px}
+#dbx .sub{color:var(--mut);font-size:14px;margin-bottom:4px}
 .db{display:block;width:100%;margin-top:7px;padding:9px;border-radius:16px;border:1px solid #ffffff44;font-weight:800;color:#fff}
-.db.g{background:linear-gradient(90deg,#15803d,#22c55e)}
-.db.o{background:linear-gradient(90deg,#c2410c,#f59e0b)}
-.db.b{background:linear-gradient(90deg,#173f80,#1f5cbf)}
-.db.c{background:#1c2b4d}
+.db.g{background:linear-gradient(135deg,#22c55e,#15803d)}
+.db.o{background:var(--card2);border-color:var(--y);color:var(--y)}
+.db.b{background:var(--card2);border-color:var(--line)}
+.db.c{background:transparent;border-color:var(--line);color:var(--mut)}
 .db:focus{outline:3px solid #fff}
 .gs{display:flex;justify-content:space-around;align-items:center;margin:8px 0;color:#fff}
 .gs div{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700}
 .gs b{font-size:28px}
-.gs button{width:54px;height:36px;border-radius:10px;border:1px solid #ffffff44;background:#1f5cbf;font-size:20px}
+.gs button{width:54px;height:36px;border-radius:10px;border:1px solid #ffffff44;background:var(--g2);font-size:20px}
 .my{margin-top:8px;text-align:center;font-size:13px;color:#fbbf24;font-weight:800}
 </style>
 </head>
@@ -197,16 +197,16 @@ function pick(){
     const D=DATA[lg.id];if(!D)continue;
     let l=D.all;
     if(want)l=l.filter(m=>bag(m.d)===want);
-    else if(TAB==="pred")l=l.filter(m=>m.st==="pre"&&m.pr&&m.d>Date.now()-36e5);
+    else if(TAB==="pred")l=l.filter(m=>getG()[m.k]||(m.st==="pre"&&m.pr&&m.d>Date.now()-36e5));
     else if(TAB==="sum")l=l.filter(m=>m.st==="post"&&Date.now()-m.d<4*864e5);
-    l=l.slice().sort((a,b)=>(isFav(b.h.id)||isFav(b.a.id))-(isFav(a.h.id)||isFav(a.a.id))||(TAB==="sum"?b.d-a.d:a.d-b.d));
+    l=l.slice().sort((a,b)=>(TAB==="pred"?!!getG()[b.k]-!!getG()[a.k]:0)||(isFav(b.h.id)||isFav(b.a.id))-(isFav(a.h.id)||isFav(a.a.id))||(TAB==="sum"?b.d-a.d:a.d-b.d));
     if(l.length)out.push({lg,D,l:l.slice(0,TAB==="pred"?40:60)});
   }
   return out;
 }
 function draw(){
   const g=pick();
-  if(!g.length){$("out").innerHTML='<div class="msg">'+(BUSY?"جاري التحميل...":"لا توجد مباريات.")+(ERR&&!BUSY?'<br><small>'+esc(ERR)+'</small>':'')+'</div>';return}
+  if(!g.length){$("out").innerHTML='<div class="msg">'+(BUSY?"جاري التحميل...":TAB==="pred"?"ما عندك توقعات بعد.<br>اضغط على أي مباراة واختر 🎯 توقّع النتيجة.":"لا توجد مباريات.")+(ERR&&!BUSY?'<br><small>'+esc(ERR)+'</small>':'')+'</div>';return}
   let h="";
   const mode=TAB==="pred"?"pred":TAB==="sum"?"sum":"day";
   for(const x of g){
