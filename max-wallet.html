@@ -82,31 +82,70 @@ function balance(){
 function fmt(n){return n.toLocaleString("en-US")}
 
 const METHODS=[["zc","زين كاش"],["mc","ماستر الرافدين"],["ac","كارت آسيا"],["at","تحويل آسيا"]];
-let M="zc";
+let M="zc",RCPT="";
+function payNum(){return (CFG.phone||"07711608207").replace(/\D/g,"")||"07711608207"}
+function payNumShow(){const p=CFG.phone||"07711608207";return p}
+function copyNum(){
+  const n=payNumShow();
+  try{navigator.clipboard.writeText(n);toast("تم نسخ الرقم ✓")}
+  catch(e){toast(n)}
+}
 
 function chargeBox(){
   let h='<h3>💳 شحن رصيد</h3>';
+  h+='<div class="note" style="background:#123a24;border:1px solid var(--g2);border-radius:12px;padding:10px;margin-bottom:4px">';
+  h+='حوّل المبلغ أو أرسل كود الكارت إلى الرقم:<br><b style="color:var(--gold);font-size:18px" dir="ltr">'+esc(payNumShow())+'</b> ';
+  h+='<button type="button" class="chip" style="padding:4px 10px;font-size:12px" onclick="copyNum()">نسخ</button></div>';
   h+='<div class="chips">'+METHODS.map(m=>'<button class="chip'+(M===m[0]?' on':'')+'" onclick="pickM(\''+m[0]+'\')">'+m[1]+'</button>').join("")+'</div>';
   h+='<input id="wAmt" type="number" inputmode="numeric" placeholder="المبلغ (د.ع)">';
   h+='<input id="wCode" placeholder="'+(M==="ac"?"رقم كود الكارت":"رقم الوصل / رقم التحويل")+'">';
-  h+='<button class="btn" onclick="sendReq()">إرسال الطلب</button>';
+  h+='<label style="display:block;margin-top:10px;font-size:13px;color:var(--mut)">📎 إرفاق صورة الوصل (اختياري)</label>';
+  h+='<input id="wFile" type="file" accept="image/*">';
+  h+='<div id="wPrev" class="note"></div>';
+  h+='<button class="btn" onclick="sendReq()" id="wSend">إرسال الطلب</button>';
   h+='<div class="note">يراجع طلبك يدوياً ويضاف الرصيد خلال وقت قصير. لأي استفسار راسلنا واتساب.</div>';
   return h;
 }
-function pickM(m){M=m;sh(chargeBox())}
+function pickM(m){const a=$("wAmt")?$("wAmt").value:"",c=$("wCode")?$("wCode").value:"";M=m;sh(chargeBox());if($("wAmt"))$("wAmt").value=a;if($("wCode"))$("wCode").value=c;
+  const f=$("wFile");if(f)f.onchange=onPickFile;
+}
 function openCharge(){
   if(!logged()){toast("افتح هذا القسم من داخل التطبيق بعد تسجيل الدخول");return}
-  sh(chargeBox());
+  RCPT="";sh(chargeBox());
+  const f=$("wFile");if(f)f.onchange=onPickFile;
+}
+function shrinkImg(file,max){
+  return new Promise((ok,no)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      let w=im.width,h=im.height;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+      const c=document.createElement("canvas");c.width=w;c.height=h;
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+      URL.revokeObjectURL(u);
+      ok(c.toDataURL("image/jpeg",0.7));
+    };
+    im.onerror=()=>no(new Error("تعذر فتح الصورة"));
+    im.src=u;
+  });
+}
+async function onPickFile(){
+  const f=$("wFile").files[0];if(!f){RCPT="";return}
+  $("wPrev").textContent="جارِ تجهيز الصورة...";
+  try{RCPT=await shrinkImg(f,1000);$("wPrev").innerHTML='<img src="'+RCPT+'" style="max-width:100%;border-radius:10px;margin-top:4px">'}
+  catch(e){RCPT="";$("wPrev").textContent="تعذر إرفاق هذه الصورة"}
 }
 async function sendReq(){
   const amt=+($("wAmt").value||0),code=$("wCode").value.trim();
   if(!amt||amt<500){toast("اكتب مبلغ صحيح");return}
   if(!code){toast("اكتب رقم الكود أو الوصل");return}
+  const btn=$("wSend");if(btn)btn.disabled=true;
   try{
-    await db("PUT","wallet_requests/"+newId(),{u:USER.toLowerCase(),du:USER,method:M,amount:amt,code,ts:{".sv":"timestamp"},status:"pending"});
+    const body={u:USER.toLowerCase(),du:USER,method:M,amount:amt,code,ts:{".sv":"timestamp"},status:"pending"};
+    if(RCPT)body.receipt=RCPT;
+    await db("PUT","wallet_requests/"+newId(),body);
     closeSh();toast("تم إرسال طلبك، بانتظار المراجعة ✓");
     await loadReqs();
-  }catch(e){toast("تعذر الإرسال، تأكد من الإنترنت")}
+  }catch(e){toast("تعذر الإرسال، تأكد من الإنترنت");if(btn)btn.disabled=false}
 }
 
 let REQS=[];
