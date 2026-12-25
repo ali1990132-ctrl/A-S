@@ -264,6 +264,9 @@ button.d{color:#ff6b6b}
     <div><label>اسم الإصدار</label><input type="text" id="vName"></div>
   </div>
   <label>رابط التحميل</label><input type="text" id="vUrl">
+  <label>📦 رفع نسخة APK</label><input type="file" id="apkF" accept=".apk,application/vnd.android.package-archive" onchange="apkPick()">
+  <div id="apkS" class="note">اختار ملف APK ويتعبى رقم النسخة واسمها وحده.</div>
+  <button type="button" class="p" id="apkB" onclick="apkUp()" style="display:none">⬆ رفع النسخة ونشرها للمشتركين</button>
   <div class="sw"><input type="checkbox" id="vForce"><label style="margin:0">إجبار التحديث (المستخدم ما يكدر يتجاوزه)</label></div>
   <div class="warn">لا تغيّر رقم الإصدار إلا إذا رفعت APK بنفس الرقم على نفس الفرع، وإلا التطبيق يحمّل ملف قديم.</div>
   <button class="p" onclick="saveVersion()">حفظ (version.json)</button>
@@ -483,6 +486,101 @@ async function saveConfig(){
     await putFile("app","config.json",cfg,"panel: update config");
     CFG=cfg;toast("تم الحفظ. يوصل للمستخدمين خلال دقائق.");
   }catch(e){toast("خطأ: "+e.message)}
+}
+/* APK: the version is read from the file itself, so version.json can never disagree with what was uploaded */
+const APK_PKG="com.alijamal.maxshowtv",APK_NAME="MAX_SHOW_TV.apk";
+let APK=null;
+async function apkManifest(f){
+  const tail=new DataView(await f.slice(Math.max(0,f.size-65558)).arrayBuffer());
+  let e=tail.byteLength-22;while(e>=0&&tail.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("الملف مو APK");
+  const n=tail.getUint16(e+10,true),size=tail.getUint32(e+12,true),off=tail.getUint32(e+16,true);
+  const cd=new DataView(await f.slice(off,off+size).arrayBuffer()),dec=new TextDecoder();
+  for(let i=0,p=0;i<n;i++){
+    const method=cd.getUint16(p+10,true),csize=cd.getUint32(p+20,true),nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true),lo=cd.getUint32(p+42,true);
+    if(dec.decode(new Uint8Array(cd.buffer,p+46,nl))==="AndroidManifest.xml"){
+      const h=new DataView(await f.slice(lo,lo+30).arrayBuffer()),start=lo+30+h.getUint16(26,true)+h.getUint16(28,true);
+      let blob=f.slice(start,start+csize);
+      if(method===8)blob=await new Response(blob.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+      return axml(await blob.arrayBuffer());
+    }
+    p+=46+nl+xl+cl;
+  }
+  throw new Error("الملف مو APK");
+}
+function axml(buf){
+  const d=new DataView(buf),str=[],ids=[];
+  for(let p=8;p<d.byteLength;){
+    const type=d.getUint16(p,true),head=d.getUint16(p+2,true),len=d.getUint32(p+4,true);
+    if(type===1){
+      const count=d.getUint32(p+8,true),utf8=d.getUint32(p+16,true)&256,base=p+d.getUint32(p+20,true);
+      for(let i=0;i<count;i++){
+        let q=base+d.getUint32(p+head+i*4,true);
+        if(utf8){
+          if(d.getUint8(q)&128)q+=2;else q+=1;
+          let l=d.getUint8(q);if(l&128){l=(l&127)<<8|d.getUint8(q+1);q+=2}else q+=1;
+          str.push(new TextDecoder().decode(new Uint8Array(buf,q,l)));
+        }else{
+          let l=d.getUint16(q,true);q+=2;if(l&32768){l=(l&32767)<<16|d.getUint16(q,true);q+=2}
+          str.push(new TextDecoder("utf-16le").decode(new Uint8Array(buf,q,l*2)));
+        }
+      }
+    }else if(type===0x180){for(let q=p+head;q<p+len;q+=4)ids.push(d.getUint32(q,true))}
+    else if(type===0x102&&str[d.getUint32(p+head+4,true)]==="manifest"){
+      const ext=p+head,as=ext+d.getUint16(ext+8,true),asz=d.getUint16(ext+10,true),ac=d.getUint16(ext+12,true),out={};
+      for(let i=0;i<ac;i++){
+        const a=as+i*asz,name=d.getUint32(a+4,true),raw=d.getInt32(a+8,true),data=d.getUint32(a+16,true);
+        if(ids[name]===0x0101021b)out.code=data;
+        else if(ids[name]===0x0101021c)out.name=raw>=0?str[raw]:String(data);
+        else if(str[name]==="package")out.pkg=str[raw];
+      }
+      return out;
+    }
+    p+=len;
+  }
+  throw new Error("ما كدرت أقرأ رقم النسخة");
+}
+async function apkPick(){
+  APK=null;$("apkB").style.display="none";
+  const f=$("apkF").files[0];if(!f)return;
+  const say=t=>$("apkS").textContent=t;
+  try{
+    say("جاري فحص الملف...");
+    const m=await apkManifest(f),MB=f.size/1048576;
+    if(m.pkg!==APK_PKG)throw new Error("هذا مو تطبيق MAX TV PRO");
+    if(MB>70)throw new Error("الملف "+MB.toFixed(0)+"MB، الحد الأقصى 70MB");
+    if(VER.versionCode&&m.code<=VER.versionCode)throw new Error("هذي النسخة "+m.name+" مو أحدث من المنشورة "+VER.versionName);
+    APK={file:f,code:m.code,name:m.name};
+    $("vCode").value=m.code;$("vName").value=m.name;
+    say("✔ النسخة "+m.name+" ("+m.code+")، الحجم "+MB.toFixed(1)+"MB");
+    $("apkB").style.display="";
+  }catch(e){say("✖ "+e.message)}
+}
+async function apkUp(){
+  if(!APK)return;
+  if(!tok()){toast("ادخل التوكن أول");return}
+  if(!confirm("النسخة "+APK.name+" راح توصل لكل المشتركين كتحديث. متأكد؟"))return;
+  const say=t=>$("apkS").textContent=t,b=$("apkB");b.disabled=true;
+  try{
+    const t=target("app"),R=`/repos/${t.o}/${t.r}`;
+    say("جاري قراءة الملف...");
+    const b64=await fileB64(APK.file);
+    say("جاري الرفع... لا تسد الصفحة، قد يأخذ دقيقتين");
+    const bl=await gh("POST",R+"/git/blobs",{content:b64,encoding:"base64"});
+    const v={versionCode:APK.code,versionName:APK.name,url:`https://github.com/${t.o}/${t.r}/raw/${t.b}/${APK_NAME}`,force:$("vForce").checked};
+    const ref=await gh("GET",R+"/git/ref/heads/"+t.b);
+    const cm=await gh("GET",R+"/git/commits/"+ref.object.sha);
+    /* one commit holds both, so the new number never appears without its file */
+    const tr=await gh("POST",R+"/git/trees",{base_tree:cm.tree.sha,tree:[
+      {path:APK_NAME,mode:"100644",type:"blob",sha:bl.sha},
+      {path:"version.json",mode:"100644",type:"blob",content:JSON.stringify(v,null,2)+"\n"}]});
+    const nc=await gh("POST",R+"/git/commits",{message:"panel: release "+v.versionName,tree:tr.sha,parents:[ref.object.sha]});
+    await gh("PATCH",R+"/git/refs/heads/"+t.b,{sha:nc.sha});
+    VER=await getFile("app","version.json");
+    $("vUrl").value=VER.url;APK=null;b.style.display="none";$("apkF").value="";
+    say("✔ انرفعت النسخة "+v.versionName+" وانتشرت (توصل للمشتركين خلال دقايق)");toast("تم رفع النسخة ✓");
+  }catch(e){say("✖ خطأ بالرفع: "+e.message+" — ما تغير شي للمشتركين، حاول مرة ثانية")}
+  b.disabled=false;
 }
 async function saveVersion(){
   try{
