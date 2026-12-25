@@ -95,7 +95,7 @@ function chargeBox(){
   const num=esc(payNumShow());
   h+=METHODS.map(m=>'<div class="pm'+(M===m[0]?' on':'')+'" onclick="pickM(\''+m[0]+'\')"><img src="'+m[2]+'" alt=""><div><b>'+m[1]+'</b><span class="num">'+num+'</span></div></div>').join("");
   h+='<input id="wAmt" type="number" inputmode="numeric" placeholder="المبلغ (د.ع)" style="margin-top:12px">';
-  h+='<label style="display:block;margin-top:10px;font-size:13px;color:var(--mut)">📎 إرفاق صورة الوصل (اختياري)</label>';
+  h+='<label style="display:block;margin-top:10px;font-size:13px;color:var(--mut)">📎 إرفاق صورة الوصل (إجباري)</label>';
   h+='<input id="wFile" type="file" accept="image/*">';
   h+='<div id="wPrev" class="note"></div>';
   h+='<button class="btn" onclick="sendReq()" id="wSend">إرسال الطلب</button>';
@@ -106,7 +106,8 @@ function pickM(m){const a=$("wAmt")?$("wAmt").value:"";M=m;sh(chargeBox());if($(
   const f=$("wFile");if(f)f.onchange=onPickFile;
 }
 function openCharge(){
-  if(!logged()){toast("افتح هذا القسم من داخل التطبيق بعد تسجيل الدخول");return}
+  if($("wUser"))USER=$("wUser").value.trim();
+  if(!USER){toast("اكتب اسم المستخدم مال حساب الاشتراك أول");if($("wUser"))$("wUser").focus();return}
   RCPT="";sh(chargeBox());
   const f=$("wFile");if(f)f.onchange=onPickFile;
 }
@@ -132,11 +133,12 @@ async function onPickFile(){
 }
 async function sendReq(){
   const amt=+($("wAmt").value||0);
+  if(!USER){toast("اكتب اسم المستخدم مال حساب الاشتراك");return}
   if(!amt||amt<500){toast("اكتب مبلغ صحيح");return}
+  if(!RCPT){toast("إرفاق صورة الوصل إجباري");return}
   const btn=$("wSend");if(btn)btn.disabled=true;
   try{
-    const body={u:USER.toLowerCase(),du:USER,method:M,amount:amt,ts:{".sv":"timestamp"},status:"pending"};
-    if(RCPT)body.receipt=RCPT;
+    const body={u:USER.toLowerCase(),du:USER,method:M,amount:amt,receipt:RCPT,ts:{".sv":"timestamp"},status:"pending"};
     await db("PUT","wallet_requests/"+newId(),body);
     closeSh();toast("تم إرسال طلبك، بانتظار المراجعة ✓");
     await loadReqs();
@@ -160,15 +162,22 @@ function drawReqs(){
   box.innerHTML=REQS.map(r=>'<div class="req"><div class="hd"><b>'+esc(mLabel(r.method))+' • '+fmt(r.amount)+' د.ع</b>'+stLabel(r.status)+'</div></div>').join("");
 }
 
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+function onUserChange(){
+  USER=$("wUser").value.trim();
+  lsSet("wal_user",USER);
+  const b=$("balN");if(b)b.textContent=fmt(balance());
+}
+
 async function boot(){
   try{const r=await fetch(RAWCFG+"?t="+Date.now(),{cache:"no-store"});if(r.ok)CFG=await r.json()}catch(e){}
   if(!CFG||!Object.keys(CFG).length){try{CFG=JSON.parse(window.MX&&MX.cfg()||"{}")}catch(e){CFG={}}}
-  USER=hasMX?(MX.user()||""):"";
-  if(!logged()){
-    $("app").innerHTML='<div class="msg">💰<br>افتح هذا القسم من داخل التطبيق بعد تسجيل الدخول بحسابك لعرض رصيدك وشحنه.</div>';
-    return;
-  }
-  $("app").innerHTML='<div class="bal"><small>رصيدك الحالي</small><b id="balN">'+fmt(balance())+'</b><small>دينار عراقي</small></div>'+
+  USER=(hasMX&&MX.user())||lsGet("wal_user")||"";
+  $("app").innerHTML=
+    '<div class="m"><h2>اسم المستخدم (حساب الاشتراك)</h2><input id="wUser" placeholder="اكتب اسم حسابك" value="'+esc(USER)+'" oninput="onUserChange()"></div>'+
+    '<div class="bal"><small>رصيدك الحالي</small><b id="balN">'+fmt(balance())+'</b><small>دينار عراقي</small></div>'+
     '<button class="go" onclick="openCharge()">💳 شحن رصيد</button>'+
     '<div class="m"><h2>سجل الطلبات</h2><div id="hist"><div class="note">جارِ التحميل...</div></div></div>';
   await loadReqs();
