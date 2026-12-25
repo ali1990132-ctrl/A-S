@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>المشتركين - MAX TV PRO</title>
+<style>
+:root{--bg:#07150f;--card:#0f2a1d;--card2:#143827;--line:#1f5a3b;--g:#2ecc71;--txt:#eafaf1;--mut:#9fc9b2}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#0f3b27 0%,var(--bg) 60%) var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding-bottom:40px}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus,textarea:focus,input:focus{outline:3px solid var(--g);outline-offset:2px}
+header{padding:14px 16px 6px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;color:var(--mut);font-size:13px}
+.m{margin:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+textarea,input{width:100%;background:#0a1f15;border:1px solid var(--line);border-radius:12px;padding:10px}
+textarea{min-height:74px;resize:vertical}
+.go{background:linear-gradient(135deg,#22c55e,#15803d);border:0;border-radius:12px;padding:10px 18px;font-weight:800}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.row input{flex:1}
+.hd{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.hd b{color:var(--g)}
+.tx{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;line-height:1.7}
+.act{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 16px}
+.act.on{background:#14532d;border-color:var(--g);font-weight:800}
+.cm{background:var(--card2);border-radius:12px;padding:8px 10px;margin-top:8px}
+.cm .tx{margin:4px 0 0;font-size:14px}
+.opt{display:block;width:100%;margin-top:8px;text-align:right;position:relative;overflow:hidden;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.opt i{position:absolute;top:0;bottom:0;right:0;background:#1b6b3f}
+.opt span{position:relative}
+.opt.on{border-color:var(--g);font-weight:800}
+.msg{text-align:center;color:var(--mut);padding:30px 20px;line-height:1.9}
+#tt{position:fixed;bottom:16px;left:16px;right:16px;background:#0b2016;border:2px solid var(--g);border-radius:14px;padding:12px;text-align:center;font-weight:700;display:none}
+</style>
+</head>
+<body>
+<header><h1>👥 المشتركين</h1><p>احترم الجميع، المنشور المسيء ينحذف وصاحبه ينحظر</p></header>
+<div class="m" id="nickBox" hidden>
+  <b>اختار اسمك المستعار</b>
+  <div class="row"><input id="nick" maxlength="12" placeholder="مثال: أبو علي"><button class="go" id="enter">دخول</button></div>
+</div>
+<div id="app" hidden>
+<div class="m" id="poll" hidden></div>
+<div class="m">
+  <textarea id="nt" maxlength="500" placeholder="اكتب منشورك هنا..."></textarea>
+  <div class="row"><button class="go" id="send">نشر</button><button class="act" id="rf">🔄 تحديث</button><button class="act" id="ch">✏️ اسمي</button></div>
+</div>
+<div id="list"><div class="msg">جارِ التحميل...</div></div>
+</div>
+<div id="tt"></div>
+<script>
+const KEY="AIzaSyCSezEWnAeYJaJmcZ_YXEaP84hRBFLM06E";
+const DB="https://max-tv-2a5d5-default-rtdb.europe-west1.firebasedatabase.app";
+const CFG="https://raw.githubusercontent.com/ali1990132-ctrl/Kara-Pro-IPTV/max-show-tv-update/config.json";
+const $=i=>document.getElementById(i);
+let me=null,hidden=new Set(),banned=new Set(),poll=null;
+
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function toast(t){const e=$("tt");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+/* اسم مستعار يختاره المشترك، يبقى بهذا القسم فقط */
+function myName(){return (lsGet("soc_nick")||nick||"").slice(0,12)}
+let nick="";
+function askName(){$("app").hidden=true;$("nickBox").hidden=false;$("nick").value=myName()}
+function open_(){$("nickBox").hidden=true;$("app").hidden=false;load()}
+
+async function auth(){
+  if(me&&me.exp>Date.now())return me;
+  const rt=lsGet("soc_rt");
+  if(rt){
+    const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(rt)});
+    if(r.ok){const j=await r.json();lsSet("soc_rt",j.refresh_token);return me={uid:j.user_id,tok:j.id_token,exp:Date.now()+3300000}}
+    if(r.status>=500)throw new Error("auth");
+  }
+  const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({returnSecureToken:true})});
+  if(!r.ok)throw new Error("auth");
+  const j=await r.json();lsSet("soc_rt",j.refreshToken);
+  return me={uid:j.localId,tok:j.idToken,exp:Date.now()+3300000};
+}
+
+async function db(method,path,body,query){
+  const a=await auth();
+  const r=await fetch(DB+"/"+path+".json?auth="+a.tok+(query||""),{method,cache:"no-store",body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok){const e=new Error("db");e.status=r.status;throw e}
+  return r.json();
+}
+
+/* المخفي والمحظور يجي من إعدادات اللوحة */
+async function loadMod(){
+  let c=null;
+  try{const r=await fetch(CFG+"?t="+Date.now(),{cache:"no-store"});if(r.ok)c=await r.json()}catch(e){}
+  if(!c){try{c=JSON.parse(window.MX&&MX.cfg()||"{}")}catch(e){c={}}}
+  poll=c.poll&&c.poll.on&&c.poll.id?c.poll:null;
+  hidden=new Set(c.social_hidden||[]);banned=new Set(c.social_banned||[]);
+}
+
+/* استطلاع الرأي: السؤال من اللوحة، وكل مشترك له صوت واحد */
+async function showPoll(){
+  const box=$("poll"),p=poll;
+  if(!p){box.hidden=true;return}
+  let v={};try{v=await db("GET","votes/"+p.id)||{}}catch(e){box.hidden=true;return}
+  const a=await auth(),mine=v[a.uid],voted=mine!==undefined,all=Object.values(v);
+  box.replaceChildren(el("b","","🗳 "+p.q));
+  p.o.forEach((t,i)=>{
+    const b=el("button","opt"+(mine===i?" on":"")),n=all.filter(x=>x===i).length,pc=all.length?Math.round(n*100/all.length):0;
+    if(voted){const bar=el("i");bar.style.width=pc+"%";b.append(bar)}
+    b.append(el("span","",voted?t+" — "+pc+"%":t));b.disabled=voted;
+    b.onclick=async()=>{box.querySelectorAll("button").forEach(x=>x.disabled=true);
+      if(banned.has(a.uid))toast("تم حظرك من المشاركة");
+      else try{await db("PUT","votes/"+p.id+"/"+a.uid,i)}catch(e){toast("تعذر التصويت")}
+      showPoll()};
+    box.append(b)});
+  if(voted)box.append(el("div","hd","عدد المصوتين: "+all.length));
+  box.hidden=false;
+}
+
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+
+/* كل كتابة تحدّث last/uid بنفس الطلب، والقواعد تسمح بوحدة كل 20 ثانية */
+async function publish(path,id,text){
+  const a=await auth();
+  if(banned.has(a.uid)){toast("تم حظرك من النشر");return false}
+  const up={};
+  up[path+"/"+id]={uid:a.uid,name:myName(),text,ts:{".sv":"timestamp"}};
+  up["last/"+a.uid]={t:{".sv":"timestamp"},id};
+  try{await db("PATCH","",up);return true}
+  catch(e){toast(e.status===401?"انتظر 20 ثانية بين كل منشور أو تعليق":"تعذر النشر، تأكد من الإنترنت");return false}
+}
+
+function when(ts){const m=Math.max(0,Math.floor((Date.now()-ts)/60000));
+  if(m<1)return"الآن";if(m<60)return"قبل "+m+" دقيقة";if(m<1440)return"قبل "+Math.floor(m/60)+" ساعة";return"قبل "+Math.floor(m/1440)+" يوم"}
+
+function head(o){const h=el("div","hd");h.append(el("b","",String(o.name||"مشترك")),el("span","",when(o.ts)));return h}
+function visible(id,o){return o&&!hidden.has(id)&&!banned.has(o.uid)}
+
+function live(all){return Object.entries(all||{}).filter(([i,o])=>visible(i,o)).sort((a,b)=>a[1].ts-b[1].ts)}
+function count(btn,n){btn.textContent="💬 التعليقات "+n}
+
+async function showComments(pid,box,btn){
+  box.replaceChildren(el("div","msg","جارِ التحميل..."));
+  let all;try{all=await db("GET","comments/"+pid)}catch(e){box.replaceChildren(el("div","msg","تعذر التحميل"));return}
+  box.replaceChildren();
+  const list=live(all);count(btn,list.length);
+  list.forEach(([i,o])=>{
+    const c=el("div","cm");c.append(head(o),el("div","tx",String(o.text)));box.append(c)});
+  const row=el("div","row"),inp=el("input"),b=el("button","go","رد");
+  inp.maxLength=200;inp.placeholder="اكتب تعليق...";row.append(inp,b);box.append(row);
+  b.onclick=async()=>{const t=inp.value.trim();if(!t)return;b.disabled=true;
+    if(await publish("comments/"+pid,newId(),t))await showComments(pid,box,btn);b.disabled=false};
+}
+
+function card(pid,p){
+  const c=el("div","m"),row=el("div","row"),lk=el("button","act","🤍"),cm=el("button","act","💬 التعليقات"),box=el("div");
+  c.append(head(p),el("div","tx",String(p.text)));row.append(lk,cm);c.append(row,box);
+  let likes={};
+  const paint=()=>{const n=Object.keys(likes).length,on=!!(me&&likes[me.uid]);lk.textContent=(on?"❤️ ":"🤍 ")+n;lk.classList.toggle("on",on)};
+  db("GET","likes/"+pid).then(j=>{likes=j||{};paint()}).catch(()=>{});
+  lk.onclick=async()=>{lk.disabled=true;
+    try{const a=await auth(),on=!!likes[a.uid];await db(on?"DELETE":"PUT","likes/"+pid+"/"+a.uid,on?undefined:true);
+      if(on)delete likes[a.uid];else likes[a.uid]=true;paint()}catch(e){toast("تعذر تسجيل الإعجاب")}
+    lk.disabled=false};
+  cm.onclick=()=>{if(box.childNodes.length)box.replaceChildren();else showComments(pid,box,cm)};
+  db("GET","comments/"+pid).then(j=>count(cm,live(j).length)).catch(()=>{});
+  return c;
+}
+
+async function load(){
+  try{
+    await Promise.all([auth(),loadMod()]);
+    showPoll();
+    const all=await db("GET","posts",undefined,'&orderBy=%22ts%22&limitToLast=40');
+    const items=Object.entries(all||{}).filter(([i,o])=>visible(i,o)).sort((a,b)=>b[1].ts-a[1].ts);
+    $("list").replaceChildren(...items.map(([i,o])=>card(i,o)));
+    if(!items.length)$("list").append(el("div","msg","لا توجد منشورات بعد، كن أول من ينشر"));
+  }catch(e){$("list").replaceChildren(el("div","msg","تعذر التحميل، تأكد من الإنترنت ثم اضغط تحديث"))}
+}
+
+$("rf").onclick=load;
+$("ch").onclick=askName;
+$("enter").onclick=()=>{const n=$("nick").value.replace(/\s+/g," ").trim();
+  if(n.length<2){toast("اكتب اسم من حرفين على الأقل");return}
+  if(/admin|max ?tv|الإدارة|الادارة|ادارة|إدارة|المطور|الدعم/i.test(n)){toast("هذا الاسم محجوز، اختار غيره");return}
+  nick=n;lsSet("soc_nick",n);open_()};
+$("send").onclick=async()=>{const t=$("nt").value.trim();if(!t)return;$("send").disabled=true;
+  if(await publish("posts",newId(),t)){$("nt").value="";await load()}$("send").disabled=false};
+if(myName())open_();else askName();
+</script>
+</body>
+</html>
