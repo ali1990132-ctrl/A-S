@@ -89,11 +89,17 @@ function fmt(n){return n.toLocaleString("en-US")}
 const METHODS=[["zc","زين كاش","pay/zaincash.jpg"],["sk","سوبر كي","pay/superkey.jpg"],["ra","رصيد آسيا","pay/asiacell.png"]];
 let M="zc",RCPT="";
 function payNumShow(){return CFG.phone||"07711608207"}
+function copyPay(ev){
+  ev.stopPropagation();
+  const n=payNumShow();
+  try{navigator.clipboard.writeText(n);toast("تم نسخ الرقم ✓")}
+  catch(e){toast(n)}
+}
 
 function chargeBox(){
   let h='<h3>💳 شحن رصيد</h3>';
   const num=esc(payNumShow());
-  h+=METHODS.map(m=>'<div class="pm'+(M===m[0]?' on':'')+'" onclick="pickM(\''+m[0]+'\')"><img src="'+m[2]+'" alt=""><div><b>'+m[1]+'</b><span class="num">'+num+'</span></div></div>').join("");
+  h+=METHODS.map(m=>'<div class="pm'+(M===m[0]?' on':'')+'" onclick="pickM(\''+m[0]+'\')"><img src="'+m[2]+'" alt=""><div><b>'+m[1]+'</b><span class="num">'+num+'</span></div><button type="button" class="chip" style="padding:5px 12px;font-size:12px;margin-right:auto" onclick="copyPay(event)">نسخ</button></div>').join("");
   h+='<input id="wAmt" type="number" inputmode="numeric" placeholder="المبلغ (د.ع)" style="margin-top:12px">';
   h+='<label style="display:block;margin-top:10px;font-size:13px;color:var(--mut)">📎 إرفاق صورة الوصل (إجباري)</label>';
   h+='<input id="wFile" type="file" accept="image/*">';
