@@ -1122,7 +1122,7 @@ async function socWrite(method,path,body){
   if(!r.ok){SOC_TOK="";throw new Error("فشل الحفظ "+r.status)}
   return r.json();
 }
-const WM={zc:"زين كاش",mc:"ماستر الرافدين",ac:"كارت آسيا",at:"تحويل آسيا"};
+const WM={zc:"زين كاش",sk:"سوبر كي",ra:"رصيد آسيا",mc:"ماستر الرافدين",ac:"كارت آسيا",at:"تحويل آسيا"};
 let WAL={};
 async function walLoad(){
   try{
@@ -1140,7 +1140,7 @@ function walDraw(){
     const d=document.createElement("div");
     d.style.cssText="border:1px solid #1d4d33;border-radius:10px;padding:10px;margin:8px 0";
     d.innerHTML='<b>'+esc2(o.du||o.u)+'</b> — '+esc2(WM[o.method]||o.method)+' — <b style="color:var(--gold)">'+(+o.amount||0).toLocaleString("en-US")+'</b> د.ع'
-      +'<div class="note">الكود/الوصل: '+esc2(o.code||"-")+'</div>'
+      +(o.code?'<div class="note">الكود/الوصل: '+esc2(o.code)+'</div>':'')
       +(o.receipt?'<img src="'+o.receipt+'" style="max-width:160px;max-height:200px;border-radius:8px;margin-top:6px;display:block;cursor:pointer" onclick="window.open(this.src)">':'');
     const a=document.createElement("button");a.className="p";a.textContent="✅ قبول";a.style.marginLeft="6px";
     a.onclick=()=>walApprove(id,o,a);

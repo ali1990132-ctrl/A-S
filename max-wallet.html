@@ -23,6 +23,11 @@ header h1{margin:0;font-size:20px;color:var(--gold)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 16px}
 .chip.on{background:linear-gradient(135deg,var(--g2),#0d6b3b);border-color:var(--g);font-weight:700}
+.pm{display:flex;align-items:center;gap:12px;background:#0a1f15;border:2px solid var(--line);border-radius:14px;padding:10px;margin-top:8px}
+.pm.on{border-color:var(--g);background:#123a24}
+.pm img{width:50px;height:50px;border-radius:10px;object-fit:cover;background:#fff;flex:none}
+.pm b{display:block;font-size:15px}
+.pm .num{color:var(--gold);font-weight:800;direction:ltr;unicode-bidi:plain-text;display:inline-block;margin-top:2px}
 input{width:100%;background:#0a1f15;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px;font:inherit;margin-top:8px}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:12px;background:linear-gradient(135deg,var(--g2),#0d6b3b);font-weight:800;margin-top:10px}
 .req{background:#0a1f15;border-radius:12px;padding:10px;margin-top:8px}
@@ -81,24 +86,15 @@ function balance(){
 }
 function fmt(n){return n.toLocaleString("en-US")}
 
-const METHODS=[["zc","زين كاش"],["mc","ماستر الرافدين"],["ac","كارت آسيا"],["at","تحويل آسيا"]];
+const METHODS=[["zc","زين كاش","pay/zaincash.jpg"],["sk","سوبر كي","pay/superkey.jpg"],["ra","رصيد آسيا","pay/asiacell.png"]];
 let M="zc",RCPT="";
-function payNum(){return (CFG.phone||"07711608207").replace(/\D/g,"")||"07711608207"}
-function payNumShow(){const p=CFG.phone||"07711608207";return p}
-function copyNum(){
-  const n=payNumShow();
-  try{navigator.clipboard.writeText(n);toast("تم نسخ الرقم ✓")}
-  catch(e){toast(n)}
-}
+function payNumShow(){return CFG.phone||"07711608207"}
 
 function chargeBox(){
   let h='<h3>💳 شحن رصيد</h3>';
-  h+='<div class="note" style="background:#123a24;border:1px solid var(--g2);border-radius:12px;padding:10px;margin-bottom:4px">';
-  h+='حوّل المبلغ أو أرسل كود الكارت إلى الرقم:<br><b style="color:var(--gold);font-size:18px" dir="ltr">'+esc(payNumShow())+'</b> ';
-  h+='<button type="button" class="chip" style="padding:4px 10px;font-size:12px" onclick="copyNum()">نسخ</button></div>';
-  h+='<div class="chips">'+METHODS.map(m=>'<button class="chip'+(M===m[0]?' on':'')+'" onclick="pickM(\''+m[0]+'\')">'+m[1]+'</button>').join("")+'</div>';
-  h+='<input id="wAmt" type="number" inputmode="numeric" placeholder="المبلغ (د.ع)">';
-  h+='<input id="wCode" placeholder="'+(M==="ac"?"رقم كود الكارت":"رقم الوصل / رقم التحويل")+'">';
+  const num=esc(payNumShow());
+  h+=METHODS.map(m=>'<div class="pm'+(M===m[0]?' on':'')+'" onclick="pickM(\''+m[0]+'\')"><img src="'+m[2]+'" alt=""><div><b>'+m[1]+'</b><span class="num">'+num+'</span></div></div>').join("");
+  h+='<input id="wAmt" type="number" inputmode="numeric" placeholder="المبلغ (د.ع)" style="margin-top:12px">';
   h+='<label style="display:block;margin-top:10px;font-size:13px;color:var(--mut)">📎 إرفاق صورة الوصل (اختياري)</label>';
   h+='<input id="wFile" type="file" accept="image/*">';
   h+='<div id="wPrev" class="note"></div>';
@@ -106,7 +102,7 @@ function chargeBox(){
   h+='<div class="note">يراجع طلبك يدوياً ويضاف الرصيد خلال وقت قصير. لأي استفسار راسلنا واتساب.</div>';
   return h;
 }
-function pickM(m){const a=$("wAmt")?$("wAmt").value:"",c=$("wCode")?$("wCode").value:"";M=m;sh(chargeBox());if($("wAmt"))$("wAmt").value=a;if($("wCode"))$("wCode").value=c;
+function pickM(m){const a=$("wAmt")?$("wAmt").value:"";M=m;sh(chargeBox());if($("wAmt"))$("wAmt").value=a;
   const f=$("wFile");if(f)f.onchange=onPickFile;
 }
 function openCharge(){
@@ -135,12 +131,11 @@ async function onPickFile(){
   catch(e){RCPT="";$("wPrev").textContent="تعذر إرفاق هذه الصورة"}
 }
 async function sendReq(){
-  const amt=+($("wAmt").value||0),code=$("wCode").value.trim();
+  const amt=+($("wAmt").value||0);
   if(!amt||amt<500){toast("اكتب مبلغ صحيح");return}
-  if(!code){toast("اكتب رقم الكود أو الوصل");return}
   const btn=$("wSend");if(btn)btn.disabled=true;
   try{
-    const body={u:USER.toLowerCase(),du:USER,method:M,amount:amt,code,ts:{".sv":"timestamp"},status:"pending"};
+    const body={u:USER.toLowerCase(),du:USER,method:M,amount:amt,ts:{".sv":"timestamp"},status:"pending"};
     if(RCPT)body.receipt=RCPT;
     await db("PUT","wallet_requests/"+newId(),body);
     closeSh();toast("تم إرسال طلبك، بانتظار المراجعة ✓");
