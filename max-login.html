@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>الدخول - MAX TV PRO</title>
+<style>
+:root{--bg:#07150f;--card:#0f2a1d;--line:#1f5a3b;--g:#2ecc71;--g2:#1fa85a;--txt:#eafaf1;--mut:#9fc9b2;--gold:#f1c40f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+body{background:radial-gradient(1200px 600px at 80% -10%,#0f3b27 0%,var(--bg) 60%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+button,.c{font:inherit;color:inherit;cursor:pointer;outline:none}
+.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--g2);border-radius:22px;padding:24px}
+.box h1{text-align:center;color:var(--gold);margin:0 0 4px;font-size:24px}
+.box p.sub{text-align:center;color:var(--mut);margin:0 0 18px;font-size:13.5px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;text-align:center;background:#0a1f15;border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:700}
+.tab.on{background:linear-gradient(135deg,var(--g2),#0d6b3b);border-color:var(--g)}
+input{width:100%;background:#0a1f15;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:inherit;margin-top:10px;direction:ltr;text-align:center}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;background:linear-gradient(135deg,var(--g2),#0d6b3b);font-weight:800;font-size:16px;margin-top:16px}
+.err{color:#ff6b6b;text-align:center;font-size:13px;margin-top:10px;min-height:16px}
+.msg{text-align:center;color:var(--mut);line-height:1.9}
+#tt{position:fixed;bottom:16px;left:16px;right:16px;background:#0b2016;border:2px solid var(--g);border-radius:14px;padding:12px;text-align:center;font-weight:700;display:none;z-index:30}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+<div class="msg">جارِ التحميل...</div>
+</div>
+<div id="tt"></div>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="AIzaSyCSezEWnAeYJaJmcZ_YXEaP84hRBFLM06E";
+const hasMX=!!window.MX;
+let T="login";
+function toast(t){const e=$("tt");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+function digits(s){return String(s||"").replace(/\D/g,"")}
+function emailOf(phone){return digits(phone)+"@maxtvpro.app"}
+function validPhone(p){const d=digits(p);return d.length>=10&&d.length<=11}
+
+function render(){
+  $("box").innerHTML=
+    '<h1>📺 MAX TV PRO</h1>'+
+    '<p class="sub">سجّل بحسابك الخاص قبل الدخول للتطبيق</p>'+
+    '<div class="tabs">'+
+      '<div class="tab'+(T==="login"?' on':'')+'" onclick="setTab(\'login\')">تسجيل دخول</div>'+
+      '<div class="tab'+(T==="reg"?' on':'')+'" onclick="setTab(\'reg\')">حساب جديد</div>'+
+    '</div>'+
+    '<input id="phone" type="tel" inputmode="numeric" placeholder="رقم الموبايل (07xxxxxxxxx)" maxlength="11">'+
+    '<input id="pass" type="password" placeholder="كلمة المرور" maxlength="40">'+
+    (T==="reg"?'<input id="pass2" type="password" placeholder="تأكيد كلمة المرور" maxlength="40">':'')+
+    '<div class="err" id="err"></div>'+
+    '<button class="btn" id="go" onclick="go()">'+(T==="login"?"دخول":"إنشاء حساب")+'</button>';
+}
+function setTab(t){T=t;render()}
+
+async function go(){
+  const phone=$("phone").value.trim(),pass=$("pass").value;
+  const err=$("err");err.textContent="";
+  if(!validPhone(phone)){err.textContent="اكتب رقم موبايل صحيح";return}
+  if(!pass||pass.length<6){err.textContent="كلمة المرور لازم 6 أحرف أو أكثر";return}
+  if(T==="reg"){
+    const p2=$("pass2")?$("pass2").value:"";
+    if(pass!==p2){err.textContent="كلمتا المرور غير متطابقتين";return}
+  }
+  const btn=$("go");btn.disabled=true;btn.textContent="جارِ التحقق...";
+  const ep=T==="login"?"accounts:signInWithPassword":"accounts:signUp";
+  try{
+    const r=await fetch("https://identitytoolkit.googleapis.com/v1/"+ep+"?key="+KEY,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email:emailOf(phone),password:pass,returnSecureToken:true})
+    });
+    const j=await r.json();
+    if(!r.ok){
+      const m=(j.error&&j.error.message)||"";
+      if(m.indexOf("EMAIL_EXISTS")>=0){err.textContent="هذا الرقم مسجل مسبقاً، اضغط تسجيل دخول";setTab("login")}
+      else if(m.indexOf("EMAIL_NOT_FOUND")>=0){err.textContent="هذا الرقم غير مسجل، اضغط حساب جديد";setTab("reg")}
+      else if(m.indexOf("INVALID_PASSWORD")>=0||m.indexOf("INVALID_LOGIN_CREDENTIALS")>=0){err.textContent="كلمة المرور غلط"}
+      else if(m.indexOf("WEAK_PASSWORD")>=0){err.textContent="كلمة المرور لازم 6 أحرف أو أكثر"}
+      else{err.textContent="تعذر الاتصال، تأكد من الإنترنت وحاول مرة ثانية"}
+      btn.disabled=false;btn.textContent=T==="login"?"دخول":"إنشاء حساب";
+      return;
+    }
+    if(hasMX&&MX.loginOk){toast("تم ✓");MX.loginOk()}
+    else{toast("افتح هذا من داخل التطبيق لإكمال الدخول")}
+  }catch(e){
+    err.textContent="تعذر الاتصال، تأكد من الإنترنت";
+    btn.disabled=false;btn.textContent=T==="login"?"دخول":"إنشاء حساب";
+  }
+}
+render();
+</script>
+</body>
+</html>
