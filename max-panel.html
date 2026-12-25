@@ -221,6 +221,13 @@ button.d{color:#ff6b6b}
 </section>
 
 <section data-tab="sub">
+  <h2>🍿 السهرة الجماعية</h2>
+  <div class="note">المشترك يفتح سهرة من شريط المشغل، وأصدقائه يدخلون بالرمز ويشوفون نفس الفلم بنفس الدقيقة (يحتاج نسخة 4.86 أو أحدث).</div>
+  <button class="p" onclick="ptSet(true)">تشغيل</button> <button class="d" onclick="ptSet(false)">إطفاء</button>
+  <div id="ptS" class="note"></div>
+</section>
+
+<section data-tab="sub">
   <h2>🗳 استطلاع رأي المشتركين</h2>
   <div class="note">يظهر أعلى قسم المشتركين. من خيارين إلى أربعة، ولكل مشترك صوت واحد. "نشر" يبدأ استطلاع جديد بأصوات من الصفر.</div>
   <input type="text" id="plQ" placeholder="السؤال، مثلاً: أي مسلسل نضيف؟" maxlength="120">
@@ -360,7 +367,7 @@ async function loadAll(){
     const A=CFG.ad||{};$("adOn").checked=!!A.on;$("adTitle").value=A.title||"";$("adText").value=A.text||"";$("adImg").value=A.image||"";$("adUrl").value=A.url||"";$("adBtn").value=A.button||"";
     $("mOn").checked=!!(CFG.maintenance&&CFG.maintenance.on);
     $("bannerT").value=CFG.banner||"";
-    rvShow();nyShow();haShow();
+    rvShow();nyShow();haShow();ptShow();
     $("bannerI").value=CFG.banner_img||"";showBanner();
     $("mText").value=(CFG.maintenance&&CFG.maintenance.text)||"";
     $("phone").value=CFG.phone||"";$("appNews").value=(CFG.news||[]).join("\n");drawHide();
@@ -930,6 +937,15 @@ async function haSave(on){
     CFG=cfg;haStat();toast("تم الحفظ ✓ (يوصل للتطبيق بعد شوية)");
   }catch(e){toast("خطأ: "+e.message)}
 }
+async function ptSet(on){
+  try{
+    if(!tok()){toast("ادخل التوكن أول");return}
+    const cur=await getFile("app","config.json");const cfg={...cur,party:{on}};
+    await putFile("app","config.json",cfg,"panel: watch party");
+    CFG=cfg;ptShow();toast("تم الحفظ ✓ (يوصل للتطبيق بعد شوية)");
+  }catch(e){toast("خطأ: "+e.message)}
+}
+function ptShow(){$("ptS").textContent="الحالة: "+(CFG.party&&CFG.party.on===false?"مطفية":"مشغّلة 🍿")}
 async function nySet(on){
   try{
     if(!tok()){toast("ادخل التوكن أول");return}
