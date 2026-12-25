@@ -79,14 +79,14 @@ async function go(){
       else if(m.indexOf("EMAIL_NOT_FOUND")>=0){err.textContent="هذا الرقم غير مسجل، اضغط حساب جديد";setTab("reg")}
       else if(m.indexOf("INVALID_PASSWORD")>=0||m.indexOf("INVALID_LOGIN_CREDENTIALS")>=0){err.textContent="كلمة المرور غلط"}
       else if(m.indexOf("WEAK_PASSWORD")>=0){err.textContent="كلمة المرور لازم 6 أحرف أو أكثر"}
-      else{err.textContent="تعذر الاتصال، تأكد من الإنترنت وحاول مرة ثانية"}
+      else{err.textContent="خطأ: "+(m||("HTTP "+r.status))}
       btn.disabled=false;btn.textContent=T==="login"?"دخول":"إنشاء حساب";
       return;
     }
     if(hasMX&&MX.loginOk){toast("تم ✓");MX.loginOk()}
     else{toast("افتح هذا من داخل التطبيق لإكمال الدخول")}
   }catch(e){
-    err.textContent="تعذر الاتصال، تأكد من الإنترنت";
+    err.textContent="خطأ اتصال: "+(e&&e.message?e.message:e);
     btn.disabled=false;btn.textContent=T==="login"?"دخول":"إنشاء حساب";
   }
 }
