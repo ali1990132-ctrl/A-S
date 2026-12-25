@@ -325,6 +325,13 @@ button.d{color:#ff6b6b}
   <div class="note">المتجر يتحدث عند المستخدمين خلال دقائق. صور المنتجات تحط رابطها (رابط صورة مباشر).</div>
 </section>
 
+<section data-tab="wallet">
+  <h2>💰 طلبات شحن المحفظة</h2>
+  <div class="row"><button onclick="walLoad()">تحديث</button></div>
+  <div id="walBox" style="margin-top:8px">اضغط تحديث لعرض الطلبات</div>
+  <div class="note">القبول يضيف المبلغ لرصيد المستخدم مباشرة (محفوظ بـ config.json)، والرفض لا يغيّر شي. تأكد من استلام الكود/الوصل قبل القبول.</div>
+</section>
+
 </main>
 <div id="toast"></div>
 
@@ -626,7 +633,7 @@ function fold(d,get,open){
   setTimeout(up,1500);
 }
 /* each <section> names its tab in data-tab, so adding a section never shifts the others */
-const TABS=[["⚙️ الإعدادات","set"],["🖼 الواجهة","home"],["👥 المشتركين","sub"],["⬆️ التحديث والأسعار","upd"],["👑 VIP","vip"],["🛍 المتجر","store"]];
+const TABS=[["⚙️ الإعدادات","set"],["🖼 الواجهة","home"],["👥 المشتركين","sub"],["⬆️ التحديث والأسعار","upd"],["👑 VIP","vip"],["🛍 المتجر","store"],["💰 المحفظة","wallet"]];
 function showTab(i){
   const secs=document.querySelector("main").children;
   [...secs].forEach(s=>{s.style.display=(s.dataset.tab||"set")===TABS[i][1]?"":"none"});
@@ -1102,6 +1109,69 @@ async function socSet(key,val,on){
     await putFile("app","config.json",cfg,"panel: social moderation");
     CFG=cfg;socDraw();toast("تم ✓");
   }catch(e){toast("خطأ: "+e.message)}
+}
+
+/* ===== طلبات شحن المحفظة ===== */
+async function socWrite(method,path,body){
+  if(!SOC_TOK){
+    const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+SOC_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'});
+    if(!r.ok)throw new Error("تعذر الاتصال");
+    SOC_TOK=(await r.json()).idToken;
+  }
+  const r=await fetch(SOC_DB+"/"+path+".json?auth="+SOC_TOK,{method,cache:"no-store",body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok){SOC_TOK="";throw new Error("فشل الحفظ "+r.status)}
+  return r.json();
+}
+const WM={zc:"زين كاش",mc:"ماستر الرافدين",ac:"كارت آسيا",at:"تحويل آسيا"};
+let WAL={};
+async function walLoad(){
+  try{
+    $("walBox").textContent="جارِ التحميل...";
+    WAL=await socGet("wallet_requests");
+    walDraw();
+  }catch(e){toast("خطأ: "+e.message)}
+}
+function walDraw(){
+  const box=$("walBox");
+  const items=Object.entries(WAL||{}).filter(([i,o])=>o&&(!o.status||o.status==="pending")).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
+  if(!items.length){box.textContent="لا توجد طلبات قيد المراجعة";return}
+  box.innerHTML="";
+  items.forEach(([id,o])=>{
+    const d=document.createElement("div");
+    d.style.cssText="border:1px solid #1d4d33;border-radius:10px;padding:10px;margin:8px 0";
+    d.innerHTML='<b>'+esc2(o.du||o.u)+'</b> — '+esc2(WM[o.method]||o.method)+' — <b style="color:var(--gold)">'+(+o.amount||0).toLocaleString("en-US")+'</b> د.ع'
+      +'<div class="note">الكود/الوصل: '+esc2(o.code||"-")+'</div>';
+    const a=document.createElement("button");a.className="p";a.textContent="✅ قبول";a.style.marginLeft="6px";
+    a.onclick=()=>walApprove(id,o,a);
+    const r=document.createElement("button");r.className="d";r.textContent="رفض";
+    r.onclick=()=>walReject(id,o,r);
+    const row=document.createElement("div");row.className="row";row.append(a,r);
+    d.appendChild(row);box.appendChild(d);
+  });
+}
+async function walApprove(id,o,btn){
+  if(!tok()){toast("ادخل التوكن أول");return}
+  if(!confirm("تأكدت من استلام "+(+o.amount||0).toLocaleString("en-US")+" د.ع من "+(o.du||o.u)+"؟"))return;
+  btn.disabled=true;
+  try{
+    const cur=await getFile("app","config.json");
+    const u=String(o.u||"").toLowerCase();
+    const bal={...(cur.wallet_balances||{})};
+    bal[u]=(+bal[u]||0)+(+o.amount||0);
+    const cfg={...cur,wallet_balances:bal};
+    await putFile("app","config.json",cfg,"panel: wallet topup "+u);
+    CFG=cfg;
+    await socWrite("PATCH","wallet_requests/"+id,{status:"approved"});
+    delete WAL[id];walDraw();toast("تم قبول الطلب وإضافة الرصيد ✓ (يوصل للتطبيق بعد شوية)");
+  }catch(e){toast("خطأ: "+e.message);btn.disabled=false}
+}
+async function walReject(id,o,btn){
+  if(!confirm("رفض هذا الطلب؟"))return;
+  btn.disabled=true;
+  try{
+    await socWrite("PATCH","wallet_requests/"+id,{status:"rejected"});
+    delete WAL[id];walDraw();toast("تم الرفض");
+  }catch(e){toast("خطأ: "+e.message);btn.disabled=false}
 }
 
 loadAll();

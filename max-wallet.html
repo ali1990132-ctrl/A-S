@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>محفظتي - MAX TV PRO</title>
+<style>
+:root{--bg:#07150f;--card:#0f2a1d;--line:#1f5a3b;--g:#2ecc71;--g2:#1fa85a;--txt:#eafaf1;--mut:#9fc9b2;--gold:#f1c40f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+body{background:radial-gradient(1200px 600px at 80% -10%,#0f3b27 0%,var(--bg) 60%);min-height:100vh;padding-bottom:40px}
+button,.c{font:inherit;color:inherit;cursor:pointer;outline:none}
+button:focus{outline:4px solid var(--g)!important;outline-offset:2px}
+header{position:sticky;top:0;z-index:5;padding:12px 16px;background:rgba(7,21,15,.94);border-bottom:1px solid var(--line);text-align:center}
+header h1{margin:0;font-size:20px;color:var(--gold)}
+.bal{margin:16px;padding:22px;background:linear-gradient(135deg,#12351f,#0d2416);border:1px solid var(--g2);border-radius:20px;text-align:center}
+.bal b{display:block;font-size:34px;color:var(--gold);margin:6px 0}
+.bal small{color:var(--mut)}
+.go{display:block;width:calc(100% - 32px);margin:0 16px 16px;border:0;border-radius:14px;padding:14px;background:linear-gradient(135deg,var(--g2),#0d6b3b);font-weight:800;font-size:16px}
+.m{margin:10px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.m h2{margin:0 0 8px;font-size:15px;color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 16px}
+.chip.on{background:linear-gradient(135deg,var(--g2),#0d6b3b);border-color:var(--g);font-weight:700}
+input{width:100%;background:#0a1f15;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px;font:inherit;margin-top:8px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:12px;background:linear-gradient(135deg,var(--g2),#0d6b3b);font-weight:800;margin-top:10px}
+.req{background:#0a1f15;border-radius:12px;padding:10px;margin-top:8px}
+.hd{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.st{font-weight:800;border-radius:8px;padding:2px 8px;font-size:12px}
+.st.p{background:#3a2a14;color:var(--gold)}
+.st.a{background:#14532d;color:var(--g)}
+.st.r{background:#3a1414;color:#ff6b6b}
+.msg{text-align:center;color:var(--mut);padding:30px 20px;line-height:1.9}
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:20;display:none;align-items:center;justify-content:center;padding:14px}
+.ov.on{display:flex}
+.sh{background:#0b2016;border:2px solid var(--g);border-radius:22px;width:100%;max-width:480px;max-height:90%;overflow:auto;padding:18px}
+.sh h3{margin:0 0 10px}
+.note{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.7}
+#tt{position:fixed;bottom:16px;left:16px;right:16px;background:#0b2016;border:2px solid var(--g);border-radius:14px;padding:12px;text-align:center;font-weight:700;display:none;z-index:30}
+</style>
+</head>
+<body>
+<header><h1>💰 محفظتي</h1></header>
+<div id="app"><div class="msg">جاري التحميل...</div></div>
+<div class="ov" id="ov" onclick="if(event.target===this)closeSh()"><div class="sh" id="sh"></div></div>
+<div id="tt"></div>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="AIzaSyCSezEWnAeYJaJmcZ_YXEaP84hRBFLM06E";
+const DB="https://max-tv-2a5d5-default-rtdb.europe-west1.firebasedatabase.app";
+const RAWCFG="https://raw.githubusercontent.com/ali1990132-ctrl/Kara-Pro-IPTV/max-show-tv-update/config.json";
+let CFG={},USER="",me=null;
+const hasMX=!!window.MX;
+function toast(t){const e=$("tt");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+function sh(h){$("sh").innerHTML=h;$("ov").classList.add("on")}
+function closeSh(){$("ov").classList.remove("on")}
+function logged(){try{return hasMX&&!!MX.user()}catch(e){return false}}
+
+async function auth(){
+  if(me&&me.exp>Date.now())return me;
+  const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'});
+  if(!r.ok)throw new Error("auth");
+  const j=await r.json();
+  return me={uid:j.localId,tok:j.idToken,exp:Date.now()+3300000};
+}
+async function db(method,path,body){
+  const a=await auth();
+  const r=await fetch(DB+"/"+path+".json?auth="+a.tok,{method,cache:"no-store",body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok){const e=new Error("db");e.status=r.status;throw e}
+  return r.json();
+}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+
+function waNum(){let ph=(CFG.phone||"").replace(/\D/g,"");if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="964"+ph.slice(1);return ph}
+
+function balance(){
+  const b=(CFG.wallet_balances||{})[(USER||"").toLowerCase()];
+  return +b||0;
+}
+function fmt(n){return n.toLocaleString("en-US")}
+
+const METHODS=[["zc","زين كاش"],["mc","ماستر الرافدين"],["ac","كارت آسيا"],["at","تحويل آسيا"]];
+let M="zc";
+
+function chargeBox(){
+  let h='<h3>💳 شحن رصيد</h3>';
+  h+='<div class="chips">'+METHODS.map(m=>'<button class="chip'+(M===m[0]?' on':'')+'" onclick="pickM(\''+m[0]+'\')">'+m[1]+'</button>').join("")+'</div>';
+  h+='<input id="wAmt" type="number" inputmode="numeric" placeholder="المبلغ (د.ع)">';
+  h+='<input id="wCode" placeholder="'+(M==="ac"?"رقم كود الكارت":"رقم الوصل / رقم التحويل")+'">';
+  h+='<button class="btn" onclick="sendReq()">إرسال الطلب</button>';
+  h+='<div class="note">يراجع طلبك يدوياً ويضاف الرصيد خلال وقت قصير. لأي استفسار راسلنا واتساب.</div>';
+  return h;
+}
+function pickM(m){M=m;sh(chargeBox())}
+function openCharge(){
+  if(!logged()){toast("افتح هذا القسم من داخل التطبيق بعد تسجيل الدخول");return}
+  sh(chargeBox());
+}
+async function sendReq(){
+  const amt=+($("wAmt").value||0),code=$("wCode").value.trim();
+  if(!amt||amt<500){toast("اكتب مبلغ صحيح");return}
+  if(!code){toast("اكتب رقم الكود أو الوصل");return}
+  try{
+    await db("PUT","wallet_requests/"+newId(),{u:USER.toLowerCase(),du:USER,method:M,amount:amt,code,ts:{".sv":"timestamp"},status:"pending"});
+    closeSh();toast("تم إرسال طلبك، بانتظار المراجعة ✓");
+    await loadReqs();
+  }catch(e){toast("تعذر الإرسال، تأكد من الإنترنت")}
+}
+
+let REQS=[];
+async function loadReqs(){
+  try{
+    const all=await db("GET","wallet_requests");
+    const u=(USER||"").toLowerCase();
+    REQS=Object.values(all||{}).filter(x=>String(x.u||"").toLowerCase()===u).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,20);
+  }catch(e){REQS=[]}
+  drawReqs();
+}
+function stLabel(s){return s==="approved"?'<span class="st a">تم القبول</span>':s==="rejected"?'<span class="st r">مرفوض</span>':'<span class="st p">قيد المراجعة</span>'}
+function mLabel(m){const f=METHODS.find(x=>x[0]===m);return f?f[1]:m}
+function drawReqs(){
+  const box=$("hist");if(!box)return;
+  if(!REQS.length){box.innerHTML='<div class="note">لا توجد طلبات سابقة</div>';return}
+  box.innerHTML=REQS.map(r=>'<div class="req"><div class="hd"><b>'+esc(mLabel(r.method))+' • '+fmt(r.amount)+' د.ع</b>'+stLabel(r.status)+'</div></div>').join("");
+}
+
+async function boot(){
+  try{const r=await fetch(RAWCFG+"?t="+Date.now(),{cache:"no-store"});if(r.ok)CFG=await r.json()}catch(e){}
+  if(!CFG||!Object.keys(CFG).length){try{CFG=JSON.parse(window.MX&&MX.cfg()||"{}")}catch(e){CFG={}}}
+  USER=hasMX?(MX.user()||""):"";
+  if(!logged()){
+    $("app").innerHTML='<div class="msg">💰<br>افتح هذا القسم من داخل التطبيق بعد تسجيل الدخول بحسابك لعرض رصيدك وشحنه.</div>';
+    return;
+  }
+  $("app").innerHTML='<div class="bal"><small>رصيدك الحالي</small><b id="balN">'+fmt(balance())+'</b><small>دينار عراقي</small></div>'+
+    '<button class="go" onclick="openCharge()">💳 شحن رصيد</button>'+
+    '<div class="m"><h2>سجل الطلبات</h2><div id="hist"><div class="note">جارِ التحميل...</div></div></div>';
+  await loadReqs();
+}
+boot();
+</script>
+</body>
+</html>
