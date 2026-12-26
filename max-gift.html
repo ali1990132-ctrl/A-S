@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>هدية اشتراك - MAX TV PRO</title>
+<style>
+:root{--card:#0f2a1d;--line:#1f5a3b;--g:#2ecc71;--txt:#eafaf1;--mut:#9fc9b2;--gold:#f1c40f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#07150f;color:var(--txt);font-family:system-ui,Tahoma,Arial,sans-serif;padding:0 0 30px}
+header{padding:14px;text-align:center;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:21px;color:var(--gold)}
+.w{max-width:520px;margin:auto;padding:0 14px}
+.m{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.m h2{margin:0 0 6px;font-size:15px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus{outline:3px solid var(--g)}
+.chip{background:#0a1f15;border:2px solid var(--line);border-radius:14px;padding:9px 14px;text-align:center}
+.chip small{display:block;color:var(--gold)}
+.chip.on{background:#14532d;border-color:var(--g);font-weight:700}
+input{width:100%;background:#0a1f15;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:inherit;margin-top:8px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(135deg,#1fa85a,#0d6b3b);font-weight:800;margin-top:12px}
+.alt{background:#0a1f15;border:1px solid var(--line)}
+#card{margin-top:14px;border:3px solid var(--gold);border-radius:22px;padding:24px 16px;text-align:center;background:radial-gradient(circle at 50% 0,#1d5c39,#0a1f15 70%)}
+#card .i{font-size:56px}
+#card b{display:block;font-size:22px;color:var(--gold);margin:6px 0;overflow-wrap:anywhere}
+#card p{margin:8px 0;overflow-wrap:anywhere}
+.code{direction:ltr;display:inline-block;border:1px dashed var(--gold);border-radius:10px;padding:6px 14px;font-weight:800;letter-spacing:2px}
+.note{font-size:13px;color:var(--mut);line-height:1.8;text-align:center;margin-top:10px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><h1>🎁 هدية اشتراك</h1></header>
+<div class="w">
+<div id="form">
+  <div class="m"><h2>١. نوع الهدية</h2><div class="chips" id="types"></div></div>
+  <div class="m"><h2>٢. المدة</h2><div class="chips" id="plans"></div></div>
+  <div class="m"><h2>٣. المعلومات</h2>
+    <input id="to" placeholder="اسم صديقك" maxlength="30">
+    <input id="from" placeholder="اسمك" maxlength="30">
+    <input id="acc" placeholder="اسم مستخدم صديقك (إذا عنده حساب)" maxlength="40" dir="auto">
+    <input id="msg" placeholder="رسالة على البطاقة (اختياري)" maxlength="80">
+  </div>
+  <div class="m"><h2>٤. طريقة الدفع</h2><div class="chips" id="pays"></div></div>
+  <button class="btn" id="go">سوّي البطاقة</button>
+</div>
+<div id="done" hidden>
+  <div id="card"></div>
+  <button class="btn" id="send">إرسال الطلب للبائع (واتساب)</button>
+  <div class="note">صوّر الشاشة ودز البطاقة لصديقك.<br>الهدية تتفعّل بعد ما يأكد البائع الدفع.</div>
+  <button class="btn alt" id="back">تعديل</button>
+</div>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RAW="https://raw.githubusercontent.com/ali1990132-ctrl/Kara-Pro-IPTV/max-show-tv-update/config.json";
+let CFG={},T=0,P=0,Y=0,CODE="";
+const PAYS=["زين كاش","سوبر كي","رصيد آسيا"];
+function types(){
+  const sub=(CFG.gift_plans&&CFG.gift_plans.length)?CFG.gift_plans:["شهر","3 أشهر","6 أشهر","سنة"].map(n=>({name:n}));
+  const vip=(CFG.vip_plans&&CFG.vip_plans.length)?CFG.vip_plans:[{name:"اشتراك شهر",price:"5000 د.ع"},{name:"اشتراك 3 أشهر",price:"10000 د.ع"}];
+  return [{n:"📺 اشتراك القنوات",l:sub},{n:"⭐ أفلام VIP",l:vip}];
+}
+function chips(id,list,sel,set){
+  $(id).innerHTML=list.map((h,i)=>'<button type="button" class="chip'+(i===sel?' on':'')+'">'+h+'</button>').join("");
+  [...$(id).children].forEach((b,i)=>b.onclick=()=>{set(i);draw()});
+}
+function draw(){
+  const t=types();if(P>=t[T].l.length)P=0;
+  chips("types",t.map(x=>x.n),T,i=>{T=i;P=0});
+  chips("plans",t[T].l.map(p=>esc(p.name)+(p.price?'<small>'+esc(p.price)+'</small>':'')),P,i=>P=i);
+  chips("pays",PAYS,Y,i=>Y=i);
+}
+function pick(){const t=types()[T];return {type:t.n,plan:t.l[P]}}
+$("go").onclick=()=>{
+  const to=$("to").value.trim(),from=$("from").value.trim();
+  if(!to){$("to").focus();return}
+  if(!from){$("from").focus();return}
+  const a=new Uint32Array(1);crypto.getRandomValues(a);
+  CODE="G-"+a[0].toString(36).toUpperCase().padStart(6,"0").slice(-6);
+  const s=pick(),m=$("msg").value.trim();
+  $("card").innerHTML='<div class="i">🎁</div><p>هدية إلك</p><b>'+esc(to)+'</b><p>'+esc(s.type)+' — '+esc(s.plan.name)+'</p>'+(m?'<p>«'+esc(m)+'»</p>':'')+'<p>من: '+esc(from)+'</p><div class="code">'+CODE+'</div><p style="color:var(--mut);font-size:13px">MAX TV PRO</p>';
+  $("form").hidden=true;$("done").hidden=false;scrollTo(0,0);
+};
+$("back").onclick=()=>{$("done").hidden=true;$("form").hidden=false};
+$("send").onclick=()=>{
+  let ph=String(CFG.phone||"07711608207").replace(/\D/g,"");
+  if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="964"+ph.slice(1);
+  const s=pick(),acc=$("acc").value.trim();
+  const x=["🎁 طلب هدية اشتراك","الرمز: "+CODE,"النوع: "+s.type,"المدة: "+s.plan.name+(s.plan.price?" ("+s.plan.price+")":""),"إلى: "+$("to").value.trim(),"من: "+$("from").value.trim(),acc?"حساب المستلم: "+acc:"المستلم ما عنده حساب","الدفع: "+PAYS[Y]].join("\n");
+  location.href="https://wa.me/"+ph+"?text="+encodeURIComponent(x);
+};
+draw();
+(async()=>{
+  try{CFG=JSON.parse((window.MX&&MX.cfg())||"{}")}catch(e){}
+  if(!CFG.phone){try{CFG=await(await fetch(RAW,{cache:"no-store"})).json()}catch(e){}}
+  draw();
+})();
+</script>
+</body>
+</html>
