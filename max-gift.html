@@ -57,9 +57,10 @@ input{width:100%;background:#0a1f15;border:1px solid var(--line);color:var(--txt
 </div>
 <div id="done" hidden>
   <div id="card"></div>
+  <button class="btn" id="share" style="background:#128c7e">📤 مشاركة البطاقة عبر الواتساب</button>
   <button class="btn" id="send">إرسال الطلب للبائع (واتساب)</button>
   <div class="note" id="state" role="status"></div>
-  <div class="note">صوّر الشاشة ودز البطاقة لصديقك.<br>الهدية تتفعّل بعد ما يأكد البائع الدفع.</div>
+  <div class="note">اختار واتساب وبعدين صديقك.<br>الهدية تتفعّل بعد ما يأكد البائع الدفع.</div>
   <button class="btn alt" id="back">تعديل</button>
 </div>
 </div>
@@ -99,7 +100,33 @@ $("go").onclick=()=>{
   CODE="G-"+a[0].toString(36).toUpperCase().padStart(6,"0").slice(-6);
   const s=pick(),m=$("msg").value.trim();
   $("card").innerHTML='<div class="i">🎁</div><p>هدية إلك</p><b>'+esc(to)+'</b><p>'+esc(s.type)+' — '+esc(s.plan.name)+'</p>'+(m?'<p>«'+esc(m)+'»</p>':'')+'<p>من: '+esc(from)+'</p><div class="code">'+CODE+'</div><p style="color:var(--mut);font-size:13px">MAX TV PRO</p>';
+  const what=s.type+" — "+s.plan.name;
+  TEXT=["🎁 هدية إلك يا "+to,what,m?"«"+m+"»":"","من: "+from,"الرمز: "+CODE,"تتفعّل بعد تأكيد الدفع","MAX TV PRO"].filter(Boolean).join("\n");
+  makePic(to,what,m,from);
   $("form").hidden=true;$("done").hidden=false;scrollTo(0,0);
+};
+let PIC=null,TEXT="";
+function makePic(to,what,m,from){
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;
+  const x=c.getContext("2d");
+  const g=x.createRadialGradient(540,0,50,540,200,1200);g.addColorStop(0,"#1d5c39");g.addColorStop(1,"#0a1f15");
+  x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.strokeStyle="#f1c40f";x.lineWidth=12;x.strokeRect(36,36,1008,1278);
+  x.textAlign="center";x.direction="rtl";
+  const t=(s,y,size,color,bold)=>{x.font=(bold?"bold ":"")+size+"px system-ui,Tahoma,Arial";x.fillStyle=color||"#eafaf1";x.fillText(s,540,y,940)};
+  t("🎁",300,190);t("هدية إلك",430,58);t(to,550,88,"#f1c40f",true);t(what,670,52);
+  if(m)t("«"+m+"»",780,52);
+  t("من: "+from,890,52);t(CODE,1020,72,"#f1c40f",true);
+  t("تتفعّل بعد تأكيد الدفع",1140,38,"#9fc9b2");t("MAX TV PRO",1240,48,"#9fc9b2",true);
+  PIC=null;c.toBlob(b=>{PIC=b&&new File([b],"gift-"+CODE+".png",{type:"image/png"})},"image/png");
+}
+$("share").onclick=async()=>{
+  const f=PIC;
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],text:TEXT});return}
+    catch(e){if(e.name==="AbortError")return}
+  }
+  location.href="https://wa.me/?text="+encodeURIComponent(TEXT);
 };
 $("back").onclick=()=>{$("done").hidden=true;$("form").hidden=false};
 $("copy").onclick=async()=>{
