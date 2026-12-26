@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ركن المتعة - MAX TV PRO</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#07150f;color:#eafaf1;font-family:system-ui,Tahoma,Arial,sans-serif;text-align:center;padding:0 12px 30px}
+nav{position:sticky;top:0;background:#07150f;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 0;z-index:5}
+button,select,input{font:inherit;color:#eafaf1;background:#0f2a1d;border:2px solid #1f5a3b;border-radius:12px;padding:10px}
+button{cursor:pointer}
+button:focus-visible,select:focus,input:focus{outline:3px solid #2ecc71}
+nav button{font-size:13px;padding:8px 2px}
+.on{background:#14532d;border-color:#2ecc71;font-weight:800}
+#v{max-width:460px;margin:auto}
+#v input,#v select,.big{width:100%;margin-top:8px}
+.big{background:#128c7e;border:0;padding:14px;font-weight:800}
+canvas{width:100%;border-radius:18px;margin-top:10px}
+#slot{margin-top:14px;border:3px solid #f1c40f;border-radius:20px;padding:14px;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#slot img{max-height:240px;max-width:100%;border-radius:12px}
+#slot b{font-size:19px;overflow-wrap:anywhere}
+.spin{animation:s .12s linear infinite}
+@keyframes s{from{transform:translateY(-6px);opacity:.5}to{transform:translateY(6px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.b{background:#0f2a1d;border:2px solid #f1c40f;border-radius:14px;padding:12px;font-size:13px}
+.b i{display:block;font-size:34px;font-style:normal}
+.b.off{border-color:#1f5a3b;opacity:.5}
+p{color:#9fc9b2;line-height:1.9}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<div id="v"></div>
+<script>
+const $=i=>document.getElementById(i), v=$("v");
+const has=!!window.MX;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const adult=s=>/adult|xxx|18\+|\+18|porn|sex|ullu|للكبار/i.test(s||"");
+const msg=t=>v.innerHTML="<p>"+t+"</p>";
+const wait=()=>new Promise(r=>setTimeout(r,60));
+let API=null,LIB=null,TAB=0;
+function api(q){
+  if(API===null){
+    const m=String(MX.vurl("0","x")).match(/^(.*)\/movie\/([^/]+)\/([^/]+)\/0\.x$/);
+    if(!m)throw new Error("login");
+    API=m[1]+"/player_api.php?username="+encodeURIComponent(decodeURIComponent(m[2]))+"&password="+encodeURIComponent(decodeURIComponent(m[3]));
+  }
+  const r=String(MX.http(API+q));
+  if(r.startsWith("ERR:"))throw new Error("net");
+  return JSON.parse(r);
+}
+async function library(){
+  if(LIB)return LIB;
+  msg("جاري تحميل الأفلام...");await wait();
+  const cats=api("&action=get_vod_categories").filter(c=>!adult(c.category_name));
+  const ok=new Set(cats.map(c=>String(c.category_id)));
+  const list=api("&action=get_vod_streams").filter(x=>ok.has(String(x.category_id))&&!adult(x.name)&&String(x.is_adult)!=="1");
+  return LIB={cats,list};
+}
+const play=x=>MX.play(MX.vurl(String(x.stream_id),x.container_extension||"mp4"),x.name);
+function canvas(h){
+  const c=document.createElement("canvas");c.width=1080;c.height=h;
+  const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#1d5c39");g.addColorStop(1,"#07150f");
+  x.fillStyle=g;x.fillRect(0,0,1080,h);x.textAlign="center";x.direction="rtl";
+  const t=(s,y,size,color,bold)=>{x.font=(bold?"bold ":"")+size+"px system-ui,Tahoma,Arial";x.fillStyle=color||"#eafaf1";x.fillText(s,540,y,980)};
+  return {c,x,t};
+}
+function shareBtn(c,text){
+  const b=document.createElement("button");b.className="big";b.textContent="📤 مشاركة";
+  b.onclick=()=>{if(MX.share)MX.share(c.toDataURL("image/png"),text);else b.textContent="المشاركة تحتاج تحديث التطبيق (5.04)"};
+  return b;
+}
+
+async function wheel(){
+  const L=await library();if(TAB!==0)return;
+  v.innerHTML='<select id="cat" aria-label="النوع"><option value="">كل الأنواع</option>'+L.cats.map(c=>'<option value="'+esc(c.category_id)+'">'+esc(c.category_name)+'</option>').join("")+'</select><div id="slot"><b>🎡 شنو أشوف الليلة؟</b></div><button class="big" id="spin">دوّر العجلة</button>';
+  $("spin").onclick=()=>{
+    const c=$("cat").value,l=c?L.list.filter(x=>String(x.category_id)===c):L.list,s=$("slot"),btn=$("spin");
+    if(!l.length){s.textContent="ماكو أفلام بهذا النوع";return}
+    const rnd=()=>l[Math.floor(Math.random()*l.length)];
+    btn.disabled=true;let n=0;
+    (function step(){
+      const x=rnd();
+      if(n++<16){s.innerHTML='<b class="spin">'+esc(x.name)+'</b>';setTimeout(step,60+n*8);return}
+      s.innerHTML=(x.stream_icon?'<img alt="" src="'+esc(x.stream_icon)+'" onerror="this.remove()">':'')+'<b>'+esc(x.name)+'</b><button class="big" id="pl">▶ تشغيل</button>';
+      $("pl").onclick=()=>play(x);btn.disabled=false;btn.textContent="دوّر مرة ثانية";
+    })();
+  };
+}
+
+function badges(){
+  if(!MX.hist){msg("الأوسمة تحتاج تحديث التطبيق (5.04).");return}
+  let d={};try{d=JSON.parse(MX.hist()||"{}")}catch(e){}
+  const live=Object.entries(d.live||{}),sh=Object.entries(d.shows||{});
+  const sum=l=>l.reduce((a,e)=>a+e[1],0),match=re=>sum(live.filter(e=>re.test(e[0])));
+  const B=[
+    ["🌱","البداية","أول ساعة مشاهدة",sum(live)+sum(sh),3600],
+    ["🔥","مدمن شاشة","50 ساعة مشاهدة",sum(live)+sum(sh),180000],
+    ["⚽","ملك المباريات","10 ساعات رياضة",match(/sport|bein|ssc|alkass|الكأس|رياض/i),36000],
+    ["📰","متابع الأخبار","5 ساعات أخبار",match(/news|jazeera|الجزيرة|العربية|الحدث|أخبار|اخبار/i),18000],
+    ["🧭","المستكشف","20 قناة مختلفة",live.length,20],
+    ["🎬","عاشق السينما","10 أفلام ومسلسلات",sh.length,10],
+    ["📺","ما يقوم من مكانه","10 ساعات بمسلسل أو فلم واحد",Math.max(0,...sh.map(e=>e[1])),36000],
+    ["👑","أسطورة ماكس","200 ساعة مشاهدة",sum(live)+sum(sh),720000]
+  ];
+  const got=B.filter(b=>b[3]>=b[4]);
+  v.innerHTML='<p>حصلت على '+got.length+' من '+B.length+'</p><div class="g">'+B.map(b=>'<div class="b'+(b[3]>=b[4]?'':' off')+'"><i>'+b[0]+'</i><b>'+b[1]+'</b><br>'+b[2]+'<br>'+Math.min(100,Math.floor(b[3]/b[4]*100))+'%</div>').join("")+'</div>';
+  if(!got.length)return;
+  const k=canvas(380+got.length*120);k.t("🏅 أوسمتي",160,80,"#f1c40f",true);
+  got.forEach((b,i)=>k.t(b[0]+" "+b[1],310+i*120,58));
+  k.t("MAX TV PRO",k.c.height-60,52,"#9fc9b2",true);
+  v.append(shareBtn(k.c,"أوسمتي على MAX TV PRO"));
+}
+
+async function send(){
+  const L=await library();if(TAB!==2)return;
+  v.innerHTML='<input id="q" type="search" placeholder="دوّر على الفلم..."><div id="res"></div>';
+  $("q").oninput=()=>{
+    const q=$("q").value.trim().toLowerCase(),r=$("res");r.innerHTML="";
+    if(q.length<2)return;
+    L.list.filter(x=>String(x.name).toLowerCase().includes(q)).slice(0,20).forEach(x=>{
+      const b=document.createElement("button");b.className="big";b.style.background="#0f2a1d";b.textContent=x.name;b.onclick=()=>compose(x);r.append(b);
+    });
+    if(!r.children.length)r.innerHTML="<p>ما لگيت شي</p>";
+  };
+}
+function compose(x){
+  v.innerHTML='<p>'+esc(x.name)+'</p><input id="to" placeholder="اسم صديقك" maxlength="30"><input id="from" placeholder="اسمك" maxlength="30"><input id="m" placeholder="رسالتك (اختياري)" maxlength="60"><button class="big" id="mk">سوّي البطاقة</button><div id="out"></div>';
+  $("mk").onclick=()=>{
+    const to=$("to").value.trim(),from=$("from").value.trim(),m=$("m").value.trim();
+    if(!to){$("to").focus();return}
+    if(!from){$("from").focus();return}
+    const out=$("out");out.textContent="جارِ تجهيز البطاقة...";
+    let done=false;
+    const draw=img=>{
+      if(done)return;done=true;
+      const k=canvas(1500);
+      k.t("💌 شوف هذا يا "+to,120,66,"#f1c40f",true);
+      if(img){const s=Math.min(700/img.width,950/img.height),w=img.width*s,h=img.height*s;k.x.drawImage(img,540-w/2,190,w,h)}
+      else k.t("🎬",700,300);
+      k.t(x.name,1220,54,"#eafaf1",true);
+      if(m)k.t("«"+m+"»",1300,46);
+      k.t("من: "+from,1370,42,"#9fc9b2");k.t("MAX TV PRO",1450,48,"#9fc9b2",true);
+      out.innerHTML="";out.append(k.c,shareBtn(k.c,"شوف "+x.name+" على MAX TV PRO"));
+    };
+    if(!x.stream_icon){draw();return}
+    const img=new Image();img.crossOrigin="anonymous";img.onload=()=>draw(img);img.onerror=()=>draw();img.src=x.stream_icon;
+    setTimeout(()=>draw(),6000);
+  };
+}
+
+async function card(){
+  msg("جاري التحميل...");await wait();
+  const u=api("").user_info||{},since=+u.created_at*1000;
+  if(TAB!==3)return;
+  if(!since){msg("السيرفر ما يعطي تاريخ بداية اشتراكك.");return}
+  const months=Math.max(0,Math.floor((Date.now()-since)/2629800000));
+  const [name,color]=months>=12?["ملكي 👑","#f1c40f"]:months>=6?["ذهبي 🥇","#e0b84c"]:["فضي 🥈","#cfd8dc"];
+  const day=t=>new Date(t).toLocaleDateString("en-GB");
+  const k=canvas(680);k.x.strokeStyle=color;k.x.lineWidth=16;k.x.strokeRect(30,30,1020,620);
+  k.t("MAX TV PRO",130,64,"#f1c40f",true);k.t("عضوية "+name,250,80,color,true);
+  k.t(MX.user()||u.username||"",370,64,"#eafaf1",true);
+  k.t("ويانا من "+day(since),480,42,"#9fc9b2");
+  if(+u.exp_date)k.t("الاشتراك لحد "+day(u.exp_date*1000),560,42,"#9fc9b2");
+  v.innerHTML="";v.append(k.c,shareBtn(k.c,"بطاقة عضويتي في MAX TV PRO"));
+}
+
+const PAGES=[["🎡 العجلة",wheel],["🏅 أوسمتي",badges],["💌 شوف هذا",send],["🪪 عضويتي",card]];
+async function open_(i){
+  TAB=i;[...$("nav").children].forEach((b,j)=>b.className=i===j?"on":"");
+  try{await PAGES[i][1]()}
+  catch(e){msg("تعذر التحميل. تأكد إنك مسجل دخول وعندك نت، وجرب مرة ثانية.")}
+}
+if(!has){$("nav").remove();msg("هاي الصفحة تشتغل من داخل تطبيق MAX TV PRO.")}
+else{
+  PAGES.forEach((p,i)=>{const b=document.createElement("button");b.textContent=p[0];b.onclick=()=>open_(i);$("nav").append(b)});
+  open_(0);
+}
+</script>
+</body>
+</html>
