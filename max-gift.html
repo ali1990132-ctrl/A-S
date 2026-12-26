@@ -29,6 +29,10 @@ input{width:100%;background:#0a1f15;border:1px solid var(--line);color:var(--txt
 #card p{margin:8px 0;overflow-wrap:anywhere}
 .code{direction:ltr;display:inline-block;border:1px dashed var(--gold);border-radius:10px;padding:6px 14px;font-weight:800;letter-spacing:2px}
 .note{font-size:13px;color:var(--mut);line-height:1.8;text-align:center;margin-top:10px}
+.num{display:flex;justify-content:space-between;align-items:center;margin-top:10px;background:#0a1f15;border-radius:12px;padding:8px 12px;color:var(--gold);font-size:20px;font-weight:800}
+.num button{font-size:13px;color:var(--txt)}
+.up{display:block;margin-top:10px;font-size:14px;color:var(--mut)}
+#prev img{max-width:100%;max-height:220px;border-radius:10px}
 [hidden]{display:none}
 </style>
 </head>
@@ -44,12 +48,17 @@ input{width:100%;background:#0a1f15;border:1px solid var(--line);color:var(--txt
     <input id="acc" placeholder="اسم مستخدم صديقك (إذا عنده حساب)" maxlength="40" dir="auto">
     <input id="msg" placeholder="رسالة على البطاقة (اختياري)" maxlength="80">
   </div>
-  <div class="m"><h2>٤. طريقة الدفع</h2><div class="chips" id="pays"></div></div>
+  <div class="m"><h2>٤. طريقة الدفع</h2><div class="chips" id="pays"></div>
+    <div class="num"><span id="ph" dir="ltr">07711608207</span><button type="button" class="chip" id="copy">نسخ</button></div>
+    <label class="up">📎 ارفع وصل التحويل (إجباري)<input id="file" type="file" accept="image/*"></label>
+    <div id="prev" class="note" role="status"></div>
+  </div>
   <button class="btn" id="go">سوّي البطاقة</button>
 </div>
 <div id="done" hidden>
   <div id="card"></div>
   <button class="btn" id="send">إرسال الطلب للبائع (واتساب)</button>
+  <div class="note" id="state" role="status"></div>
   <div class="note">صوّر الشاشة ودز البطاقة لصديقك.<br>الهدية تتفعّل بعد ما يأكد البائع الدفع.</div>
   <button class="btn alt" id="back">تعديل</button>
 </div>
@@ -58,8 +67,12 @@ input{width:100%;background:#0a1f15;border:1px solid var(--line);color:var(--txt
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RAW="https://raw.githubusercontent.com/ali1990132-ctrl/Kara-Pro-IPTV/max-show-tv-update/config.json";
-let CFG={},T=0,P=0,Y=0,CODE="";
-const PAYS=["زين كاش","سوبر كي","رصيد آسيا"];
+let CFG={},T=0,P=0,Y=0,CODE="",RCPT="",SENT="";
+const METHOD=["zc","mc","ra"];
+const KEY="AIzaSyCSezEWnAeYJaJmcZ_YXEaP84hRBFLM06E";
+const DB="https://max-tv-2a5d5-default-rtdb.europe-west1.firebasedatabase.app";
+const phone=()=>String(CFG.phone||"07711608207");
+const PAYS=["زين كاش","ماستر الرافدين","رصيد آسيا"];
 function types(){
   const sub=(CFG.gift_plans&&CFG.gift_plans.length)?CFG.gift_plans:["شهر","3 أشهر","6 أشهر","سنة"].map(n=>({name:n}));
   const vip=(CFG.vip_plans&&CFG.vip_plans.length)?CFG.vip_plans:[{name:"اشتراك شهر",price:"5000 د.ع"},{name:"اشتراك 3 أشهر",price:"10000 د.ع"}];
@@ -74,12 +87,14 @@ function draw(){
   chips("types",t.map(x=>x.n),T,i=>{T=i;P=0});
   chips("plans",t[T].l.map(p=>esc(p.name)+(p.price?'<small>'+esc(p.price)+'</small>':'')),P,i=>P=i);
   chips("pays",PAYS,Y,i=>Y=i);
+  $("ph").textContent=phone();
 }
 function pick(){const t=types()[T];return {type:t.n,plan:t.l[P]}}
 $("go").onclick=()=>{
   const to=$("to").value.trim(),from=$("from").value.trim();
   if(!to){$("to").focus();return}
   if(!from){$("from").focus();return}
+  if(!RCPT){$("prev").textContent="لازم ترفع صورة الوصل أول";$("file").focus();return}
   const a=new Uint32Array(1);crypto.getRandomValues(a);
   CODE="G-"+a[0].toString(36).toUpperCase().padStart(6,"0").slice(-6);
   const s=pick(),m=$("msg").value.trim();
@@ -87,11 +102,51 @@ $("go").onclick=()=>{
   $("form").hidden=true;$("done").hidden=false;scrollTo(0,0);
 };
 $("back").onclick=()=>{$("done").hidden=true;$("form").hidden=false};
-$("send").onclick=()=>{
-  let ph=String(CFG.phone||"07711608207").replace(/\D/g,"");
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(phone());$("copy").textContent="انتسخ ✓"}catch(e){$("copy").textContent="اضغط مطولاً عالرقم"}
+};
+function shrink(file){
+  return new Promise((ok,no)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.7));
+    };
+    im.onerror=no;im.src=u;
+  });
+}
+$("file").onchange=async()=>{
+  const f=$("file").files[0];RCPT="";$("prev").textContent="";
+  if(!f)return;
+  try{RCPT=await shrink(f);$("prev").innerHTML='<img alt="وصل التحويل" src="'+RCPT+'">'}
+  catch(e){$("prev").textContent="ما گدرت أفتح الصورة، جرب صورة ثانية"}
+};
+async function upload(body){
+  const a=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'});
+  if(!a.ok)throw 0;
+  const tok=(await a.json()).idToken;
+  const r=await fetch(DB+"/wallet_requests/gift-"+CODE+".json?auth="+tok,{method:"PUT",body:JSON.stringify(body)});
+  if(!r.ok)throw 0;
+}
+$("send").onclick=async()=>{
+  let ph=phone().replace(/\D/g,"");
   if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="964"+ph.slice(1);
-  const s=pick(),acc=$("acc").value.trim();
-  const x=["🎁 طلب هدية اشتراك","الرمز: "+CODE,"النوع: "+s.type,"المدة: "+s.plan.name+(s.plan.price?" ("+s.plan.price+")":""),"إلى: "+$("to").value.trim(),"من: "+$("from").value.trim(),acc?"حساب المستلم: "+acc:"المستلم ما عنده حساب","الدفع: "+PAYS[Y]].join("\n");
+  const s=pick(),acc=$("acc").value.trim(),to=$("to").value.trim(),from=$("from").value.trim();
+  const plan=s.plan.name+(s.plan.price?" ("+s.plan.price+")":"");
+  const key=[CODE,s.type,plan,to,from,acc,PAYS[Y],RCPT.length].join("|");
+  let ok=SENT===key;
+  if(!ok){
+    $("send").disabled=true;$("send").textContent="جارِ رفع الوصل...";
+    try{
+      await upload({u:"gift:"+CODE,du:from,method:METHOD[Y],amount:0,receipt:RCPT,ts:{".sv":"timestamp"},status:"pending",gift:{code:CODE,type:s.type,plan,to,from,acc}});
+      ok=true;SENT=key;
+    }catch(e){}
+    $("send").disabled=false;$("send").textContent="إرسال الطلب للبائع (واتساب)";
+  }
+  const x=["🎁 طلب هدية اشتراك","الرمز: "+CODE,"النوع: "+s.type,"المدة: "+plan,"إلى: "+to,"من: "+from,acc?"حساب المستلم: "+acc:"المستلم ما عنده حساب","الدفع: "+PAYS[Y],ok?"الوصل: مرفوع باللوحة ✓":"الوصل: ما انرفع، أدزه بهاي المحادثة"].join("\n");
+  $("state").textContent=ok?"وصل التحويل انرفع ✓":"الوصل ما انرفع. دزه يدوياً بمحادثة الواتساب.";
   location.href="https://wa.me/"+ph+"?text="+encodeURIComponent(x);
 };
 draw();

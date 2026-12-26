@@ -1139,7 +1139,8 @@ function walDraw(){
   items.forEach(([id,o])=>{
     const d=document.createElement("div");
     d.style.cssText="border:1px solid #1d4d33;border-radius:10px;padding:10px;margin:8px 0";
-    d.innerHTML='<b>'+esc2(o.du||o.u)+'</b> — '+esc2(WM[o.method]||o.method)+' — <b style="color:var(--gold)">'+(+o.amount||0).toLocaleString("en-US")+'</b> د.ع'
+    const gf=o.gift;
+    d.innerHTML=(gf?'<b>🎁 هدية '+esc2(gf.code)+'</b><div class="note">'+esc2(gf.type)+' — '+esc2(gf.plan)+'<br>من: '+esc2(gf.from)+' ← إلى: '+esc2(gf.to)+(gf.acc?'<br>حساب المستلم: '+esc2(gf.acc):'')+'</div>':'')+'<b>'+esc2(o.du||o.u)+'</b> — '+esc2(WM[o.method]||o.method)+' — <b style="color:var(--gold)">'+(+o.amount||0).toLocaleString("en-US")+'</b> د.ع'
       +(o.code?'<div class="note">الكود/الوصل: '+esc2(o.code)+'</div>':'')
       +(o.receipt?'<img src="'+o.receipt+'" style="max-width:160px;max-height:200px;border-radius:8px;margin-top:6px;display:block;cursor:pointer" onclick="window.open(this.src)">':'');
     const a=document.createElement("button");a.className="p";a.textContent="✅ قبول";a.style.marginLeft="6px";
@@ -1152,9 +1153,13 @@ function walDraw(){
 }
 async function walApprove(id,o,btn){
   if(!tok()){toast("ادخل التوكن أول");return}
-  if(!confirm("تأكدت من استلام "+(+o.amount||0).toLocaleString("en-US")+" د.ع من "+(o.du||o.u)+"؟"))return;
+  if(!confirm(o.gift?"تأكدت من وصل الهدية "+o.gift.code+"؟":"تأكدت من استلام "+(+o.amount||0).toLocaleString("en-US")+" د.ع من "+(o.du||o.u)+"؟"))return;
   btn.disabled=true;
   try{
+    if(o.gift){
+      await socWrite("PATCH","wallet_requests/"+id,{status:"approved"});
+      delete WAL[id];walDraw();toast("تم قبول الهدية ✓ فعّل الاشتراك للمستلم");return;
+    }
     const cur=await getFile("app","config.json");
     const u=String(o.u||"").toLowerCase();
     const bal={...(cur.wallet_balances||{})};
