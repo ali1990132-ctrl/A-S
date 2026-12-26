@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>حصادي - MAX TV PRO</title>
+<style>
+body{margin:0;background:#07150f;color:#eafaf1;font-family:system-ui,Tahoma,Arial,sans-serif;text-align:center;padding:14px}
+h1{margin:4px 0 12px;font-size:21px;color:#f1c40f}
+canvas{width:100%;max-width:420px;border-radius:18px}
+button{display:block;width:100%;max-width:420px;margin:12px auto;border:0;border-radius:14px;padding:14px;background:#128c7e;color:#fff;font:inherit;font-weight:800}
+p{color:#9fc9b2;line-height:1.9}
+</style>
+</head>
+<body>
+<h1>📊 حصادي</h1>
+<div id="app"><p>جاري التحميل...</p></div>
+<script>
+const app=document.getElementById("app");
+const top3=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).slice(0,3);
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+const dur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+" ساعة و "+m+" دقيقة":Math.max(1,m)+" دقيقة"};
+function run(){
+  if(!(window.MX&&MX.hist)){app.innerHTML="<p>حصادي يشتغل من داخل تطبيق MAX TV PRO فقط (نسخة 5.04 أو أحدث).</p>";return}
+  let d={};try{d=JSON.parse(MX.hist()||"{}")}catch(e){}
+  const total=sum(d.live)+sum(d.shows);
+  if(!total){app.innerHTML="<p>بعد ما عندك حصاد.<br>شاهد قنوات أو أفلام وارجع هنا.</p>";return}
+  const c=document.createElement("canvas");c.width=1080;c.height=1500;
+  const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,"#1d5c39");g.addColorStop(1,"#07150f");
+  x.fillStyle=g;x.fillRect(0,0,1080,1500);x.textAlign="center";x.direction="rtl";
+  const t=(s,y,size,color,bold)=>{x.font=(bold?"bold ":"")+size+"px system-ui,Tahoma,Arial";x.fillStyle=color||"#eafaf1";x.fillText(s,540,y,960)};
+  let y=130;t("📊 حصادي",y,80,"#f1c40f",true);
+  t("من "+new Date(d.since).toLocaleDateString("en-GB"),y+=80,38,"#9fc9b2");
+  t("وقت المشاهدة",y+=110,44,"#9fc9b2");t(dur(total),y+=90,72,"#2ecc71",true);
+  [["📺 أكثر القنوات",d.live],["🎬 أكثر الأفلام والمسلسلات",d.shows]].forEach(([h,o])=>{
+    const l=top3(o);if(!l.length)return;
+    t(h,y+=120,52,"#f1c40f",true);
+    l.forEach((e,i)=>{t(["🥇","🥈","🥉"][i]+" "+e[0],y+=85,44);t(dur(e[1]),y+=50,30,"#9fc9b2")});
+  });
+  t("MAX TV PRO",1440,56,"#9fc9b2",true);
+  const b=document.createElement("button");b.textContent="📤 مشاركة حصادي";
+  b.onclick=()=>MX.share(c.toDataURL("image/png"),"حصادي على MAX TV PRO");
+  app.innerHTML="";app.append(c,b);
+}
+run();
+</script>
+</body>
+</html>
