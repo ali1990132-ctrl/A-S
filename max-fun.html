@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#07150f;color:#eafaf1;font-family:system-ui,Tahoma,Arial,sans-serif;text-align:center;padding:0 12px 30px}
-nav{position:sticky;top:0;background:#07150f;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 0;z-index:5}
+nav{position:sticky;top:0;background:#07150f;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 0;z-index:5}
 button,select,input{font:inherit;color:#eafaf1;background:#0f2a1d;border:2px solid #1f5a3b;border-radius:12px;padding:10px}
 button{cursor:pointer}
 button:focus-visible,select:focus,input:focus{outline:3px solid #2ecc71}
@@ -39,6 +39,10 @@ p{color:#9fc9b2;line-height:1.9}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .p span{font-size:11px;padding:4px;height:38px;overflow:hidden}
 .ep{width:100%;margin-top:6px;text-align:right}
+.blur{width:220px;height:320px;margin:10px auto;overflow:hidden;border-radius:14px;border:3px solid #f1c40f}
+.blur img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:4px;right:4px;z-index:1;background:#f1c40f;color:#07150f;font-size:11px;font-weight:800;border-radius:8px;padding:2px 6px}
+textarea{width:100%;font:inherit;color:#eafaf1;background:#0f2a1d;border:2px solid #1f5a3b;border-radius:12px;padding:10px;margin-top:8px;direction:ltr}
 </style>
 </head>
 <body>
@@ -47,6 +51,7 @@ p{color:#9fc9b2;line-height:1.9}
 <script>
 const $=i=>document.getElementById(i), v=$("v");
 const has=!!window.MX;
+const APP="https://github.com/ali1990132-ctrl/Kara-Pro-IPTV/raw/max-show-tv-update/MAX_SHOW_TV.apk";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const adult=s=>/adult|xxx|18\+|\+18|porn|sex|ullu|للكبار/i.test(s||"");
 const msg=t=>v.innerHTML="<p>"+t+"</p>";
@@ -70,7 +75,7 @@ async function library(k){
   const cats=api("&action="+TYPES[k][0]).filter(c=>!adult(c.category_name));
   const ok=new Set(cats.map(c=>String(c.category_id)));
   const list=api("&action="+TYPES[k][1]).filter(x=>ok.has(String(x.category_id))&&!adult(x.name)&&String(x.is_adult)!=="1")
-    .map(x=>({k,id:String(k==="mv"?x.stream_id:x.series_id),name:String(x.name||""),img:(k==="mv"?x.stream_icon:x.cover)||"",cat:String(x.category_id),ext:x.container_extension||"mp4"}));
+    .map(x=>({k,id:String(k==="mv"?x.stream_id:x.series_id),name:String(x.name||""),img:(k==="mv"?x.stream_icon:x.cover)||"",cat:String(x.category_id),add:+(x.added||x.last_modified||0),ext:x.container_extension||"mp4"}));
   return LIBS[k]={cats,list};
 }
 const shuffle=l=>{const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -105,7 +110,7 @@ function canvas(h){
 }
 function shareBtn(c,text){
   const b=document.createElement("button");b.className="big";b.textContent="📤 مشاركة";
-  b.onclick=()=>{if(MX.share)MX.share(c.toDataURL("image/png"),text+"\n\n📲 حمل التطبيق للمشاهدة:\nhttps://github.com/ali1990132-ctrl/Kara-Pro-IPTV/raw/max-show-tv-update/MAX_SHOW_TV.apk");else b.textContent="المشاركة تحتاج تحديث التطبيق (5.04)"};
+  b.onclick=()=>{if(MX.share)MX.share(c.toDataURL("image/png"),text+"\n\n📲 حمل التطبيق للمشاهدة:\n"+APP);else b.textContent="المشاركة تحتاج تحديث التطبيق (5.04)"};
   return b;
 }
 
@@ -203,7 +208,7 @@ function pick(y){
   const c=document.createElement("button");c.className="big";c.textContent="💌 دزها لصديقك";c.onclick=()=>compose(y);v.append(c);
   scrollTo(0,0);
 }
-function compose(x){
+function compose(x,back){
   v.innerHTML='<p>'+esc(x.name)+'</p><input id="to" placeholder="اسم صديقك" maxlength="30"><input id="from" placeholder="اسمك" maxlength="30"><input id="m" placeholder="رسالتك (اختياري)" maxlength="60"><button class="big" id="mk">سوّي البطاقة</button><div id="out"></div>';
   $("mk").onclick=()=>{
     const to=$("to").value.trim(),from=$("from").value.trim(),m=$("m").value.trim();
@@ -244,7 +249,166 @@ async function card(){
   v.innerHTML="";v.append(k.c,shareBtn(k.c,"بطاقة عضويتي في MAX TV PRO"));
 }
 
-const PAGES=[["🎡 العجلة",wheel],["🏅 أوسمتي",badges],["💌 شوف هذا",send],["🪪 عضويتي",card]];
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const btn=(text,fn,cls="big")=>{const b=el("button",cls,text);b.onclick=fn;return b};
+const ls=(k,val)=>{try{if(val===undefined)return localStorage.getItem(k);localStorage.setItem(k,val)}catch(e){return null}};
+function poster(y,fn,tag){
+  const b=btn("",fn,"p");
+  b.innerHTML='<div class="ph">'+(tag?'<em class="tag">'+tag+'</em>':'')+'🎬'+(y.img?'<img loading="lazy" alt="" src="'+esc(y.img)+'" onerror="this.remove()">':'')+'</div><span>'+esc(y.name)+'</span>';
+  return b;
+}
+const loadImg=src=>new Promise(ok=>{
+  if(!src){ok(null);return}
+  const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;setTimeout(()=>ok(null),5000);
+});
+function view(y,back){
+  v.innerHTML="";v.append(btn("→ رجوع",()=>guard(back)));
+  const s=el("div");s.id="slot";s.innerHTML=(y.img?'<img alt="" src="'+esc(y.img)+'" onerror="this.remove()">':'')+'<b>'+esc(y.name)+'</b>';
+  v.append(s);s.append(watchBtn(y,s),btn("💌 دزها لصديقك",()=>compose(y,back)));scrollTo(0,0);
+}
+async function chooser(tab,redraw,onPick){
+  const k=KIND,L=await library(k);if(TAB!==tab||k!==KIND)return null;
+  v.innerHTML="";v.append(kinds(redraw));
+  const q=el("input"),res=el("div","grid");q.type="search";q.placeholder="🔍 دوّر بالاسم...";
+  const show=l=>{res.innerHTML="";l.forEach(y=>res.append(poster(y,()=>onPick(y))));if(!l.length)res.textContent="ما لگيت شي"};
+  q.oninput=()=>{const t=q.value.trim().toLowerCase();show(t?L.list.filter(y=>y.name.toLowerCase().includes(t)).slice(0,30):shuffle(L.list).slice(0,12))};
+  v.append(q,res);show(shuffle(L.list).slice(0,12));
+  return q;
+}
+
+async function news(){
+  const k=KIND,L=await library(k);if(TAB!==4||k!==KIND)return;
+  const key="mx_seen_"+k,last=+ls(key)||0,l=L.list.slice().sort((a,b)=>b.add-a.add).slice(0,30);
+  if(!L.shown){L.last=last;L.shown=true;if(l.length)ls(key,l[0].add)}
+  v.innerHTML="";v.append(kinds(news),el("p",null,"آخر ما انضاف للسيرفر"));
+  const g=el("div","grid");l.forEach(y=>g.append(poster(y,()=>view(y,news),L.last&&y.add>L.last?"جديد":"")));v.append(g);
+}
+
+let GAME=null;
+async function guess(){
+  const L=await library("mv");if(TAB!==5)return;
+  const pool=L.list.filter(y=>y.img);
+  v.innerHTML="";
+  if(pool.length<4){msg("ماكو بوسترات كافية للعبة.");return}
+  v.append(el("p",null,"البوستر يوضح شوية شوية. كلما تجاوب أسرع، نقاطك أكثر. 5 جولات."),btn("▶ ابدأ",()=>{GAME={n:0,score:0,bad:0};round(pool)}));
+}
+function round(pool){
+  if(TAB!==5)return;
+  const G=GAME;
+  if(G.n===5){
+    v.innerHTML="";
+    const k=canvas(800);k.t("🕵️ حزر الفلم",160,80,"#f1c40f",true);k.t((MX.user()||"")+" جاب",300,48);k.t(G.score+" من 500",460,140,"#2ecc71",true);k.t("تگدر تغلبني؟",590,56);k.t("MAX TV PRO",730,52,"#9fc9b2",true);
+    v.append(k.c,shareBtn(k.c,"جبت "+G.score+" من 500 بلعبة حزر الفلم، تگدر تغلبني؟"),btn("🔁 العب من جديد",()=>guard(guess)));return;
+  }
+  const four=shuffle(pool).slice(0,4),ans=four[Math.floor(Math.random()*4)];
+  v.innerHTML='<p>الجولة '+(G.n+1)+' من 5 • النقاط '+G.score+'</p><div class="blur"><img alt="" id="gi"></div>';
+  const img=$("gi"),list=el("div");v.append(list);
+  let blur=24,timer=null,over=false;
+  img.style.filter="blur("+blur+"px)";
+  img.onload=()=>{timer=setInterval(()=>{if(!img.isConnected){clearInterval(timer);return}blur=Math.max(0,blur-2);img.style.filter="blur("+blur+"px)"},700)};
+  img.onerror=()=>{if(++G.bad>12){msg("البوسترات ما تنفتح على هالسيرفر.");return}round(pool)};
+  img.src=ans.img;
+  four.forEach(y=>list.append(btn(y.name,e=>{
+    if(over)return;over=true;clearInterval(timer);img.style.filter="none";
+    const right=y===ans;if(right)G.score+=40+Math.round(blur*2.5);
+    [...list.children].forEach((b,i)=>{if(four[i]===ans)b.style.background="#1e8e4e"});
+    if(!right)e.target.style.background="#a33";
+    G.n++;setTimeout(()=>round(pool),1400);
+  })));
+}
+
+async function cinema(){await chooser(6,cinema,ticket)}
+function ticket(y){
+  v.innerHTML="";v.append(btn("→ رجوع",()=>guard(cinema)),el("p",null,y.name));
+  const f=el("div");f.innerHTML='<input id="when" type="datetime-local" aria-label="الوقت"><input id="who" placeholder="اسمك" maxlength="30"><input id="room" placeholder="رمز السهرة (اختياري)" inputmode="numeric" maxlength="6">';
+  const out=el("div");
+  v.append(f,btn("🎟️ سوّي التذكرة",async()=>{
+    const w=$("when").value,who=$("who").value.trim(),room=$("room").value.trim();
+    if(!w){$("when").focus();return}
+    if(!who){$("who").focus();return}
+    const d=new Date(w),day=d.toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"}),time=d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"});
+    out.textContent="جارِ تجهيز التذكرة...";const img=await loadImg(y.img);
+    const k=canvas(1500);k.x.strokeStyle="#f1c40f";k.x.lineWidth=12;k.x.setLineDash([30,18]);k.x.strokeRect(36,36,1008,1428);
+    k.t("🎟️ دعوة سينما",150,80,"#f1c40f",true);
+    if(img){const r=Math.min(600/img.width,760/img.height),a=img.width*r,b=img.height*r;k.x.drawImage(img,540-a/2,210,a,b)}else k.t("🎬",660,260);
+    k.t(y.name,1060,56,"#eafaf1",true);k.t(day,1150,48);k.t("الساعة "+time,1220,48);
+    if(room)k.t("رمز السهرة: "+room,1300,56,"#2ecc71",true);
+    k.t("يدعوك: "+who,1370,42,"#9fc9b2");k.t("MAX TV PRO",1435,44,"#9fc9b2",true);
+    out.innerHTML="";out.append(k.c,shareBtn(k.c,"🎟️ أدعوك نشوف "+y.name+" سوا، "+day+" الساعة "+time+(room?"\nرمز السهرة: "+room:"")));
+  }),out);
+}
+
+let TOP=[];
+async function top5(){
+  const q=await chooser(7,top5,y=>{if(TOP.length<5&&!TOP.some(t=>t.name===y.name)){TOP.push(y);bar()}});
+  if(!q)return;
+  const box=el("div");v.insertBefore(box,q);
+  function bar(){
+    box.innerHTML="";box.append(el("p",null,"اختار 5 ("+TOP.length+"/5) • اضغط على الاسم حتى تشيله"));
+    TOP.forEach((t,i)=>box.append(btn((i+1)+". "+t.name+" ✕",()=>{TOP.splice(i,1);bar()},"ep")));
+    if(TOP.length===5)box.append(btn("❤️ سوّي البطاقة",async()=>{
+      v.innerHTML="<p>جارِ تجهيز البطاقة...</p>";const imgs=await Promise.all(TOP.map(t=>loadImg(t.img)));if(TAB!==7)return;
+      const k=canvas(1500);k.t("❤️ أفضل 5 عندي",140,76,"#f1c40f",true);k.t(MX.user()||"",215,40,"#9fc9b2");
+      k.x.textAlign="right";
+      TOP.forEach((t,i)=>{
+        const y=270+i*230;
+        if(imgs[i])k.x.drawImage(imgs[i],860,y,140,205);else{k.x.font="90px system-ui";k.x.fillText("🎬",990,y+135)}
+        k.x.font="bold 44px system-ui,Tahoma,Arial";k.x.fillStyle="#eafaf1";k.x.fillText((i+1)+". "+t.name,830,y+115,770);
+      });
+      k.x.textAlign="center";k.t("MAX TV PRO",1455,48,"#9fc9b2",true);
+      v.innerHTML="";v.append(k.c,shareBtn(k.c,"هاي أفضل 5 عندي، شنو أفضل 5 عندك؟"),btn("→ رجوع",()=>guard(top5)));
+    }));
+  }
+  bar();
+}
+
+const b36=n=>(+n).toString(36);
+async function together(){
+  v.innerHTML="";
+  v.append(kinds(together),el("p",null,"تقلّبون نفس البوسترات، وتطلعلكم اللي عجبتكم اثنينكم."),btn("▶ أبدي أنا",()=>guard(async()=>{
+    const k=KIND,L=await library(k);if(TAB!==8)return;
+    swipe(k,shuffle(L.list).slice(0,15),null);
+  })));
+  const t=el("textarea");t.rows=3;t.placeholder="MX-...";
+  const err=el("p");
+  v.append(el("p",null,"أو الصق رمز صديقك:"),t,btn("دخول بالرمز",()=>guard(async()=>{
+    const m=t.value.match(/MX-(mv|sr)-([0-9a-z.]+)-([0-9a-z]+)/);
+    if(!m){err.textContent="الرمز مو صحيح، انسخه كامل.";return}
+    const ids=m[2].split(".").map(x=>String(parseInt(x,36))),L=await library(m[1]);if(TAB!==8)return;
+    const map=new Map(L.list.map(y=>[y.id,y])),deck=ids.map(i=>map.get(i));
+    if(deck.some(y=>!y)){together().then(()=>v.append(el("p",null,"هذا الرمز من سيرفر يختلف عن سيرفرك.")));return}
+    swipe(m[1],deck,parseInt(m[3],36));
+  })),err);
+}
+function swipe(k,deck,friend){
+  let i=0,mask=0;
+  const step=()=>{
+    if(TAB!==8)return;
+    if(i===deck.length){done();return}
+    const y=deck[i];
+    v.innerHTML='<p>'+(i+1)+' من '+deck.length+'</p><div id="slot">'+(y.img?'<img alt="" src="'+esc(y.img)+'" onerror="this.remove()">':'')+'<b>'+esc(y.name)+'</b></div>';
+    const d=el("div","two");
+    d.append(btn("❤️ عجبني",()=>{mask|=1<<i;i++;step()},""),btn("✖ لا",()=>{i++;step()},""));
+    v.append(d);
+  };
+  const done=()=>{
+    v.innerHTML="";
+    if(friend===null){
+      const code="MX-"+k+"-"+deck.map(y=>b36(y.id)).join(".")+"-"+b36(mask);
+      const text="👫 اختاروا سوا\nانسخ الرمز وافتح: ركن المتعة ← اختاروا سوا\n"+code+"\n\n📲 حمل التطبيق:\n"+APP;
+      v.append(el("p",null,"خلصت! دز الرمز لصديقك حتى يختار."),btn("📤 إرسال بالواتساب",()=>{location.href="https://wa.me/?text="+encodeURIComponent(text)}));
+      return;
+    }
+    const both=deck.filter((y,j)=>(mask>>j&1)&&(friend>>j&1));
+    v.append(el("p",null,both.length?"🎉 تطابق! اتفقتوا على "+both.length:"ما اتفقتوا على شي، جربوا دستة ثانية."));
+    const g=el("div","grid");both.forEach(y=>g.append(poster(y,()=>view(y,together))));v.append(g);
+    if(both.length)v.append(btn("📤 خبّر صديقك",()=>{location.href="https://wa.me/?text="+encodeURIComponent("🎉 تطابقنا على:\n"+both.map(y=>"• "+y.name).join("\n"))}));
+    v.append(btn("دستة جديدة",()=>guard(together)));
+  };
+  step();
+}
+
+const PAGES=[["🎡 العجلة",wheel],["🏅 أوسمتي",badges],["💌 شوف هذا",send],["🪪 عضويتي",card],["🆕 شنو الجديد",news],["🕵️ حزر الفلم",guess],["🎟️ دعوة سينما",cinema],["❤️ أفضل 5",top5],["👫 اختاروا سوا",together]];
 async function open_(i){
   TAB=i;[...$("nav").children].forEach((b,j)=>b.className=i===j?"on":"");
   try{await PAGES[i][1]()}
