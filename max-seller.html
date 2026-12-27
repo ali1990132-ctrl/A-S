@@ -17,7 +17,7 @@ button.sm{padding:7px 10px;font-size:13px}
 input,select{font:inherit;width:100%;background:#0f2a1d;color:#eafaf1;border:2px solid #1f5a3b;border-radius:12px;padding:11px;margin-top:4px}
 label{display:block;margin-top:10px;color:#9fc9b2;font-size:14px}
 section{display:none}section.on{display:block}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1}.card .row>button{flex:1 0 30%}
 .card{background:#0f2a1d;border:2px solid #1f5a3b;border-radius:14px;padding:12px;margin-top:10px}
 .card.soon{border-color:#f59e0b}.card.late{border-color:#ef4444}
 .card b{font-size:16px}.card small{display:block;color:#9fc9b2;margin-top:4px}
@@ -119,9 +119,9 @@ $("rmake").onclick=()=>{
     const end=addMonths(start,months),no="MX-"+Date.now().toString(36).toUpperCase().slice(-6);
     let c=DB.c.find(x=>phone?x.phone===phone:x.name===name);
     if(!c){c={id:no,name,phone};DB.c.push(c)}
-    Object.assign(c,{name,phone,months,price,cost,end,user,pass,host});
+    Object.assign(c,{name,phone,months,price,cost,end,user,pass,host,start,no});
     if(host){DB.host=host}
-    const old=LAST&&LAST.name===name&&DB.m.find(x=>x.id===LAST.no);
+    const old=LAST&&LAST.sig&&LAST.name===name&&LAST.start===start&&LAST.months===months&&DB.m.find(x=>x.id===LAST.no);
     if(old){Object.assign(old,{a:price,c:cost,n:"اشتراك "+durName(months)+" - "+name,id:no})}
     else DB.m.push({id:no,d:today(),k:"s",a:price,c:cost,n:"اشتراك "+durName(months)+" - "+name});
     save();
@@ -171,6 +171,14 @@ $("rs").onclick=()=>$("cv").toBlob(async b=>{
 });
 $("rw").onclick=()=>window.open("https://wa.me/"+(LAST.phone?wa(LAST.phone):"")+"?text="+encodeURIComponent(rtext(LAST)),"_blank");
 
+/* show a saved customer's receipt again; nothing is recorded */
+function again(c){
+  LAST={name:c.name,phone:c.phone,months:c.months,price:c.price,start:c.start||addMonths(c.end,-c.months),end:c.end,no:c.no||c.id,user:c.user,pass:c.pass,host:c.host};
+  document.querySelector('nav button[data-t="r"]').click();
+  draw(LAST);$("cv").style.display="block";$("rshare").style.display="flex";
+  $("cv").scrollIntoView({behavior:"smooth"});
+}
+
 /* renewals */
 let FILTER="soon";
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===b));drawList()});
@@ -185,12 +193,13 @@ function drawList(){
     k.append(el("b",c.name),el("small",(c.phone||"بدون رقم")+" · "+durName(c.months)+" · ينتهي "+c.end),el("small",d<0?"منتهي من "+(-d)+" يوم":d===0?"ينتهي اليوم":"باقي "+d+" يوم"));
     const r=el("div",null,"row");
     if(c.user||c.pass||c.host)r.append(btn("📋 نسخ",()=>copyText(info(c))));
+    r.append(btn("📤 الوصل",()=>again(c)));
     r.append(btn("💬 ذكّره",()=>{
       const t="هلو "+c.name+" 🌹\nاشتراكك بـ MAX TV PRO "+(d<0?"انتهى بتاريخ ":"ينتهي بتاريخ ")+c.end+".\nتحب نجدده؟ "+durName(c.months)+" بـ "+fmt(c.price)+".";
       window.open("https://wa.me/"+(c.phone?wa(c.phone):"")+"?text="+encodeURIComponent(t),"_blank");
     },"go"),btn("🔁 جدّد",()=>{
       if(!confirm("تجديد "+c.name+" لمدة "+durName(c.months)+" بـ "+fmt(c.price)+"؟"))return;
-      c.end=addMonths(d<0?today():c.end,c.months);
+      c.start=d<0?today():c.end;c.no="MX-"+Date.now().toString(36).toUpperCase().slice(-6);c.end=addMonths(c.start,c.months);
       DB.m.push({id:Date.now().toString(36),d:today(),k:"s",a:c.price,c:c.cost||0,n:"تجديد "+durName(c.months)+" - "+c.name});
       save();drawList();toast("تجدد لغاية "+c.end);
     }),btn("🗑️ حذف",()=>{if(confirm("حذف "+c.name+" من الدفتر؟")){DB.c=DB.c.filter(x=>x!==c);save();drawList()}}));
