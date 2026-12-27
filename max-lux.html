@@ -34,16 +34,6 @@ else{
   app.prepend(nm);
   const i=nm.querySelector("#nm");i.value=MX.getOpt("name")==="1"?"":MX.getOpt("name");
   i.oninput=()=>{MX.opt("name",i.value.trim());nm.querySelector("#ok").textContent="انحفظ ✓"};
-  const sh=document.createElement("div");sh.className="r";sh.style.display="block";
-  if(MX.getOpt("shopok")!=="2")sh.innerHTML="☕ وضع المحل<small>يحتاج تطبيق نسخة 5.16 أو أحدث</small>";
-  else{
-    sh.innerHTML="<div style='display:flex;justify-content:space-between;align-items:center;gap:10px'><span>☕ وضع المحل<small>يعرض بوسترات الجديد ورقم الاشتراك من يبقى التطبيق على الرئيسية بدون لمس</small></span><input id='shOn' type='checkbox' aria-label='وضع المحل'></div><div style='margin-top:10px'>يبدي بعد <select id='shMin' aria-label='مدة الانتظار'><option value='1'>دقيقة</option><option value='3'>3 دقائق</option><option value='5'>5 دقائق</option><option value='10'>10 دقائق</option></select></div><button id='shNow' style='width:100%;margin-top:10px;font:inherit;font-weight:700;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:12px'>▶️ جرب الآن</button><small id='shMsg' role='status'></small>";
-    const c=sh.querySelector("#shOn"),m=sh.querySelector("#shMin");
-    c.checked=MX.getOpt("shop")==="1";c.onchange=()=>MX.opt("shop",c.checked?"1":"0");
-    m.value=MX.getOpt("shopmin");m.onchange=()=>MX.opt("shopmin",m.value);
-    sh.querySelector("#shNow").onclick=()=>{MX.opt("shopnow","1");sh.querySelector("#shMsg").textContent="ارجع للرئيسية ويبدي العرض"};
-  }
-  app.append(sh);
   const p=document.createElement("p");p.textContent="التغيير يبين لما ترجع للرئيسية أو تفتح المشغل من جديد.";app.append(p);
 }
 </script>
