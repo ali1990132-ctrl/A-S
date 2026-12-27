@@ -105,7 +105,7 @@ function canvas(h){
 }
 function shareBtn(c,text){
   const b=document.createElement("button");b.className="big";b.textContent="📤 مشاركة";
-  b.onclick=()=>{if(MX.share)MX.share(c.toDataURL("image/png"),text);else b.textContent="المشاركة تحتاج تحديث التطبيق (5.04)"};
+  b.onclick=()=>{if(MX.share)MX.share(c.toDataURL("image/png"),text+"\n\n📲 حمل التطبيق للمشاهدة:\nhttps://github.com/ali1990132-ctrl/Kara-Pro-IPTV/raw/max-show-tv-update/MAX_SHOW_TV.apk");else b.textContent="المشاركة تحتاج تحديث التطبيق (5.04)"};
   return b;
 }
 

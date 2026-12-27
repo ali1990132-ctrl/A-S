@@ -101,7 +101,7 @@ $("go").onclick=()=>{
   const s=pick(),m=$("msg").value.trim();
   $("card").innerHTML='<div class="i">🎁</div><p>هدية إلك</p><b>'+esc(to)+'</b><p>'+esc(s.type)+' — '+esc(s.plan.name)+'</p>'+(m?'<p>«'+esc(m)+'»</p>':'')+'<p>من: '+esc(from)+'</p><div class="code">'+CODE+'</div><p style="color:var(--mut);font-size:13px">MAX TV PRO</p>';
   const what=s.type+" — "+s.plan.name;
-  TEXT=["🎁 هدية إلك يا "+to,what,m?"«"+m+"»":"","من: "+from,"الرمز: "+CODE,"تتفعّل بعد تأكيد الدفع","MAX TV PRO"].filter(Boolean).join("\n");
+  TEXT=["🎁 هدية إلك يا "+to,what,m?"«"+m+"»":"","من: "+from,"الرمز: "+CODE,"تتفعّل بعد تأكيد الدفع","MAX TV PRO"].filter(Boolean).join("\n")+"\n\n📲 حمل التطبيق للمشاهدة:\nhttps://github.com/ali1990132-ctrl/Kara-Pro-IPTV/raw/max-show-tv-update/MAX_SHOW_TV.apk";
   makePic(to,what,m,from);
   $("form").hidden=true;$("done").hidden=false;scrollTo(0,0);
 };
