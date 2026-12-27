@@ -169,6 +169,13 @@ button.d{color:#ff6b6b}
 </section>
 
 <section data-tab="set">
+  <h2>🎂 المناسبات (تهنئة تلقائية)</h2>
+  <div id="evBox"></div>
+  <button type="button" onclick="addEv()">+ مناسبة</button>
+  <div class="note">اكتب {الاسم} بمكان اسم الزبون. تطلع مرة وحدة باليوم بين التاريخين. تشتغل من نسخة 5.19 وفوق، واضغط حفظ.</div>
+</section>
+
+<section data-tab="set">
   <h2>رسالة الترحيب</h2>
   <label>مدة ظهورها بالثواني (0 = إيقافها)</label><input type="number" id="wlSec" min="0" max="60" placeholder="5">
   <div class="note">تشتغل من نسخة 5.09 وفوق. اضغط حفظ، وتوصل للمستخدم بعد فتحة أو فتحتين للتطبيق.</div>
@@ -430,6 +437,8 @@ function ms2d(m){if(!m)return "";const d=new Date(m);return d.getFullYear()+"-"+
 function addOf(o){o=o||{};const a=String(o.aud||"all"),au=a.indexOf("u:")===0?"u":a;
   const d=rowDiv("ofBox",'<input type="hidden" class="id" value="'+esc2(o.id||("o"+Date.now()))+'"><input class="t" placeholder="العنوان" value="'+esc2(o.t)+'"><textarea class="x" placeholder="النص" style="min-height:60px">'+esc2(o.x)+'</textarea><input class="b" placeholder="نص الزر (اختياري)" value="'+esc2(o.b)+'"><input class="u" placeholder="رابط الزر (اختياري، ext: لتطبيق خارجي)" value="'+esc2(o.u)+'"><div class="row"><span>من</span><input type="date" class="f" value="'+ms2d(o.from)+'"><span>إلى</span><input type="date" class="to" value="'+ms2d(o.to)+'"></div><select class="a">'+AUDS.map(x=>'<option value="'+x[0]+'"'+(au===x[0]?' selected':'')+'>'+x[1]+'</option>').join("")+'</select><input class="au" placeholder="أسماء المستخدمين بفاصلة" value="'+esc2(a.indexOf("u:")===0?a.slice(2):"")+'">')}
 function addPg(o){o=o||{};rowDiv("pgBox",'<input class="id" placeholder="معرّف قصير بالإنجليزي مثل offer1" value="'+esc2(o.id)+'"><input class="t" placeholder="عنوان الصفحة" value="'+esc2(o.title)+'"><textarea class="h" placeholder="محتوى الصفحة (HTML بسيط)" style="min-height:120px">'+esc2(o.html)+'</textarea><div class="note">الرابط: https://ali1990132-ctrl.github.io/A-S/max-page.html?p=<b>المعرّف</b></div>')}
+const DECOR=[["flowers","🌸 ورد"],["lanterns","🏮 فوانيس وهلال"],["snow","❄ ثلج"],["party","🎉 احتفال"]];
+function addEv(o){o=o||{};rowDiv("evBox",'<input class="n" placeholder="اسم المناسبة، مثل رأس السنة" value="'+esc2(o.n)+'"><textarea class="x" placeholder="كل عام وانت بخير يا {الاسم}" style="min-height:60px">'+esc2(o.x)+'</textarea><div class="row"><span>من</span><input type="date" class="from" value="'+esc2(o.from)+'"><span>إلى</span><input type="date" class="to" value="'+esc2(o.to)+'"></div><select class="d">'+DECOR.map(x=>'<option value="'+x[0]+'"'+(o.d===x[0]?' selected':'')+'>'+x[1]+'</option>').join("")+'</select>')}
 function vals(box,sel){return [...document.querySelectorAll("#"+box+" .advr")].map(r=>{const o={};r.querySelectorAll("input,select,textarea").forEach(i=>{o[i.className]=i.value.trim()});return o})}
 function drawAdv(){
   const mn=CFG.menu_names||{};
@@ -437,6 +446,7 @@ function drawAdv(){
   $("mcBox").innerHTML="";(CFG.menu_custom||[]).forEach(addMc);
   $("scBox").innerHTML="";(CFG.svc_custom||[]).forEach(addSc);
   const lk=CFG.lock||{};$("lgUrl").value=CFG.logo||"";$("snOn").checked=!!CFG.snow;$("wlSec").value=CFG.welcome_secs??5;$("shOnP").checked=CFG.shop_on!==false;$("shMinP").value=CFG.shop_mins??3;const ai=CFG.ai||{};$("aiUrl").value=ai.url||"";$("aiKey").value=ai.key||"";$("aiMod").value=ai.model||"";$("aiWa").value=ai.wa||"";$("aiSys").value=ai.sys||"";$("lkM").value=lk.matches||"";$("lkS").value=lk.store||"";$("lkV").value=lk.vip||"";
+  $("evBox").innerHTML="";(CFG.events||[]).forEach(addEv);
   $("ofBox").innerHTML="";(CFG.offers||[]).forEach(addOf);
   $("lgTx").value=(CFG.leagues||[]).map(x=>x.id+"|"+x.name).join("\n");
   loadPages();
@@ -451,6 +461,7 @@ function getAdv(){
     snow:$("snOn").checked,
     shop_on:$("shOnP").checked,
     shop_mins:Math.max(1,Math.min(60,parseInt($("shMinP").value,10)||3)),
+    events:vals("evBox").filter(x=>x.x&&x.from).map(x=>({n:x.n,x:x.x,from:x.from,to:x.to||x.from,d:x.d})),
     welcome_secs:$("wlSec").value===""?5:Math.max(0,Math.min(60,parseInt($("wlSec").value,10)||0)),
     ai:{url:$("aiUrl").value.trim(),key:$("aiKey").value.trim(),model:$("aiMod").value.trim(),wa:$("aiWa").value.trim(),sys:$("aiSys").value.trim()},
     menu_names:mn,
