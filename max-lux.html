@@ -29,6 +29,11 @@ else{
   const r=document.createElement("div");r.className="r";
   r.innerHTML="<span>👑 الثيم الملكي<small>تلقائي: للمشترك من سنة</small></span><select aria-label='الثيم الملكي'><option value='auto'>تلقائي</option><option value='1'>شغّله</option><option value='0'>مطفي</option></select>";
   const s=r.querySelector("select");s.value=MX.getOpt("theme");s.onchange=()=>MX.opt("theme",s.value);app.append(r);
+  const nm=document.createElement("label");nm.style.display="block";
+  nm.innerHTML="✏️ اسمك بشاشة الترحيب<small>إذا تركته فارغ يطلع اسم المستخدم. يحتاج نسخة 5.06</small><input id='nm' maxlength='24' placeholder='مثلاً: أبو حسين' style='width:100%;height:auto;margin-top:8px;box-sizing:border-box;font:inherit;background:#07150f;color:#eafaf1;border:2px solid #1f5a3b;border-radius:10px;padding:10px'><small id='ok' role='status'></small>";
+  app.prepend(nm);
+  const i=nm.querySelector("#nm");i.value=MX.getOpt("name")==="1"?"":MX.getOpt("name");
+  i.oninput=()=>{MX.opt("name",i.value.trim());nm.querySelector("#ok").textContent="انحفظ ✓"};
   const p=document.createElement("p");p.textContent="التغيير يبين لما ترجع للرئيسية أو تفتح المشغل من جديد.";app.append(p);
 }
 </script>
