@@ -8,11 +8,11 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#07150f;color:#eafaf1;font-family:system-ui,Tahoma,Arial,sans-serif;text-align:center;padding:0 12px 30px}
-nav{position:sticky;top:0;background:#07150f;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 0;z-index:5}
+nav{position:sticky;top:0;background:#07150f;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 0;z-index:5}
 button,select,input{font:inherit;color:#eafaf1;background:#0f2a1d;border:2px solid #1f5a3b;border-radius:12px;padding:10px}
 button{cursor:pointer}
 button:focus-visible,select:focus,input:focus{outline:3px solid #2ecc71}
-nav button{font-size:13px;padding:8px 2px}
+nav button{font-size:12px;padding:8px 2px}
 .on{background:#14532d;border-color:#2ecc71;font-weight:800}
 #v{max-width:460px;margin:auto}
 #v input,#v select,.big{width:100%;margin-top:8px}
@@ -43,6 +43,7 @@ p{color:#9fc9b2;line-height:1.9}
 .blur img{width:100%;height:100%;object-fit:cover}
 .tag{position:absolute;top:4px;right:4px;z-index:1;background:#f1c40f;color:#07150f;font-size:11px;font-weight:800;border-radius:8px;padding:2px 6px}
 textarea{width:100%;font:inherit;color:#eafaf1;background:#0f2a1d;border:2px solid #1f5a3b;border-radius:12px;padding:10px;margin-top:8px;direction:ltr}
+#v p{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -276,24 +277,16 @@ async function chooser(tab,redraw,onPick){
   return q;
 }
 
-async function news(){
-  const k=KIND,L=await library(k);if(TAB!==4||k!==KIND)return;
-  const key="mx_seen_"+k,last=+ls(key)||0,l=L.list.slice().sort((a,b)=>b.add-a.add).slice(0,30);
-  if(!L.shown){L.last=last;L.shown=true;if(l.length)ls(key,l[0].add)}
-  v.innerHTML="";v.append(kinds(news),el("p",null,"آخر ما انضاف للسيرفر"));
-  const g=el("div","grid");l.forEach(y=>g.append(poster(y,()=>view(y,news),L.last&&y.add>L.last?"جديد":"")));v.append(g);
-}
-
 let GAME=null;
 async function guess(){
-  const L=await library("mv");if(TAB!==5)return;
+  const L=await library("mv");if(TAB!==4)return;
   const pool=L.list.filter(y=>y.img);
   v.innerHTML="";
   if(pool.length<4){msg("ماكو بوسترات كافية للعبة.");return}
   v.append(el("p",null,"البوستر يوضح شوية شوية. كلما تجاوب أسرع، نقاطك أكثر. 5 جولات."),btn("▶ ابدأ",()=>{GAME={n:0,score:0,bad:0};round(pool)}));
 }
 function round(pool){
-  if(TAB!==5)return;
+  if(TAB!==4)return;
   const G=GAME;
   if(G.n===5){
     v.innerHTML="";
@@ -317,7 +310,7 @@ function round(pool){
   })));
 }
 
-async function cinema(){await chooser(6,cinema,ticket)}
+async function cinema(){await chooser(5,cinema,ticket)}
 function ticket(y){
   v.innerHTML="";v.append(btn("→ رجوع",()=>guard(cinema)),el("p",null,y.name));
   const f=el("div");f.innerHTML='<input id="when" type="datetime-local" aria-label="الوقت"><input id="who" placeholder="اسمك" maxlength="30"><input id="room" placeholder="رمز السهرة (اختياري)" inputmode="numeric" maxlength="6">';
@@ -340,14 +333,14 @@ function ticket(y){
 
 let TOP=[];
 async function top5(){
-  const q=await chooser(7,top5,y=>{if(TOP.length<5&&!TOP.some(t=>t.name===y.name)){TOP.push(y);bar()}});
+  const q=await chooser(6,top5,y=>{if(TOP.length<5&&!TOP.some(t=>t.name===y.name)){TOP.push(y);bar()}});
   if(!q)return;
   const box=el("div");v.insertBefore(box,q);
   function bar(){
     box.innerHTML="";box.append(el("p",null,"اختار 5 ("+TOP.length+"/5) • اضغط على الاسم حتى تشيله"));
     TOP.forEach((t,i)=>box.append(btn((i+1)+". "+t.name+" ✕",()=>{TOP.splice(i,1);bar()},"ep")));
     if(TOP.length===5)box.append(btn("❤️ سوّي البطاقة",async()=>{
-      v.innerHTML="<p>جارِ تجهيز البطاقة...</p>";const imgs=await Promise.all(TOP.map(t=>loadImg(t.img)));if(TAB!==7)return;
+      v.innerHTML="<p>جارِ تجهيز البطاقة...</p>";const imgs=await Promise.all(TOP.map(t=>loadImg(t.img)));if(TAB!==6)return;
       const k=canvas(1500);k.t("❤️ أفضل 5 عندي",140,76,"#f1c40f",true);k.t(MX.user()||"",215,40,"#9fc9b2");
       k.x.textAlign="right";
       TOP.forEach((t,i)=>{
@@ -365,16 +358,16 @@ async function top5(){
 const b36=n=>(+n).toString(36);
 async function together(){
   v.innerHTML="";
-  v.append(kinds(together),el("p",null,"تقلّبون نفس البوسترات، وتطلعلكم اللي عجبتكم اثنينكم."),btn("▶ أبدي أنا",()=>guard(async()=>{
-    const k=KIND,L=await library(k);if(TAB!==8)return;
+  v.append(kinds(together),el("p",null,"١) واحد منكم يضغط «أبدي أنا» ويقلّب البوسترات، وبالآخر يطلعله رمز يدزه لصاحبه.\n٢) صاحبه يلصق الرمز هنا ويقلّب نفس البوسترات، وتطلع الأفلام اللي عجبتكم اثنينكم."),btn("▶ أبدي أنا",()=>guard(async()=>{
+    const k=KIND,L=await library(k);if(TAB!==7)return;
     swipe(k,shuffle(L.list).slice(0,15),null);
   })));
-  const t=el("textarea");t.rows=3;t.placeholder="MX-...";
+  const t=el("textarea");t.rows=3;t.placeholder="الصق الرسالة أو الرمز هنا";t.dir="auto";
   const err=el("p");
-  v.append(el("p",null,"أو الصق رمز صديقك:"),t,btn("دخول بالرمز",()=>guard(async()=>{
+  v.append(el("p",null,"وصلك رمز من صاحبك؟ الصقه هنا:"),t,btn("دخول بالرمز",()=>guard(async()=>{
     const m=t.value.match(/MX-(mv|sr)-([0-9a-z.]+)-([0-9a-z]+)/);
     if(!m){err.textContent="الرمز مو صحيح، انسخه كامل.";return}
-    const ids=m[2].split(".").map(x=>String(parseInt(x,36))),L=await library(m[1]);if(TAB!==8)return;
+    const ids=m[2].split(".").map(x=>String(parseInt(x,36))),L=await library(m[1]);if(TAB!==7)return;
     const map=new Map(L.list.map(y=>[y.id,y])),deck=ids.map(i=>map.get(i));
     if(deck.some(y=>!y)){together().then(()=>v.append(el("p",null,"هذا الرمز من سيرفر يختلف عن سيرفرك.")));return}
     swipe(m[1],deck,parseInt(m[3],36));
@@ -383,7 +376,7 @@ async function together(){
 function swipe(k,deck,friend){
   let i=0,mask=0;
   const step=()=>{
-    if(TAB!==8)return;
+    if(TAB!==7)return;
     if(i===deck.length){done();return}
     const y=deck[i];
     v.innerHTML='<p>'+(i+1)+' من '+deck.length+'</p><div id="slot">'+(y.img?'<img alt="" src="'+esc(y.img)+'" onerror="this.remove()">':'')+'<b>'+esc(y.name)+'</b></div>';
@@ -396,7 +389,8 @@ function swipe(k,deck,friend){
     if(friend===null){
       const code="MX-"+k+"-"+deck.map(y=>b36(y.id)).join(".")+"-"+b36(mask);
       const text="👫 اختاروا سوا\nانسخ الرمز وافتح: ركن المتعة ← اختاروا سوا\n"+code+"\n\n📲 حمل التطبيق:\n"+APP;
-      v.append(el("p",null,"خلصت! دز الرمز لصديقك حتى يختار."),btn("📤 إرسال بالواتساب",()=>{location.href="https://wa.me/?text="+encodeURIComponent(text)}));
+      const box=el("textarea");box.rows=3;box.readOnly=true;box.value=code;box.onclick=()=>box.select();
+      v.append(el("p",null,"خلصت! هذا رمزك، دزه لصاحبك حتى يختار:"),box,btn("📤 إرسال بالواتساب",()=>{location.href="https://wa.me/?text="+encodeURIComponent(text)}));
       return;
     }
     const both=deck.filter((y,j)=>(mask>>j&1)&&(friend>>j&1));
@@ -408,7 +402,7 @@ function swipe(k,deck,friend){
   step();
 }
 
-const PAGES=[["🎡 العجلة",wheel],["🏅 أوسمتي",badges],["💌 شوف هذا",send],["🪪 عضويتي",card],["🆕 شنو الجديد",news],["🕵️ حزر الفلم",guess],["🎟️ دعوة سينما",cinema],["❤️ أفضل 5",top5],["👫 اختاروا سوا",together]];
+const PAGES=[["🎡 العجلة",wheel],["🏅 أوسمتي",badges],["💌 شوف هذا",send],["🪪 عضويتي",card],["🕵️ حزر الفلم",guess],["🎟️ دعوة سينما",cinema],["❤️ أفضل 5",top5],["👫 اختاروا سوا",together]];
 async function open_(i){
   TAB=i;[...$("nav").children].forEach((b,j)=>b.className=i===j?"on":"");
   try{await PAGES[i][1]()}
