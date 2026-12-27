@@ -29,6 +29,16 @@ canvas{width:100%;border-radius:18px;margin-top:10px}
 .b i{display:block;font-size:34px;font-style:normal}
 .b.off{border-color:#1f5a3b;opacity:.5}
 p{color:#9fc9b2;line-height:1.9}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wh{position:relative;width:min(100%,380px);margin:18px auto 6px}
+.wh canvas{display:block;margin:0;border-radius:50%;transition:transform 4.5s cubic-bezier(.12,.7,.1,1)}
+.wh:before{content:"";position:absolute;top:-10px;left:50%;margin-left:-16px;border:16px solid transparent;border-top:30px solid #f1c40f;z-index:2;filter:drop-shadow(0 2px 3px #000)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.p{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-size:34px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p span{font-size:11px;padding:4px;height:38px;overflow:hidden}
+.ep{width:100%;margin-top:6px;text-align:right}
 </style>
 </head>
 <body>
@@ -52,15 +62,40 @@ function api(q){
   if(r.startsWith("ERR:"))throw new Error("net");
   return JSON.parse(r);
 }
-async function library(){
-  if(LIB)return LIB;
-  msg("جاري تحميل الأفلام...");await wait();
-  const cats=api("&action=get_vod_categories").filter(c=>!adult(c.category_name));
+const TYPES={mv:["get_vod_categories","get_vod_streams","الأفلام"],sr:["get_series_categories","get_series","المسلسلات"]};
+const LIBS={};let KIND="mv";
+async function library(k){
+  if(LIBS[k])return LIBS[k];
+  msg("جاري تحميل "+TYPES[k][2]+"...");await wait();
+  const cats=api("&action="+TYPES[k][0]).filter(c=>!adult(c.category_name));
   const ok=new Set(cats.map(c=>String(c.category_id)));
-  const list=api("&action=get_vod_streams").filter(x=>ok.has(String(x.category_id))&&!adult(x.name)&&String(x.is_adult)!=="1");
-  return LIB={cats,list};
+  const list=api("&action="+TYPES[k][1]).filter(x=>ok.has(String(x.category_id))&&!adult(x.name)&&String(x.is_adult)!=="1")
+    .map(x=>({k,id:String(k==="mv"?x.stream_id:x.series_id),name:String(x.name||""),img:(k==="mv"?x.stream_icon:x.cover)||"",cat:String(x.category_id),ext:x.container_extension||"mp4"}));
+  return LIBS[k]={cats,list};
 }
-const play=x=>MX.play(MX.vurl(String(x.stream_id),x.container_extension||"mp4"),x.name);
+const shuffle=l=>{const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function kinds(redraw){
+  const d=document.createElement("div");d.className="two";
+  Object.keys(TYPES).forEach(k=>{const b=document.createElement("button");b.textContent=(k==="mv"?"🎬 ":"📺 ")+TYPES[k][2];if(k===KIND)b.className="on";b.onclick=()=>{KIND=k;guard(redraw)};d.append(b)});
+  return d;
+}
+async function guard(f){try{await f()}catch(e){msg("تعذر التحميل. تأكد إنك مسجل دخول وعندك نت، وجرب مرة ثانية.")}}
+function watchBtn(x,box){
+  const b=document.createElement("button");b.className="big";b.textContent=x.k==="mv"?"▶ تشغيل":"📺 الحلقات";
+  b.onclick=()=>guard(async()=>{
+    if(x.k==="mv"){MX.play(MX.vurl(x.id,x.ext),x.name);return}
+    b.textContent="جاري التحميل...";await wait();
+    const eps=api("&action=get_series_info&series_id="+encodeURIComponent(x.id)).episodes||{};
+    b.remove();
+    const sel=document.createElement("select"),l=document.createElement("div");
+    const keys=Object.keys(eps);
+    if(!keys.length){box.append("ماكو حلقات");return}
+    keys.forEach(k=>sel.add(new Option("الموسم "+k,k)));
+    sel.onchange=()=>{l.innerHTML="";eps[sel.value].forEach((e,i)=>{const p=document.createElement("button");p.className="ep";p.textContent=(e.episode_num||i+1)+" - "+(e.title||"حلقة");p.onclick=()=>MX.play(MX.eurl(String(e.id),e.container_extension||"mp4"),x.name+" - "+(e.title||""));l.append(p)})};
+    box.append(sel,l);sel.onchange();
+  });
+  return b;
+}
 function canvas(h){
   const c=document.createElement("canvas");c.width=1080;c.height=h;
   const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#1d5c39");g.addColorStop(1,"#07150f");
@@ -75,19 +110,44 @@ function shareBtn(c,text){
 }
 
 async function wheel(){
-  const L=await library();if(TAB!==0)return;
-  v.innerHTML='<select id="cat" aria-label="النوع"><option value="">كل الأنواع</option>'+L.cats.map(c=>'<option value="'+esc(c.category_id)+'">'+esc(c.category_name)+'</option>').join("")+'</select><div id="slot"><b>🎡 شنو أشوف الليلة؟</b></div><button class="big" id="spin">دوّر العجلة</button>';
+  const k=KIND,L=await library(k);if(TAB!==0||k!==KIND)return;
+  v.innerHTML="";v.append(kinds(wheel));
+  const h=document.createElement("div");
+  h.innerHTML='<select id="cat" aria-label="النوع"><option value="">كل الأنواع</option>'+L.cats.map(c=>'<option value="'+esc(c.category_id)+'">'+esc(c.category_name)+'</option>').join("")+'</select><div class="wh"><canvas id="w" width="760" height="760"></canvas></div><button class="big" id="spin">🎡 دوّر العجلة</button><div id="slot" hidden></div>';
+  v.append(h);
+  const c=$("w"),x=c.getContext("2d"),N=8,A=Math.PI*2/N;let items=[],turn=0;
+  const COL=["#14532d","#128c7e","#8a6d0b","#1f5a3b"];
+  function paint(){
+    x.clearRect(0,0,760,760);x.direction="rtl";
+    for(let i=0;i<N;i++){
+      const a=-Math.PI/2+i*A-A/2;
+      x.beginPath();x.moveTo(380,380);x.arc(380,380,370,a,a+A);x.fillStyle=COL[i%4];x.fill();x.strokeStyle="#f1c40f";x.lineWidth=4;x.stroke();
+      x.save();x.translate(380,380);x.rotate(a+A/2);x.fillStyle="#fff";x.font="bold 26px system-ui,Tahoma,Arial";x.textAlign="center";x.textBaseline="middle";
+      let t=items[i]?items[i].name:"";if(t.length>18)t=t.slice(0,17)+"…";x.fillText(t,225,0,250);x.restore();
+    }
+    x.beginPath();x.arc(380,380,62,0,Math.PI*2);x.fillStyle="#f1c40f";x.fill();
+    x.fillStyle="#07150f";x.textAlign="center";x.textBaseline="middle";x.font="bold 34px system-ui";x.fillText("MAX",380,382);
+  }
+  function fill(){
+    const id=$("cat").value,l=id?L.list.filter(y=>y.cat===id):L.list;
+    const s=shuffle(l).slice(0,N);items=s.length?Array.from({length:N},(_,i)=>s[i%s.length]):[];
+    paint();$("spin").disabled=!items.length;
+  }
+  $("cat").onchange=()=>{$("slot").hidden=true;fill()};
+  fill();
   $("spin").onclick=()=>{
-    const c=$("cat").value,l=c?L.list.filter(x=>String(x.category_id)===c):L.list,s=$("slot"),btn=$("spin");
-    if(!l.length){s.textContent="ماكو أفلام بهذا النوع";return}
-    const rnd=()=>l[Math.floor(Math.random()*l.length)];
-    btn.disabled=true;let n=0;
-    (function step(){
-      const x=rnd();
-      if(n++<16){s.innerHTML='<b class="spin">'+esc(x.name)+'</b>';setTimeout(step,60+n*8);return}
-      s.innerHTML=(x.stream_icon?'<img alt="" src="'+esc(x.stream_icon)+'" onerror="this.remove()">':'')+'<b>'+esc(x.name)+'</b><button class="big" id="pl">▶ تشغيل</button>';
-      $("pl").onclick=()=>play(x);btn.disabled=false;btn.textContent="دوّر مرة ثانية";
-    })();
+    const btn=$("spin"),slot=$("slot");slot.hidden=true;fill();if(!items.length)return;
+    btn.disabled=true;$("cat").disabled=true;
+    const win=Math.floor(Math.random()*N),deg=360/N;
+    turn=turn-(turn%360)+360*6+(360-win*deg)%360;
+    c.style.transform="rotate("+turn+"deg)";
+    setTimeout(()=>{
+      const y=items[win];
+      slot.innerHTML=(y.img?'<img alt="" src="'+esc(y.img)+'" onerror="this.remove()">':'')+'<b>'+esc(y.name)+'</b>';
+      slot.append(watchBtn(y,slot));slot.hidden=false;
+      btn.disabled=false;$("cat").disabled=false;btn.textContent="🎡 دوّر مرة ثانية";
+      slot.scrollIntoView({behavior:"smooth"});
+    },4700);
   };
 }
 
@@ -116,16 +176,32 @@ function badges(){
 }
 
 async function send(){
-  const L=await library();if(TAB!==2)return;
-  v.innerHTML='<input id="q" type="search" placeholder="دوّر على الفلم..."><div id="res"></div>';
-  $("q").oninput=()=>{
-    const q=$("q").value.trim().toLowerCase(),r=$("res");r.innerHTML="";
-    if(q.length<2)return;
-    L.list.filter(x=>String(x.name).toLowerCase().includes(q)).slice(0,20).forEach(x=>{
-      const b=document.createElement("button");b.className="big";b.style.background="#0f2a1d";b.textContent=x.name;b.onclick=()=>compose(x);r.append(b);
+  const k=KIND,L=await library(k);if(TAB!==2||k!==KIND)return;
+  v.innerHTML="";v.append(kinds(send));
+  const h=document.createElement("div");
+  h.innerHTML='<input id="q" type="search" placeholder="🔍 دوّر بالاسم..."><button class="big" id="more">💡 اقتراحات ثانية</button><div id="res" class="grid"></div>';
+  v.append(h);
+  const res=$("res");
+  const show=l=>{
+    res.innerHTML="";
+    l.forEach(y=>{
+      const b=document.createElement("button");b.className="p";
+      b.innerHTML='<div class="ph">🎬'+(y.img?'<img loading="lazy" alt="" src="'+esc(y.img)+'" onerror="this.remove()">':'')+'</div><span>'+esc(y.name)+'</span>';
+      b.onclick=()=>pick(y);res.append(b);
     });
-    if(!r.children.length)r.innerHTML="<p>ما لگيت شي</p>";
+    if(!l.length)res.textContent="ما لگيت شي";
   };
+  const suggest=()=>show(shuffle(L.list).slice(0,18));
+  $("more").onclick=()=>{$("q").value="";suggest()};
+  $("q").oninput=()=>{const q=$("q").value.trim().toLowerCase();if(!q){suggest();return}show(L.list.filter(y=>y.name.toLowerCase().includes(q)).slice(0,30))};
+  suggest();
+}
+function pick(y){
+  v.innerHTML='<button class="big" id="back" style="background:#0f2a1d">→ رجوع</button><div id="slot">'+(y.img?'<img alt="" src="'+esc(y.img)+'" onerror="this.remove()">':'')+'<b>'+esc(y.name)+'</b></div>';
+  $("back").onclick=()=>guard(send);
+  const s=$("slot");s.append(watchBtn(y,s));
+  const c=document.createElement("button");c.className="big";c.textContent="💌 دزها لصديقك";c.onclick=()=>compose(y);v.append(c);
+  scrollTo(0,0);
 }
 function compose(x){
   v.innerHTML='<p>'+esc(x.name)+'</p><input id="to" placeholder="اسم صديقك" maxlength="30"><input id="from" placeholder="اسمك" maxlength="30"><input id="m" placeholder="رسالتك (اختياري)" maxlength="60"><button class="big" id="mk">سوّي البطاقة</button><div id="out"></div>';
@@ -146,8 +222,8 @@ function compose(x){
       k.t("من: "+from,1370,42,"#9fc9b2");k.t("MAX TV PRO",1450,48,"#9fc9b2",true);
       out.innerHTML="";out.append(k.c,shareBtn(k.c,"شوف "+x.name+" على MAX TV PRO"));
     };
-    if(!x.stream_icon){draw();return}
-    const img=new Image();img.crossOrigin="anonymous";img.onload=()=>draw(img);img.onerror=()=>draw();img.src=x.stream_icon;
+    if(!x.img){draw();return}
+    const img=new Image();img.crossOrigin="anonymous";img.onload=()=>draw(img);img.onerror=()=>draw();img.src=x.img;
     setTimeout(()=>draw(),6000);
   };
 }
