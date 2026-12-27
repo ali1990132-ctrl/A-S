@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>المظهر الفاخر - MAX TV PRO</title>
+<style>
+body{margin:0;background:#07150f;color:#eafaf1;font-family:system-ui,Tahoma,Arial,sans-serif;padding:14px;max-width:460px;margin:auto}
+h1{text-align:center;font-size:21px;color:#f1c40f}
+label,.r{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0f2a1d;border:2px solid #1f5a3b;border-radius:14px;padding:14px;margin-top:10px}
+small{display:block;color:#9fc9b2;margin-top:4px}
+input{width:24px;height:24px;accent-color:#2ecc71;flex:none}
+select{font:inherit;background:#07150f;color:#eafaf1;border:2px solid #1f5a3b;border-radius:10px;padding:8px}
+p{color:#9fc9b2;text-align:center}
+</style>
+</head>
+<body>
+<h1>✨ المظهر الفاخر</h1>
+<div id="app"></div>
+<script>
+const app=document.getElementById("app");
+if(!(window.MX&&MX.opt))app.innerHTML="<p>تحتاج تطبيق MAX TV PRO نسخة 5.05 أو أحدث.</p>";
+else{
+  [["ambient","🌈 إضاءة محيطية","حواف الشاشة تتلون ويا المشهد"],["cinema","🎬 وضع السينما","افتتاحية قبل الفلم"],["welcome","👋 شاشة الترحيب","باسمك ومستوى عضويتك"]].forEach(([k,n,d])=>{
+    const l=document.createElement("label");l.innerHTML="<span>"+n+"<small>"+d+"</small></span><input type='checkbox'>";
+    const c=l.lastChild;c.checked=MX.getOpt(k)!=="0";c.onchange=()=>MX.opt(k,c.checked?"1":"0");app.append(l);
+  });
+  const r=document.createElement("div");r.className="r";
+  r.innerHTML="<span>👑 الثيم الملكي<small>تلقائي: للمشترك من سنة</small></span><select aria-label='الثيم الملكي'><option value='auto'>تلقائي</option><option value='1'>شغّله</option><option value='0'>مطفي</option></select>";
+  const s=r.querySelector("select");s.value=MX.getOpt("theme");s.onchange=()=>MX.opt("theme",s.value);app.append(r);
+  const p=document.createElement("p");p.textContent="التغيير يبين لما ترجع للرئيسية أو تفتح المشغل من جديد.";app.append(p);
+}
+</script>
+</body>
+</html>
