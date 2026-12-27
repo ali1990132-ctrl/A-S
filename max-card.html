@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>معلومات اشتراكك - MAX TV PRO</title>
+<style>
+body{margin:0;background:#07150f;color:#eafaf1;font-family:system-ui,Tahoma,Arial,sans-serif;padding:14px;max-width:460px;margin:auto}
+h1{text-align:center;font-size:22px;color:#f1c40f;margin-bottom:4px}
+p{text-align:center;color:#9fc9b2}
+.f{display:flex;align-items:center;gap:10px;background:#0f2a1d;border:2px solid #1f5a3b;border-radius:14px;padding:12px;margin-top:10px}
+.f div{flex:1;min-width:0}.f small{color:#9fc9b2;display:block}
+.f b{display:block;font-size:17px;overflow-wrap:anywhere;direction:ltr;text-align:right;user-select:all}
+button{font:inherit;font-weight:700;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:11px 14px;flex:none}
+#all{width:100%;margin-top:14px;padding:14px}
+</style>
+</head>
+<body>
+<h1>MAX TV PRO</h1>
+<p id="sub">معلومات اشتراكك</p>
+<div id="box"></div>
+<script>
+const box=document.getElementById("box");
+async function copy(t,b){
+  try{await navigator.clipboard.writeText(t)}
+  catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}
+  const old=b.textContent;b.textContent="انتسخ ✓";setTimeout(()=>b.textContent=old,1500);
+}
+function show(){
+  box.textContent="";
+  let d;
+  try{
+    const s=atob(location.hash.slice(1).replace(/-/g,"+").replace(/_/g,"/"));
+    d=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));
+  }catch(e){box.innerHTML="<p>الرابط ناقص. اطلبه من جديد من البائع.</p>";return}
+  const rows=[["اليوزر",d.u],["الباسورد",d.w],["الهوست",d.h],["ينتهي",d.e]].filter(r=>r[1]);
+  rows.forEach(([k,v])=>{
+    const f=document.createElement("div");f.className="f";
+    const t=document.createElement("div"),s=document.createElement("small"),val=document.createElement("b");
+    s.textContent=k;val.textContent=String(v);t.append(s,val);
+    const b=document.createElement("button");b.textContent="📋 نسخ";b.onclick=()=>copy(String(v),b);
+    f.append(t,b);box.append(f);
+  });
+  const all=document.createElement("button");all.id="all";all.textContent="📋 نسخ كل المعلومات";
+  all.onclick=()=>copy(rows.map(([k,v])=>k+": "+v).join("\n"),all);box.append(all);
+}
+onhashchange=show;show();
+</script>
+</body>
+</html>

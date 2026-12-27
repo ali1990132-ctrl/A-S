@@ -38,6 +38,9 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
 
 <section id="r" class="on">
   <label>اسم الزبون<input id="rn" autocomplete="off"></label>
+  <label>اليوزر<input id="ru" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr"></label>
+  <label>الباسورد<input id="rpw" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr"></label>
+  <label>الهوست<input id="rh" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="http://..."></label>
   <label>رقم واتساب الزبون<input id="rp" inputmode="tel" placeholder="07xxxxxxxxx"></label>
   <label>المدة<select id="rm"><option value="1">شهر</option><option value="3">3 أشهر</option><option value="6">6 أشهر</option><option value="12">سنة</option></select></label>
   <div class="row">
@@ -46,8 +49,8 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
   </div>
   <label>تاريخ البدء<input id="rd" type="date"></label>
   <div class="row"><button class="go" id="rmake">إصدار الوصل وحفظ الزبون</button></div>
-  <canvas id="cv" width="900" height="1150"></canvas>
-  <div class="row" id="rshare" style="display:none"><button class="go" id="rs">📤 مشاركة الوصل</button><button id="rw">💬 رسالة واتساب</button></div>
+  <canvas id="cv" width="900" height="1300"></canvas>
+  <div class="row" id="rshare" style="display:none"><button class="go" id="rs">📤 مشاركة الوصل</button><button id="rw">💬 رسالة واتساب</button><button id="rcp">📋 نسخ المعلومات</button></div>
 </section>
 
 <section id="c">
@@ -105,19 +108,24 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 /* receipt */
 let LAST=null;
 $("rd").value=today();
+$("rh").value=DB.host||"";
 $("rmake").onclick=()=>{
   const name=$("rn").value.trim(),phone=digits($("rp").value).trim(),months=num($("rm").value),price=num($("ra").value),cost=num($("rc").value),start=$("rd").value||today();
   if(!name){toast("اكتب اسم الزبون");return}
   if(!price){toast("اكتب السعر");return}
-  const sig=[name,phone,months,price,start].join("|");
+  const user=$("ru").value.trim(),pass=$("rpw").value.trim(),host=$("rh").value.trim();
+  const sig=[name,phone,months,price,start,user,pass,host].join("|");
   if(!LAST||LAST.sig!==sig){
     const end=addMonths(start,months),no="MX-"+Date.now().toString(36).toUpperCase().slice(-6);
     let c=DB.c.find(x=>phone?x.phone===phone:x.name===name);
     if(!c){c={id:no,name,phone};DB.c.push(c)}
-    Object.assign(c,{name,phone,months,price,cost,end});
-    DB.m.push({id:no,d:today(),k:"s",a:price,c:cost,n:"اشتراك "+durName(months)+" - "+name});
+    Object.assign(c,{name,phone,months,price,cost,end,user,pass,host});
+    if(host){DB.host=host}
+    const old=LAST&&LAST.name===name&&DB.m.find(x=>x.id===LAST.no);
+    if(old){Object.assign(old,{a:price,c:cost,n:"اشتراك "+durName(months)+" - "+name,id:no})}
+    else DB.m.push({id:no,d:today(),k:"s",a:price,c:cost,n:"اشتراك "+durName(months)+" - "+name});
     save();
-    LAST={sig,name,phone,months,price,start,end,no};
+    LAST={sig,name,phone,months,price,start,end,no,user,pass,host};
   }
   draw(LAST);$("cv").style.display="block";$("rshare").style.display="flex";
   toast("انحفظ الزبون ✓");
@@ -126,26 +134,39 @@ function draw(r){
   const x=$("cv").getContext("2d");
   x.direction="rtl";
   const g=x.createLinearGradient(0,0,0,1150);g.addColorStop(0,"#0f2a1d");g.addColorStop(1,"#040906");
-  x.fillStyle=g;x.fillRect(0,0,900,1150);
-  x.strokeStyle="#22c55e";x.lineWidth=8;x.strokeRect(24,24,852,1102);
+  x.fillStyle=g;x.fillRect(0,0,900,1300);
+  x.strokeStyle="#22c55e";x.lineWidth=8;x.strokeRect(24,24,852,1252);
   x.textAlign="center";
   x.fillStyle="#f1c40f";x.font="bold 70px system-ui,Tahoma";x.fillText("MAX TV PRO",450,135);
   x.fillStyle="#eafaf1";x.font="bold 44px system-ui,Tahoma";x.fillText("وصل اشتراك",450,210);
   x.fillStyle="#9fc9b2";x.font="30px system-ui,Tahoma";x.fillText("رقم الوصل: "+r.no,450,262);
-  const rows=[["الزبون",r.name],["المدة",durName(r.months)],["المبلغ المدفوع",fmt(r.price)],["يبدأ",r.start],["ينتهي",r.end]];
+  const rows=[["الزبون",r.name],["اليوزر",r.user],["الباسورد",r.pass],["الهوست",r.host],["المدة",durName(r.months)],["المبلغ المدفوع",fmt(r.price)],["يبدأ",r.start],["ينتهي",r.end]].filter(q=>q[1]);
   rows.forEach(([k,v],i)=>{
-    const y=350+i*120;
-    x.fillStyle="#0b1f15";x.fillRect(70,y-55,760,95);
+    const y=340+i*97;
+    x.direction="rtl";x.fillStyle="#0b1f15";x.fillRect(70,y-48,760,82);
     x.textAlign="right";x.fillStyle="#9fc9b2";x.font="32px system-ui,Tahoma";x.fillText(k,800,y+5);
-    x.textAlign="left";x.fillStyle="#fff";x.font="bold 38px system-ui,Tahoma";x.fillText(v,100,y+5,470);
+    x.textAlign="left";x.direction=/[\u0600-\u06FF]/.test(v)?"rtl":"ltr";x.fillStyle="#fff";x.font="bold 34px system-ui,Tahoma";x.fillText(v,100,y+5,520);
   });
-  x.textAlign="center";x.fillStyle="#4ade80";x.font="bold 36px system-ui,Tahoma";x.fillText("شكراً لاشتراكك 🌹",450,995);
-  x.fillStyle="#f1c40f";x.font="bold 40px system-ui,Tahoma";x.fillText("للتجديد والدعم: \u200e"+PHONE,450,1070);
+  x.direction="rtl";x.textAlign="center";x.fillStyle="#4ade80";x.font="bold 36px system-ui,Tahoma";x.fillText("شكراً لاشتراكك 🌹",450,1160);
+  x.fillStyle="#f1c40f";x.font="bold 40px system-ui,Tahoma";x.fillText("للتجديد والدعم: \u200e"+PHONE,450,1230);
 }
-const rtext=r=>"🧾 وصل اشتراك MAX TV PRO\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+durName(r.months)+"\nالمبلغ: "+fmt(r.price)+"\nينتهي: "+r.end+"\nللتجديد: "+PHONE;
+const info=c=>[["اليوزر",c.user],["الباسورد",c.pass],["الهوست",c.host],["ينتهي",c.end]].filter(q=>q[1]).map(q=>q[0]+": "+q[1]).join("\n");
+function link(c){
+  const bytes=new TextEncoder().encode(JSON.stringify({u:c.user,w:c.pass,h:c.host,e:c.end}));
+  const b=btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return new URL("max-card.html",location.href).href+"#"+b;
+}
+const withLink=c=>(c.user||c.pass||c.host)?"\n\n📋 انسخ معلوماتك من هنا:\n"+link(c):"";
+const rtext=r=>"🧾 وصل اشتراك MAX TV PRO\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+durName(r.months)+"\nالمبلغ: "+fmt(r.price)+"\n"+info(r)+"\nللتجديد: "+PHONE+withLink(r);
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t)}
+  catch(e){const a=el("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}
+  toast("انتسخت المعلومات ✓");
+}
+$("rcp").onclick=()=>copyText(info(LAST));
 $("rs").onclick=()=>$("cv").toBlob(async b=>{
   const f=new File([b],"receipt-"+LAST.no+".png",{type:"image/png"});
-  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==="AbortError")return}
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"معلومات اشتراكك:\n"+info(LAST)+withLink(LAST)});return}}catch(e){if(e.name==="AbortError")return}
   const a=el("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();toast("نزلت الصورة، دزها من المعرض");
 });
 $("rw").onclick=()=>window.open("https://wa.me/"+(LAST.phone?wa(LAST.phone):"")+"?text="+encodeURIComponent(rtext(LAST)),"_blank");
@@ -163,6 +184,7 @@ function drawList(){
     const d=left(c.end),k=el("div",null,"card"+(d<0?" late":d<=7?" soon":""));
     k.append(el("b",c.name),el("small",(c.phone||"بدون رقم")+" · "+durName(c.months)+" · ينتهي "+c.end),el("small",d<0?"منتهي من "+(-d)+" يوم":d===0?"ينتهي اليوم":"باقي "+d+" يوم"));
     const r=el("div",null,"row");
+    if(c.user||c.pass||c.host)r.append(btn("📋 نسخ",()=>copyText(info(c))));
     r.append(btn("💬 ذكّره",()=>{
       const t="هلو "+c.name+" 🌹\nاشتراكك بـ MAX TV PRO "+(d<0?"انتهى بتاريخ ":"ينتهي بتاريخ ")+c.end+".\nتحب نجدده؟ "+durName(c.months)+" بـ "+fmt(c.price)+".";
       window.open("https://wa.me/"+(c.phone?wa(c.phone):"")+"?text="+encodeURIComponent(t),"_blank");
