@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>ريلز - MAX TV PRO</title>
+<style>
+html,body{margin:0;height:100%;background:#07150f;color:#eafaf1;font-family:system-ui,Tahoma,Arial,sans-serif;overflow:hidden}
+#feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory}
+.r{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px}
+.v{flex:1;min-height:0;border:2px solid #1f5a3b;border-radius:16px;overflow:hidden;background:#000 center/contain no-repeat}
+.v iframe{width:100%;height:100%;border:0}
+h2{margin:0;font-size:17px;color:#f1c40f;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b{display:flex;gap:10px}
+button{flex:1;font:inherit;font-weight:700;border-radius:14px;padding:12px;border:2px solid #22c55e;background:#15803d;color:#fff}
+button.f{background:#0f2a1d;border-color:#1f5a3b}
+p{text-align:center;color:#9fc9b2;padding:40px 16px}
+@media (orientation:landscape){.r{flex-direction:row;align-items:stretch}.v{flex:1}.s{width:200px;display:flex;flex-direction:column;justify-content:center;gap:10px}.b{flex-direction:column}h2{white-space:normal}}
+</style>
+</head>
+<body>
+<div id="feed"><p id="m">⏳ نحضّر الريلز...</p></div>
+<script>
+const feed=document.getElementById("feed"),m=document.getElementById("m");
+const adult=s=>/adult|xxx|18\+|\+18|porn|sex|ullu|للكبار/i.test(s||"");
+let API,queue=[],busy=false;
+function api(q){const r=String(MX.http(API+q));if(r.startsWith("ERR:"))throw 0;return JSON.parse(r)}
+function trailer(t){t=String(t||"").trim();const x=t.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);return x?x[1]:/^[\w-]{11}$/.test(t)?t:""}
+function play(box){ // only the reel on screen holds a player
+  document.querySelectorAll(".v").forEach(v=>{if(v!==box)v.innerHTML=""});
+  if(box.firstChild)return;
+  const f=document.createElement("iframe");f.allow="autoplay; encrypted-media";
+  f.src="https://www.youtube.com/embed/"+box.dataset.y+"?autoplay=1&playsinline=1&rel=0";box.append(f);
+}
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>.6){play(e.target.querySelector(".v"));if(!e.target.nextElementSibling||!e.target.nextElementSibling.nextElementSibling)more()}}),{root:feed,threshold:[.7]});
+function add(x,y){
+  const r=document.createElement("div");r.className="r";
+  r.innerHTML="<div class='v'></div><div class='s'><h2></h2><div class='b'><button>▶ شاهده هسه</button><button class='f'>❤ للمفضلة</button></div></div>";
+  r.querySelector(".v").dataset.y=y;r.querySelector("h2").textContent=x.name;
+  const [w,f]=r.querySelectorAll("button");
+  w.onclick=()=>{r.querySelector(".v").innerHTML="";MX.play(MX.vurl(String(x.stream_id),x.container_extension||"mp4"),x.name)};
+  f.onclick=()=>{if(MX.fav){MX.fav(String(x.stream_id));f.textContent="✓ بالمفضلة"}};
+  feed.append(r);seen.observe(r);
+}
+function more(){
+  if(busy)return;busy=true;
+  setTimeout(()=>{
+    let got=0,tries=0;
+    while(got<3&&tries<12&&queue.length){
+      const x=queue.pop();tries++;
+      try{const y=trailer((api("&action=get_vod_info&vod_id="+x.stream_id).info||{}).youtube_trailer);if(y){add(x,y);got++;m.remove()}}catch(e){}
+    }
+    busy=false;
+    if(!feed.querySelector(".r")){if(queue.length)more();else m.textContent="ما لگينا أفلام بيها إعلان بالسيرفر."}
+  },50);
+}
+if(!window.MX)m.textContent="هاي الصفحة تشتغل من داخل تطبيق MAX TV PRO.";
+else setTimeout(()=>{
+  try{
+    const p=String(MX.vurl("0","x")).match(/^(.*)\/movie\/([^/]+)\/([^/]+)\/0\.x$/);
+    API=p[1]+"/player_api.php?username="+encodeURIComponent(decodeURIComponent(p[2]))+"&password="+encodeURIComponent(decodeURIComponent(p[3]));
+    const bad=new Set(api("&action=get_vod_categories").filter(c=>adult(c.category_name)).map(c=>String(c.category_id)));
+    const list=api("&action=get_vod_streams").filter(x=>!bad.has(String(x.category_id))&&!adult(x.name));
+    list.sort((a,b)=>(+b.added||0)-(+a.added||0));
+    queue=list.slice(0,200).sort(()=>Math.random()-.5);
+    more();
+  }catch(e){m.textContent="تعذر التحميل. تأكد إنك مسجل دخول وعندك نت."}
+},80);
+</script>
+</body>
+</html>

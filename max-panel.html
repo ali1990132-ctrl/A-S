@@ -176,6 +176,15 @@ button.d{color:#ff6b6b}
 </section>
 
 <section data-tab="set">
+  <h2>🔊 ترحيب بصوتك</h2>
+  <div class="note">سجّل جملة قصيرة بمسجل الموبايل وارفعها. يسمعها المشترك من يفتح التطبيق (نسخة 5.55 وأحدث). أقصى حجم 2MB.</div>
+  <input type="file" id="voF" accept="audio/*" style="display:none" onchange="voUp(this)">
+  <button class="p" onclick="$('voF').click()" style="width:100%">🎙 اختيار تسجيل ورفعه</button>
+  <button class="d" onclick="voOff()" style="width:100%">إيقاف الترحيب</button>
+  <div class="note" id="voSt" role="status"></div>
+</section>
+
+<section data-tab="set">
   <h2>رسالة الترحيب</h2>
   <label>مدة ظهورها بالثواني (0 = إيقافها)</label><input type="number" id="wlSec" min="0" max="60" placeholder="5">
   <div class="note">تشتغل من نسخة 5.09 وفوق. اضغط حفظ، وتوصل للمستخدم بعد فتحة أو فتحتين للتطبيق.</div>
@@ -380,6 +389,28 @@ async function getFile(kind,path){
   const j=await gh("GET",`/repos/${t.o}/${t.r}/contents/${path}?ref=${encodeURIComponent(t.b)}&t=${Date.now()}`);
   SH[kind+path]=j.sha;
   return JSON.parse(b64d(j.content));
+}
+async function voSave(voice){
+  const cur=await getFile("app","config.json");
+  const cfg={...cur,voice};
+  await putFile("app","config.json",cfg,"panel: welcome voice");
+  CFG=cfg;
+}
+async function voUp(el){
+  const f=el.files[0];el.value="";if(!f)return;
+  try{
+    if(!tok())throw new Error("ادخل التوكن أول");
+    if(f.size>2*1048576)throw new Error("التسجيل أكبر من 2MB، سجّل جملة أقصر");
+    $("voSt").textContent="جاري الرفع...";
+    const t=target("app"),ext=(f.name.split(".").pop()||"m4a").toLowerCase().replace(/[^a-z0-9]/g,"")||"m4a",name="voice/welcome-"+Date.now()+"."+ext;
+    await gh("PUT",`/repos/${t.o}/${t.r}/contents/${name}`,{message:"panel: welcome voice file",content:await fileB64(f),branch:t.b});
+    await voSave({on:true,url:`https://raw.githubusercontent.com/${t.o}/${t.r}/${t.b}/${name}`});
+    $("voSt").textContent="انحفظ ✓ يوصل للمشتركين خلال دقائق";
+  }catch(e){$("voSt").textContent="فشل: "+e.message}
+}
+async function voOff(){
+  try{if(!tok())throw new Error("ادخل التوكن أول");await voSave({on:false,url:""});$("voSt").textContent="انطفى الترحيب ✓"}
+  catch(e){$("voSt").textContent="فشل: "+e.message}
 }
 async function putFile(kind,path,obj,msg){
   const t=target(kind);
