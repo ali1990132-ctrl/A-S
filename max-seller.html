@@ -193,7 +193,7 @@ function drawList(){
     k.append(el("b",c.name),el("small",(c.phone||"بدون رقم")+" · "+durName(c.months)+" · ينتهي "+c.end),el("small",d<0?"منتهي من "+(-d)+" يوم":d===0?"ينتهي اليوم":"باقي "+d+" يوم"));
     const r=el("div",null,"row");
     if(c.user||c.pass||c.host)r.append(btn("📋 نسخ",()=>copyText(info(c))));
-    r.append(btn("📤 الوصل",()=>again(c)));
+    r.append(btn("📤 الوصل",()=>again(c)),btn("✏️ تعديل",()=>edit(c,k)));
     r.append(btn("💬 ذكّره",()=>{
       const t="هلو "+c.name+" 🌹\nاشتراكك بـ MAX TV PRO "+(d<0?"انتهى بتاريخ ":"ينتهي بتاريخ ")+c.end+".\nتحب نجدده؟ "+durName(c.months)+" بـ "+fmt(c.price)+".";
       window.open("https://wa.me/"+(c.phone?wa(c.phone):"")+"?text="+encodeURIComponent(t),"_blank");
@@ -205,6 +205,38 @@ function drawList(){
     }),btn("🗑️ حذف",()=>{if(confirm("حذف "+c.name+" من الدفتر؟")){DB.c=DB.c.filter(x=>x!==c);save();drawList()}}));
     k.append(r);box.append(k);
   });
+}
+
+/* edit a saved customer, inside its own card */
+function edit(c,k){
+  k.textContent="";
+  k.append(el("b","✏️ تعديل الزبون"));
+  const field=(label,value,set)=>{
+    const l=el("label",label),i=el("input");
+    Object.assign(i,set||{});i.value=value==null?"":value;i.autocomplete="off";
+    l.append(i);k.append(l);return i;
+  };
+  const ltr={dir:"ltr",autocapitalize:"off",spellcheck:false};
+  const name=field("الاسم",c.name),phone=field("رقم الموبايل",c.phone,{inputMode:"tel",placeholder:"07xxxxxxxxx"});
+  const l=el("label","المدة"),months=$("rm").cloneNode(true);
+  months.removeAttribute("id");months.value=c.months;l.append(months);k.append(l);
+  const price=field("السعر (د.ع)",c.price,{inputMode:"numeric"}),cost=field("كلفته عليك",c.cost||"",{inputMode:"numeric"});
+  const end=field("تاريخ الانتهاء",c.end,{type:"date"});
+  const user=field("اليوزر",c.user,ltr),pass=field("الباسورد",c.pass,ltr),host=field("الهوست",c.host,ltr);
+  const r=el("div",null,"row");
+  r.append(btn("💾 حفظ",()=>{
+    const n=name.value.trim();
+    if(!n){toast("اكتب اسم الزبون");return}
+    if(!num(price.value)){toast("اكتب السعر");return}
+    const old=c.name;
+    Object.assign(c,{name:n,phone:digits(phone.value).trim(),months:num(months.value),price:num(price.value),cost:num(cost.value),
+      end:end.value||c.end,user:user.value.trim(),pass:pass.value.trim(),host:host.value.trim()});
+    if(old!==n)DB.m.forEach(x=>{if(x.id===c.no&&x.n)x.n=x.n.replace(" - "+old," - "+n)});
+    LAST=null;$("cv").style.display="none";$("rshare").style.display="none";
+    save();drawList();toast("انحفظ التعديل ✓");
+  },"go"),btn("إلغاء",drawList));
+  k.append(r);
+  k.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 /* money */
