@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>تفعيل التلفزيون - MAX TV PRO</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#03140a;color:#fff;font-family:sans-serif;text-align:center}
+main{padding:24px;max-width:360px}
+a{display:block;margin:24px 0;padding:16px;border-radius:16px;background:#16a34a;color:#fff;font-size:20px;text-decoration:none}
+p{line-height:1.8}
+</style>
+</head>
+<body>
+<main>
+<h2>📺 تفعيل التلفزيون</h2>
+<p id="msg">اضغط حتى يفتح التطبيق. وافق فقط إذا الرمز على شاشة تلفزيونك أنت.</p>
+<a id="go" href="#">افتح MAX TV PRO</a>
+</main>
+<script>
+var m = location.hash.match(/^#k=([0-9a-f]{32})$/), go = document.getElementById('go');
+if (m) go.href = 'intent://qr?k=' + m[1] + '#Intent;scheme=maxtvpro;package=com.mbm_soft.maxshowtv;end';
+else { go.style.display = 'none'; document.getElementById('msg').textContent = 'الرمز غير صالح، امسحه من جديد.'; }
+</script>
+</body>
+</html>
