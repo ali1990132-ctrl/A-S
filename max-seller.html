@@ -145,12 +145,13 @@ const THEMES={green:["#0f2a1d","#040906","#22c55e","#0b1f15","#9fc9b2","#4ade80"
 const LOGO=new Image(),QRIMG=new Image();
 LOGO.src="max-logo.png";QRIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQAAAACLjVdSAAABo0lEQVR4Xu1ZUarDMAyLH73/lfWQZKfdGOt/NW+UJpSBNVuS08K6ib+7B35PvMWTEDvWKqcH3oBLrNLCu0/K9j6XQzkvowJdFuE4d+9/43FPVBGIEia6eq3r87L9Gi//LcBmUcec8bh//2uwXyaIAjmkoIbpCMSjsxcWZA8D0rt5eLSUuDBKpNoEm8cfx64DS0z3Ck4KyaqPhUkdaJVVq7hZACALD/MpdaUIDW9pxi5OJBGPJlK5MFpT8qloBIH+w3Lij/xYawts0LLqg8mrWTq0VPOML4vDQ+0xDqxnulj+MHn2DDczbTsy+/as+rC+tDMdKm0nork/EY8eXHz0YT5pXomrD5kOfltftMQseZPVL8x2+MMqo6G/rLWR/mPzh1yI/Ae9Kgslz3+IT6EDMUuuuIT1Md4sq18uJz8z62/vYXiy8PAQZ964HpTZvOfNt+JTRp+we6DbmlOR/sMmfSb/bUcsMVn98na+7tdS9GWQ7mb609fZVgJjL5Ln11Uf+6hwj/mqEDdRVr/Qf8yB+sV/eIzRThYe1zdPnyMLj1+2r/EPqVfP4dPXgLgAAAAASUVORK5CYII=";
 LOGO.onload=QRIMG.onload=()=>{if(LAST)draw(LAST)};
+const ONE_DEVICE="الاشتراك يشتغل على جهاز واحد بوقت واحد";
 function draw(r){
   const cv=$("cv"),x=cv.getContext("2d"),[c1,c2,line,row,dim,hi]=THEMES[DB.theme]||THEMES.green;
   x.font="30px system-ui,Tahoma";
   const lines=[];
   String(r.note||"").split("\n").forEach(p=>{let l="";p.split(/\s+/).filter(Boolean).forEach(w=>{const t=l?l+" "+w:w;if(l&&x.measureText(t).width>710){lines.push(l);l=w}else l=t});if(l)lines.push(l)});
-  const extra=lines.length?lines.length*44+90:0,H=1500+extra;
+  const extra=lines.length?lines.length*44+90:0,H=1580+extra;
   cv.width=900;cv.height=H;
   x.direction="rtl";
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);
@@ -168,12 +169,15 @@ function draw(r){
     x.textAlign="right";x.fillStyle=dim;x.font="32px system-ui,Tahoma";x.fillText(k,800,y+3);
     x.textAlign="left";x.direction=/[\u0600-\u06FF]/.test(v)?"rtl":"ltr";x.fillStyle="#fff";x.font="bold 34px system-ui,Tahoma";x.fillText(v,100,y+3,520);
   });
+  x.direction="rtl";x.textAlign="center";x.fillStyle=row;x.fillRect(70,1100,760,66);
+  x.strokeStyle=line;x.lineWidth=2;x.strokeRect(70,1100,760,66);
+  x.fillStyle="#f1c40f";x.font="bold 32px system-ui,Tahoma";x.fillText("⚠️ "+ONE_DEVICE,450,1144,730);
   if(lines.length){
-    x.direction="rtl";x.fillStyle=row;x.fillRect(70,1100,760,extra-26);
-    x.textAlign="right";x.fillStyle=dim;x.font="30px system-ui,Tahoma";x.fillText("📝 ملاحظات",800,1140);
-    x.fillStyle="#fff";x.font="30px system-ui,Tahoma";lines.forEach((l,i)=>x.fillText(l,800,1188+i*44,710));
+    x.direction="rtl";x.fillStyle=row;x.fillRect(70,1180,760,extra-26);
+    x.textAlign="right";x.fillStyle=dim;x.font="30px system-ui,Tahoma";x.fillText("📝 ملاحظات",800,1220);
+    x.fillStyle="#fff";x.font="30px system-ui,Tahoma";lines.forEach((l,i)=>x.fillText(l,800,1268+i*44,710));
   }
-  x.translate(0,extra);
+  x.translate(0,extra+80);
   if(QRIMG.complete&&QRIMG.naturalWidth)x.drawImage(QRIMG,90,1165,210,210);
   x.direction="rtl";x.textAlign="right";
   x.fillStyle=hi;x.font="bold 38px system-ui,Tahoma";x.fillText("شكراً لاشتراكك 🌹",810,1205);
@@ -189,7 +193,7 @@ function link(c){
   return new URL("max-card.html",location.href).href+"#"+b;
 }
 const withLink=c=>(c.user||c.pass||c.host)?"\n\n📋 انسخ معلوماتك من هنا:\n"+link(c):"";
-const rtext=r=>"🧾 وصل اشتراك MAX TV PRO\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+durName(r.months)+"\nالمبلغ: "+fmt(r.price)+"\n"+info(r)+(r.note?"\nملاحظات: "+r.note:"")+"\nللتجديد: "+PHONE+withLink(r);
+const rtext=r=>"🧾 وصل اشتراك MAX TV PRO\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+durName(r.months)+"\nالمبلغ: "+fmt(r.price)+"\n"+info(r)+(r.note?"\nملاحظات: "+r.note:"")+"\n⚠️ "+ONE_DEVICE+"\nللتجديد: "+PHONE+withLink(r);
 async function copyText(t){
   try{await navigator.clipboard.writeText(t)}
   catch(e){const a=el("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}
