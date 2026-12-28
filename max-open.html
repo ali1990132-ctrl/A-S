@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAX TV PRO — افتح القناة</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(#14532d,#021008);color:#fff;font-family:system-ui,Arial,sans-serif;text-align:center}
+.box{padding:24px;max-width:340px}
+img{width:96px;border-radius:50%}
+h1{color:#f1c40f;font-size:22px}
+a{display:block;margin-top:18px;padding:14px;border-radius:16px;background:#16a34a;border:1px solid #22c55e;color:#fff;text-decoration:none;font-weight:bold;font-size:18px}
+p{color:#cfd8dc;font-size:14px}
+</style>
+</head>
+<body>
+<div class="box">
+<img src="max-logo.png" alt="">
+<h1 id="n">قناة</h1>
+<a id="go" href="#">▶ افتح بالتطبيق</a>
+<p id="t">لازم يكون تطبيق MAX TV PRO منصّب عندك ومسجّل دخول.</p>
+</div>
+<script>
+var q=new URLSearchParams(location.search),c=(q.get("c")||"").replace(/\D/g,"").slice(0,12);
+document.getElementById("n").textContent="📺 "+(q.get("n")||"قناة").slice(0,80);
+var go=document.getElementById("go");
+if(c){go.href="intent://ch?i="+c+"#Intent;scheme=maxtvpro;package=com.mbm_soft.maxshowtv;end";}
+else{go.style.display="none";document.getElementById("t").textContent="الرابط ناقص.";}
+</script>
+</body>
+</html>
