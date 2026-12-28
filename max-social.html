@@ -152,10 +152,10 @@ async function showComments(pid,box){
 }
 
 function card(pid,p){
-  const c=el("div","m"),row=el("div","row"),lk=el("button","act","🤍"),cm=el("button","act","💬 التعليقات"),box=el("div");
+  const c=el("div","m"),row=el("div","row"),lk=el("button","act","♡"),cm=el("button","act","💬 التعليقات"),box=el("div");
   c.append(head(p),el("div","tx",String(p.text)));row.append(lk,cm);c.append(row,box);
   let likes={};
-  const paint=()=>{const n=Object.keys(likes).length,on=!!(me&&likes[me.uid]);lk.textContent=(on?"❤️ ":"🤍 ")+n;lk.classList.toggle("on",on)};
+  const paint=()=>{const n=Object.keys(likes).length,on=!!(me&&likes[me.uid]);lk.textContent=(on?"❤️ ":"♡ ")+n;lk.classList.toggle("on",on)};
   db("GET","likes/"+pid).then(j=>{likes=j||{};paint()}).catch(()=>{});
   lk.onclick=async()=>{lk.disabled=true;
     try{const a=await auth(),on=!!likes[a.uid];await db(on?"DELETE":"PUT","likes/"+pid+"/"+a.uid,on?undefined:true);
