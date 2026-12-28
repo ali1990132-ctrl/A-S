@@ -18,14 +18,15 @@ p{color:#cfd8dc;font-size:14px}
 <img src="max-logo.png" alt="">
 <h1 id="n">قناة</h1>
 <a id="go" href="#">▶ افتح بالتطبيق</a>
-<p id="t">لازم يكون تطبيق MAX TV PRO منصّب عندك ومسجّل دخول.</p>
+<a id="alt" href="#" style="background:#374151;border-color:#64748b;font-size:16px">ما فتح؟ جرّب هذا</a>
+<p id="t">لازم يكون تطبيق MAX TV PRO منصّب عندك ومسجّل دخول. إذا انفتح الرابط داخل واتساب وما اشتغل، افتحه بمتصفح كروم.</p>
 </div>
 <script>
 var q=new URLSearchParams(location.search),c=(q.get("c")||"").replace(/\D/g,"").slice(0,12);
 document.getElementById("n").textContent="📺 "+(q.get("n")||"قناة").slice(0,80);
-var go=document.getElementById("go");
-if(c){go.href="intent://ch?i="+c+"#Intent;scheme=maxtvpro;package=com.mbm_soft.maxshowtv;end";}
-else{go.style.display="none";document.getElementById("t").textContent="الرابط ناقص.";}
+var go=document.getElementById("go"),alt=document.getElementById("alt");
+if(c){go.href="maxtvpro://ch?i="+c;alt.href="intent://ch?i="+c+"#Intent;scheme=maxtvpro;package=com.mbm_soft.maxshowtv;end";}
+else{go.style.display=alt.style.display="none";document.getElementById("t").textContent="الرابط ناقص.";}
 </script>
 </body>
 </html>
