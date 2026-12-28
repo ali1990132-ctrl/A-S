@@ -48,8 +48,10 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
     <label>كلفته عليك (اختياري)<input id="rc" inputmode="numeric"></label>
   </div>
   <label>تاريخ البدء<input id="rd" type="date"></label>
-  <label>ملاحظات (ما تطلع بالوصل)<input id="rnote" autocomplete="off"></label>
-  <div class="row"><button class="go" id="rmake">إصدار الوصل وحفظ الزبون</button></div>
+  <label>ملاحظات (تطلع بالوصل)<input id="rnote" autocomplete="off"></label>
+  <div class="row"><label>لون الوصل<select id="rtheme"><option value="green">أخضر</option><option value="gold">ذهبي</option><option value="blue">أزرق</option></select></label>
+  <label>عنوان المحل (اختياري، ينطبع بالوصل)<input id="raddr"></label>
+  <button class="go" id="rmake">إصدار الوصل وحفظ الزبون</button></div>
   <canvas id="cv" width="900" height="1300"></canvas>
   <div class="row" id="rshare" style="display:none"><button class="go" id="rs">📤 مشاركة الوصل</button><button id="rw">💬 رسالة واتساب</button><button id="rcp">📋 نسخ المعلومات</button></div>
 </section>
@@ -109,6 +111,8 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 /* receipt */
 let LAST=null;
 $("rd").value=today();
+$("rtheme").value=DB.theme||"green";$("raddr").value=DB.addr||"";
+$("rtheme").onchange=$("raddr").oninput=()=>{DB.theme=$("rtheme").value;DB.addr=$("raddr").value.trim();save();if(LAST)draw(LAST)};
 const PRICES={1:5000,3:10000,6:15000,12:25000};
 $("ra").value=PRICES[$("rm").value];
 $("rm").onchange=()=>{$("ra").value=PRICES[$("rm").value]};
@@ -133,28 +137,50 @@ $("rmake").onclick=()=>{
     LAST={sig,name,phone,months,price,start,end,no,user,pass,host};
   }
   else{const note=$("rnote").value.trim(),c=DB.c.find(x=>x.no===LAST.no);if(note&&c){c.note=note;save()}}
+  LAST.note=$("rnote").value.trim()||LAST.note||"";
   draw(LAST);$("cv").style.display="block";$("rshare").style.display="flex";
   toast("انحفظ الزبون ✓");
 };
+const THEMES={green:["#0f2a1d","#040906","#22c55e","#0b1f15","#9fc9b2","#4ade80"],gold:["#2b210b","#0a0702","#e0b12f","#1f1808","#d6c38f","#f7d774"],blue:["#0d2138","#03080f","#3b9cff","#0a1a2d","#9dbcdd","#6fc0ff"]};
+const LOGO=new Image(),QRIMG=new Image();
+LOGO.src="max-logo.png";QRIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQAAAACLjVdSAAABo0lEQVR4Xu1ZUarDMAyLH73/lfWQZKfdGOt/NW+UJpSBNVuS08K6ib+7B35PvMWTEDvWKqcH3oBLrNLCu0/K9j6XQzkvowJdFuE4d+9/43FPVBGIEia6eq3r87L9Gi//LcBmUcec8bh//2uwXyaIAjmkoIbpCMSjsxcWZA8D0rt5eLSUuDBKpNoEm8cfx64DS0z3Ck4KyaqPhUkdaJVVq7hZACALD/MpdaUIDW9pxi5OJBGPJlK5MFpT8qloBIH+w3Lij/xYawts0LLqg8mrWTq0VPOML4vDQ+0xDqxnulj+MHn2DDczbTsy+/as+rC+tDMdKm0nork/EY8eXHz0YT5pXomrD5kOfltftMQseZPVL8x2+MMqo6G/rLWR/mPzh1yI/Ae9Kgslz3+IT6EDMUuuuIT1Md4sq18uJz8z62/vYXiy8PAQZ964HpTZvOfNt+JTRp+we6DbmlOR/sMmfSb/bUcsMVn98na+7tdS9GWQ7mb609fZVgJjL5Ln11Uf+6hwj/mqEDdRVr/Qf8yB+sV/eIzRThYe1zdPnyMLj1+2r/EPqVfP4dPXgLgAAAAASUVORK5CYII=";
+LOGO.onload=QRIMG.onload=()=>{if(LAST)draw(LAST)};
 function draw(r){
-  const x=$("cv").getContext("2d");
+  const cv=$("cv"),x=cv.getContext("2d"),[c1,c2,line,row,dim,hi]=THEMES[DB.theme]||THEMES.green;
+  x.font="30px system-ui,Tahoma";
+  const lines=[];
+  String(r.note||"").split("\n").forEach(p=>{let l="";p.split(/\s+/).filter(Boolean).forEach(w=>{const t=l?l+" "+w:w;if(l&&x.measureText(t).width>710){lines.push(l);l=w}else l=t});if(l)lines.push(l)});
+  const extra=lines.length?lines.length*44+90:0,H=1500+extra;
+  cv.width=900;cv.height=H;
   x.direction="rtl";
-  const g=x.createLinearGradient(0,0,0,1150);g.addColorStop(0,"#0f2a1d");g.addColorStop(1,"#040906");
-  x.fillStyle=g;x.fillRect(0,0,900,1300);
-  x.strokeStyle="#22c55e";x.lineWidth=8;x.strokeRect(24,24,852,1252);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);
+  x.fillStyle=g;x.fillRect(0,0,900,H);
+  x.strokeStyle=line;x.lineWidth=8;x.strokeRect(24,24,852,H-48);
   x.textAlign="center";
-  x.fillStyle="#f1c40f";x.font="bold 70px system-ui,Tahoma";x.fillText("MAX TV PRO",450,135);
-  x.fillStyle="#eafaf1";x.font="bold 44px system-ui,Tahoma";x.fillText("وصل اشتراك",450,210);
-  x.fillStyle="#9fc9b2";x.font="30px system-ui,Tahoma";x.fillText("رقم الوصل: "+r.no,450,262);
+  if(LOGO.complete&&LOGO.naturalWidth){const k=170/Math.max(LOGO.naturalWidth,LOGO.naturalHeight),w=LOGO.naturalWidth*k,h=LOGO.naturalHeight*k;x.drawImage(LOGO,450-w/2,50+(170-h)/2,w,h)}
+  else{x.fillStyle="#f1c40f";x.font="bold 70px system-ui,Tahoma";x.fillText("MAX TV PRO",450,155)}
+  x.fillStyle="#fff";x.font="bold 46px system-ui,Tahoma";x.fillText("وصل اشتراك",450,285);
+  x.fillStyle=dim;x.font="30px system-ui,Tahoma";x.fillText("رقم الوصل: "+r.no,450,335);
   const rows=[["الزبون",r.name],["اليوزر",r.user],["الباسورد",r.pass],["الهوست",r.host],["المدة",durName(r.months)],["المبلغ المدفوع",fmt(r.price)],["يبدأ",r.start],["ينتهي",r.end]].filter(q=>q[1]);
   rows.forEach(([k,v],i)=>{
-    const y=340+i*97;
-    x.direction="rtl";x.fillStyle="#0b1f15";x.fillRect(70,y-48,760,82);
-    x.textAlign="right";x.fillStyle="#9fc9b2";x.font="32px system-ui,Tahoma";x.fillText(k,800,y+5);
-    x.textAlign="left";x.direction=/[\u0600-\u06FF]/.test(v)?"rtl":"ltr";x.fillStyle="#fff";x.font="bold 34px system-ui,Tahoma";x.fillText(v,100,y+5,520);
+    const y=420+i*91;
+    x.direction="rtl";x.fillStyle=row;x.fillRect(70,y-48,760,78);
+    x.textAlign="right";x.fillStyle=dim;x.font="32px system-ui,Tahoma";x.fillText(k,800,y+3);
+    x.textAlign="left";x.direction=/[\u0600-\u06FF]/.test(v)?"rtl":"ltr";x.fillStyle="#fff";x.font="bold 34px system-ui,Tahoma";x.fillText(v,100,y+3,520);
   });
-  x.direction="rtl";x.textAlign="center";x.fillStyle="#4ade80";x.font="bold 36px system-ui,Tahoma";x.fillText("شكراً لاشتراكك 🌹",450,1160);
-  x.fillStyle="#f1c40f";x.font="bold 40px system-ui,Tahoma";x.fillText("للتجديد والدعم: \u200e"+PHONE,450,1230);
+  if(lines.length){
+    x.direction="rtl";x.fillStyle=row;x.fillRect(70,1100,760,extra-26);
+    x.textAlign="right";x.fillStyle=dim;x.font="30px system-ui,Tahoma";x.fillText("📝 ملاحظات",800,1140);
+    x.fillStyle="#fff";x.font="30px system-ui,Tahoma";lines.forEach((l,i)=>x.fillText(l,800,1188+i*44,710));
+  }
+  x.translate(0,extra);
+  if(QRIMG.complete&&QRIMG.naturalWidth)x.drawImage(QRIMG,90,1165,210,210);
+  x.direction="rtl";x.textAlign="right";
+  x.fillStyle=hi;x.font="bold 38px system-ui,Tahoma";x.fillText("شكراً لاشتراكك 🌹",810,1205);
+  x.fillStyle="#fff";x.font="30px system-ui,Tahoma";x.fillText("امسح الباركود وجدد عالواتساب",810,1265);
+  x.fillStyle="#f1c40f";x.font="bold 40px system-ui,Tahoma";x.fillText("\u200e"+PHONE,810,1335);
+  if(DB.addr){x.textAlign="center";x.fillStyle=dim;x.font="30px system-ui,Tahoma";x.fillText("📍 "+DB.addr,450,1435,760)}
+  x.setTransform(1,0,0,1,0,0);
 }
 const info=c=>[["اليوزر",c.user],["الباسورد",c.pass],["الهوست",c.host],["ينتهي",c.end]].filter(q=>q[1]).map(q=>q[0]+": "+q[1]).join("\n");
 function link(c){
@@ -163,7 +189,7 @@ function link(c){
   return new URL("max-card.html",location.href).href+"#"+b;
 }
 const withLink=c=>(c.user||c.pass||c.host)?"\n\n📋 انسخ معلوماتك من هنا:\n"+link(c):"";
-const rtext=r=>"🧾 وصل اشتراك MAX TV PRO\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+durName(r.months)+"\nالمبلغ: "+fmt(r.price)+"\n"+info(r)+"\nللتجديد: "+PHONE+withLink(r);
+const rtext=r=>"🧾 وصل اشتراك MAX TV PRO\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+durName(r.months)+"\nالمبلغ: "+fmt(r.price)+"\n"+info(r)+(r.note?"\nملاحظات: "+r.note:"")+"\nللتجديد: "+PHONE+withLink(r);
 async function copyText(t){
   try{await navigator.clipboard.writeText(t)}
   catch(e){const a=el("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}
@@ -179,7 +205,7 @@ $("rw").onclick=()=>window.open("https://wa.me/"+(LAST.phone?wa(LAST.phone):"")+
 
 /* show a saved customer's receipt again; nothing is recorded */
 function again(c){
-  LAST={name:c.name,phone:c.phone,months:c.months,price:c.price,start:c.start||addMonths(c.end,-c.months),end:c.end,no:c.no||c.id,user:c.user,pass:c.pass,host:c.host};
+  LAST={name:c.name,phone:c.phone,months:c.months,price:c.price,start:c.start||addMonths(c.end,-c.months),end:c.end,no:c.no||c.id,user:c.user,pass:c.pass,host:c.host,note:c.note};
   document.querySelector('nav button[data-t="r"]').click();
   draw(LAST);$("cv").style.display="block";$("rshare").style.display="flex";
   $("cv").scrollIntoView({behavior:"smooth"});
