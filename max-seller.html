@@ -109,6 +109,9 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 /* receipt */
 let LAST=null;
 $("rd").value=today();
+const PRICES={1:5000,3:10000,6:15000,12:25000};
+$("ra").value=PRICES[$("rm").value];
+$("rm").onchange=()=>{$("ra").value=PRICES[$("rm").value]};
 $("rh").value=DB.host||"";
 $("rmake").onclick=()=>{
   const name=$("rn").value.trim(),phone=digits($("rp").value).trim(),months=num($("rm").value),price=num($("ra").value),cost=num($("rc").value),start=$("rd").value||today();
@@ -225,6 +228,7 @@ function edit(c,k){
   const l=el("label","المدة"),months=$("rm").cloneNode(true);
   months.removeAttribute("id");months.value=c.months;l.append(months);k.append(l);
   const price=field("السعر (د.ع)",c.price,{inputMode:"numeric"}),cost=field("كلفته عليك",c.cost||"",{inputMode:"numeric"});
+  months.onchange=()=>{price.value=PRICES[months.value]};
   const end=field("تاريخ الانتهاء",c.end,{type:"date"});
   const note=field("ملاحظات",c.note);
   const user=field("اليوزر",c.user,ltr),pass=field("الباسورد",c.pass,ltr),host=field("الهوست",c.host,ltr);
