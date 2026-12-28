@@ -49,9 +49,7 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
   </div>
   <label>تاريخ البدء<input id="rd" type="date"></label>
   <label>ملاحظات (تطلع بالوصل)<input id="rnote" autocomplete="off"></label>
-  <div class="row"><label>لون الوصل<select id="rtheme"><option value="green">أخضر</option><option value="gold">ذهبي</option><option value="blue">أزرق</option></select></label>
-  <label>عنوان المحل (اختياري، ينطبع بالوصل)<input id="raddr"></label>
-  <button class="go" id="rmake">إصدار الوصل وحفظ الزبون</button></div>
+  <div class="row"><button class="go" id="rmake">إصدار الوصل وحفظ الزبون</button></div>
   <canvas id="cv" width="900" height="1300"></canvas>
   <div class="row" id="rshare" style="display:none"><button class="go" id="rs">📤 مشاركة الوصل</button><button id="rw">💬 رسالة واتساب</button><button id="rcp">📋 نسخ المعلومات</button></div>
 </section>
@@ -111,8 +109,6 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 /* receipt */
 let LAST=null;
 $("rd").value=today();
-$("rtheme").value=DB.theme||"green";$("raddr").value=DB.addr||"";
-$("rtheme").onchange=$("raddr").oninput=()=>{DB.theme=$("rtheme").value;DB.addr=$("raddr").value.trim();save();if(LAST)draw(LAST)};
 const PRICES={1:5000,3:10000,6:15000,12:25000};
 $("ra").value=PRICES[$("rm").value];
 $("rm").onchange=()=>{$("ra").value=PRICES[$("rm").value]};
@@ -141,17 +137,16 @@ $("rmake").onclick=()=>{
   draw(LAST);$("cv").style.display="block";$("rshare").style.display="flex";
   toast("انحفظ الزبون ✓");
 };
-const THEMES={green:["#0f2a1d","#040906","#22c55e","#0b1f15","#9fc9b2","#4ade80"],gold:["#2b210b","#0a0702","#e0b12f","#1f1808","#d6c38f","#f7d774"],blue:["#0d2138","#03080f","#3b9cff","#0a1a2d","#9dbcdd","#6fc0ff"]};
 const LOGO=new Image(),QRIMG=new Image();
 LOGO.src="max-logo.png";QRIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQAAAACLjVdSAAABo0lEQVR4Xu1ZUarDMAyLH73/lfWQZKfdGOt/NW+UJpSBNVuS08K6ib+7B35PvMWTEDvWKqcH3oBLrNLCu0/K9j6XQzkvowJdFuE4d+9/43FPVBGIEia6eq3r87L9Gi//LcBmUcec8bh//2uwXyaIAjmkoIbpCMSjsxcWZA8D0rt5eLSUuDBKpNoEm8cfx64DS0z3Ck4KyaqPhUkdaJVVq7hZACALD/MpdaUIDW9pxi5OJBGPJlK5MFpT8qloBIH+w3Lij/xYawts0LLqg8mrWTq0VPOML4vDQ+0xDqxnulj+MHn2DDczbTsy+/as+rC+tDMdKm0nork/EY8eXHz0YT5pXomrD5kOfltftMQseZPVL8x2+MMqo6G/rLWR/mPzh1yI/Ae9Kgslz3+IT6EDMUuuuIT1Md4sq18uJz8z62/vYXiy8PAQZ964HpTZvOfNt+JTRp+we6DbmlOR/sMmfSb/bUcsMVn98na+7tdS9GWQ7mb609fZVgJjL5Ln11Uf+6hwj/mqEDdRVr/Qf8yB+sV/eIzRThYe1zdPnyMLj1+2r/EPqVfP4dPXgLgAAAAASUVORK5CYII=";
 LOGO.onload=QRIMG.onload=()=>{if(LAST)draw(LAST)};
 const ONE_DEVICE="الاشتراك يشتغل على جهاز واحد بوقت واحد";
 function draw(r){
-  const cv=$("cv"),x=cv.getContext("2d"),[c1,c2,line,row,dim,hi]=THEMES[DB.theme]||THEMES.green;
+  const cv=$("cv"),x=cv.getContext("2d"),[c1,c2,line,row,dim,hi]=["#0f2a1d","#040906","#22c55e","#0b1f15","#9fc9b2","#4ade80"];
   x.font="30px system-ui,Tahoma";
   const lines=[];
   String(r.note||"").split("\n").forEach(p=>{let l="";p.split(/\s+/).filter(Boolean).forEach(w=>{const t=l?l+" "+w:w;if(l&&x.measureText(t).width>710){lines.push(l);l=w}else l=t});if(l)lines.push(l)});
-  const extra=lines.length?lines.length*44+90:0,H=1580+extra;
+  const extra=lines.length?lines.length*44+90:0,H=1515+extra;
   cv.width=900;cv.height=H;
   x.direction="rtl";
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);
@@ -183,7 +178,6 @@ function draw(r){
   x.fillStyle=hi;x.font="bold 38px system-ui,Tahoma";x.fillText("شكراً لاشتراكك 🌹",810,1205);
   x.fillStyle="#fff";x.font="30px system-ui,Tahoma";x.fillText("امسح الباركود وجدد عالواتساب",810,1265);
   x.fillStyle="#f1c40f";x.font="bold 40px system-ui,Tahoma";x.fillText("\u200e"+PHONE,810,1335);
-  if(DB.addr){x.textAlign="center";x.fillStyle=dim;x.font="30px system-ui,Tahoma";x.fillText("📍 "+DB.addr,450,1435,760)}
   x.setTransform(1,0,0,1,0,0);
 }
 const info=c=>[["اليوزر",c.user],["الباسورد",c.pass],["الهوست",c.host],["ينتهي",c.end]].filter(q=>q[1]).map(q=>q[0]+": "+q[1]).join("\n");
