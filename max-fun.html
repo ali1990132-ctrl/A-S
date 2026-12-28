@@ -426,6 +426,11 @@ function swipe(k,deck,friend){
 }
 
 const PAGES=[["🎡 العجلة",wheel],["🏅 أوسمتي",badges],["💌 شوف هذا",send],["💳 عضويتي",card],["🕵️ حزر الفلم",guess],["🎟️ دعوة سينما",cinema],["❤️ أفضل 5",top5],["👫 اختاروا سوا",together]];
+// TV screens: drop the tabs that need sharing from a phone
+if(has&&typeof MX!=="undefined"&&MX.tv&&MX.tv()){
+  ["💌 شوف هذا","💳 عضويتي","🎟️ دعوة سينما","👫 اختاروا سوا"].forEach(n=>{const i=PAGES.findIndex(p=>p[0]===n);if(i>=0)PAGES.splice(i,1)});
+  const s=document.createElement("style");s.textContent="@media (orientation:landscape){#nav{grid-template-columns:repeat(4,1fr)!important}}";document.head.append(s);
+}
 async function open_(i){
   TAB=i;[...$("nav").children].forEach((b,j)=>b.className=i===j?"on":"");
   try{await PAGES[i][1]()}
