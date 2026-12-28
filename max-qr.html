@@ -17,9 +17,14 @@ p{line-height:1.8}
 <h2>📺 تفعيل التلفزيون</h2>
 <p id="msg">اضغط حتى يفتح التطبيق. وافق فقط إذا الرمز على شاشة تلفزيونك أنت.</p>
 <a id="go" href="#">افتح MAX TV PRO</a>
+<a id="alt" href="#" style="background:#374151;font-size:16px">ما فتح؟ اضغط هنا</a>
+<p style="font-size:14px">لازم التطبيق على هذا التلفون محدّث (5.39 فما فوق).</p>
 </main>
 <script>
 var m = location.hash.match(/^#k=([0-9a-f]{32})$/), go = document.getElementById('go');
+var alt = document.getElementById('alt');
+if (m) alt.href = 'maxtvpro://qr?k=' + m[1];
+else alt.style.display = 'none';
 if (m) go.href = 'intent://qr?k=' + m[1] + '#Intent;scheme=maxtvpro;package=com.mbm_soft.maxshowtv;end';
 else { go.style.display = 'none'; document.getElementById('msg').textContent = 'الرمز غير صالح، امسحه من جديد.'; }
 </script>
