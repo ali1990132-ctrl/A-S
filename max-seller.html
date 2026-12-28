@@ -48,6 +48,7 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
     <label>كلفته عليك (اختياري)<input id="rc" inputmode="numeric"></label>
   </div>
   <label>تاريخ البدء<input id="rd" type="date"></label>
+  <label>ملاحظات (ما تطلع بالوصل)<input id="rnote" autocomplete="off"></label>
   <div class="row"><button class="go" id="rmake">إصدار الوصل وحفظ الزبون</button></div>
   <canvas id="cv" width="900" height="1300"></canvas>
   <div class="row" id="rshare" style="display:none"><button class="go" id="rs">📤 مشاركة الوصل</button><button id="rw">💬 رسالة واتساب</button><button id="rcp">📋 نسخ المعلومات</button></div>
@@ -120,6 +121,7 @@ $("rmake").onclick=()=>{
     let c=DB.c.find(x=>phone?x.phone===phone:x.name===name);
     if(!c){c={id:no,name,phone};DB.c.push(c)}
     Object.assign(c,{name,phone,months,price,cost,end,user,pass,host,start,no});
+    const note=$("rnote").value.trim();if(note)c.note=note;
     if(host){DB.host=host}
     const old=LAST&&LAST.sig&&LAST.name===name&&LAST.start===start&&LAST.months===months&&DB.m.find(x=>x.id===LAST.no);
     if(old){Object.assign(old,{a:price,c:cost,n:"اشتراك "+durName(months)+" - "+name,id:no})}
@@ -127,6 +129,7 @@ $("rmake").onclick=()=>{
     save();
     LAST={sig,name,phone,months,price,start,end,no,user,pass,host};
   }
+  else{const note=$("rnote").value.trim(),c=DB.c.find(x=>x.no===LAST.no);if(note&&c){c.note=note;save()}}
   draw(LAST);$("cv").style.display="block";$("rshare").style.display="flex";
   toast("انحفظ الزبون ✓");
 };
@@ -186,11 +189,12 @@ $("q").oninput=drawList;
 function drawList(){
   const box=$("list");box.textContent="";
   const q=digits($("q").value.trim());
-  const list=DB.c.filter(c=>{const d=left(c.end);return (q?(c.name.includes(q)||(c.phone||"").includes(q)):FILTER==="all"||(FILTER==="soon"?d>=0&&d<=7:d<0))}).sort((a,b)=>a.end.localeCompare(b.end));
+  const list=DB.c.filter(c=>{const d=left(c.end);return (q?(c.name.includes(q)||(c.phone||"").includes(q)||(c.note||"").includes(q)):FILTER==="all"||(FILTER==="soon"?d>=0&&d<=7:d<0))}).sort((a,b)=>a.end.localeCompare(b.end));
   if(!list.length){box.append(el("div",DB.c.length?"ماكو أحد بهذي القائمة":"بعد ماكو زباين. سوي أول وصل.","note"));return}
   list.forEach(c=>{
     const d=left(c.end),k=el("div",null,"card"+(d<0?" late":d<=7?" soon":""));
     k.append(el("b",c.name),el("small",(c.phone||"بدون رقم")+" · "+durName(c.months)+" · ينتهي "+c.end),el("small",d<0?"منتهي من "+(-d)+" يوم":d===0?"ينتهي اليوم":"باقي "+d+" يوم"));
+    if(c.note)k.append(el("small","📝 "+c.note));
     const r=el("div",null,"row");
     if(c.user||c.pass||c.host)r.append(btn("📋 نسخ",()=>copyText(info(c))));
     r.append(btn("📤 الوصل",()=>again(c)),btn("✏️ تعديل",()=>edit(c,k)));
@@ -222,6 +226,7 @@ function edit(c,k){
   months.removeAttribute("id");months.value=c.months;l.append(months);k.append(l);
   const price=field("السعر (د.ع)",c.price,{inputMode:"numeric"}),cost=field("كلفته عليك",c.cost||"",{inputMode:"numeric"});
   const end=field("تاريخ الانتهاء",c.end,{type:"date"});
+  const note=field("ملاحظات",c.note);
   const user=field("اليوزر",c.user,ltr),pass=field("الباسورد",c.pass,ltr),host=field("الهوست",c.host,ltr);
   const r=el("div",null,"row");
   r.append(btn("💾 حفظ",()=>{
@@ -230,7 +235,7 @@ function edit(c,k){
     if(!num(price.value)){toast("اكتب السعر");return}
     const old=c.name;
     Object.assign(c,{name:n,phone:digits(phone.value).trim(),months:num(months.value),price:num(price.value),cost:num(cost.value),
-      end:end.value||c.end,user:user.value.trim(),pass:pass.value.trim(),host:host.value.trim()});
+      end:end.value||c.end,user:user.value.trim(),pass:pass.value.trim(),host:host.value.trim(),note:note.value.trim()});
     if(old!==n)DB.m.forEach(x=>{if(x.id===c.no&&x.n)x.n=x.n.replace(" - "+old," - "+n)});
     LAST=null;$("cv").style.display="none";$("rshare").style.display="none";
     save();drawList();toast("انحفظ التعديل ✓");
