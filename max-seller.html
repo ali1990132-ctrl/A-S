@@ -53,6 +53,7 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
     <div class="row"><button type="button" id="mylogo">🖼️ شعارك من الاستوديو</button><button type="button" id="mynologo">الشعار الأصلي</button></div>
     <input type="file" id="myf" accept="image/*" hidden>
     <div class="row"><button type="button" class="go" id="mysave">حفظ</button></div>
+    <div class="row"><button type="button" class="go" id="mystore">🏪 متجري: شارك رابط اشتراكاتك مع الزباين</button></div>
   </div>
   <label>اسم الزبون<input id="rn" autocomplete="off"></label>
   <label>اليوزر<input id="ru" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr"></label>
@@ -703,6 +704,20 @@ function checkLink(c){
   if(c.phone){window.open("https://wa.me/"+wa(c.phone)+"?text="+encodeURIComponent(t),"_blank");return}
   copyText(url);
 }
+
+/* agent storefront: one shareable link built from his own settings, no extra typing */
+function storeUrl(){
+  const data={s:myName(),p:myPhone(),pr:PRICES,t:TRIAL_PRICE};
+  if(my().logo&&my().logo.length<20000)data.l=my().logo;
+  const bytes=new TextEncoder().encode(JSON.stringify(data));
+  const b64=btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return new URL("max-store.html",location.href).href+"#"+b64;
+}
+$("mystore").onclick=()=>{
+  const url=storeUrl();
+  if(myPhone()){window.open("https://wa.me/?text="+encodeURIComponent("🏪 "+myName()+" - اشترك من هنا:\n"+url),"_blank");return}
+  copyText(url);
+};
 
 /* settings box */
 function fillMine(){
