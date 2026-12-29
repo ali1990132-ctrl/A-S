@@ -170,9 +170,9 @@ function draw(r){
   x.textAlign="center";
   if(LOGO.complete&&LOGO.naturalWidth){const k=170/Math.max(LOGO.naturalWidth,LOGO.naturalHeight),w=LOGO.naturalWidth*k,h=LOGO.naturalHeight*k;x.drawImage(LOGO,450-w/2,50+(170-h)/2,w,h)}
   else{x.fillStyle="#f1c40f";x.font="bold 70px system-ui,Tahoma";x.fillText("MAX TV PRO",450,155)}
-  x.fillStyle="#fff";x.font="bold 46px system-ui,Tahoma";x.fillText("وصل اشتراك",450,285);
+  x.fillStyle="#fff";x.font="bold 46px system-ui,Tahoma";x.fillText(r.dur?"وصل تجريبي":"وصل اشتراك",450,285);
   x.fillStyle=dim;x.font="30px system-ui,Tahoma";x.fillText("رقم الوصل: "+r.no,450,335);
-  const rows=[["الزبون",r.name],["اليوزر",r.user],["الباسورد",r.pass],["الهوست",r.host],["المدة",durName(r.months)],["المبلغ المدفوع",fmt(r.price)],["يبدأ",r.start],["ينتهي",r.end]].filter(q=>q[1]);
+  const rows=[["الزبون",r.name],["اليوزر",r.user],["الباسورد",r.pass],["الهوست",r.host],["المدة",r.dur||durName(r.months)],["المبلغ المدفوع",r.dur?"":fmt(r.price)],["يبدأ",r.start],["ينتهي",r.end]].filter(q=>q[1]);
   rows.forEach(([k,v],i)=>{
     const y=420+i*91;
     x.direction="rtl";x.fillStyle=row;x.fillRect(70,y-48,760,78);
@@ -202,7 +202,7 @@ function link(c){
   return new URL("max-card.html",location.href).href+"#"+b;
 }
 const withLink=c=>(c.user||c.pass||c.host)?"\n\n📋 انسخ معلوماتك من هنا:\n"+link(c):"";
-const rtext=r=>"🧾 وصل اشتراك MAX TV PRO\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+durName(r.months)+"\nالمبلغ: "+fmt(r.price)+"\n"+info(r)+(r.note?"\nملاحظات: "+r.note:"")+"\n⚠️ "+ONE_DEVICE+"\nللتجديد: "+PHONE+withLink(r);
+const rtext=r=>"🧾 وصل اشتراك MAX TV PRO\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+(r.dur||durName(r.months))+(r.dur?"":"\nالمبلغ: "+fmt(r.price))+"\n"+info(r)+(r.note?"\nملاحظات: "+r.note:"")+"\n⚠️ "+ONE_DEVICE+"\nللتجديد: "+PHONE+withLink(r);
 async function copyText(t){
   try{await navigator.clipboard.writeText(t)}
   catch(e){const a=el("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}
@@ -336,7 +336,7 @@ function importRows(text){
   const good=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
   let added=0,updated=0,skipped=0;
   rows.forEach(q=>{
-    if(!q||!q.u){skipped++;return}
+    if(!q||!q.u||trial(q)){skipped++;return}
     const user=String(q.u),pass=String(q.w||""),months=num(q.m||0);
     const start=good(q.s)?q.s:"",end=good(q.e)?q.e:(start&&months?addMonths(start,months):"");
     const c=DB.c.find(x=>x.user===user);
@@ -403,17 +403,31 @@ function panelEnd(q){
   const good=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
   return good(q.e)?q.e:(good(q.s)&&num(q.m||0)?addMonths(q.s,num(q.m)):"");
 }
+/* a test account: its length in words, or "" for a paid subscription */
+function trial(q){
+  const p=String(q.pk||""),h=/(\d+)\s*(hours?|hrs?)\b/i.exec(p),good=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
+  const short=!/month|year/i.test(p)&&good(q.s)&&good(q.e)&&(new Date(q.e)-new Date(q.s))/864e5<=3;
+  if(!h&&!short&&!/trial|test|demo/i.test(p))return "";
+  return h?"تجريبي "+h[1]+" ساعة":"تجريبي";
+}
 /* rows the ledger does not know yet, or that now run longer than the ledger says */
 function fresh(rows){
   if(!DB.c.length)return [];
-  return rows.filter(q=>{const e=panelEnd(q),c=DB.c.find(x=>x.user===String(q.u));return e&&left(e)>0&&(!c||e>c.end)});
+  return rows.filter(q=>{if(trial(q))return false;const e=panelEnd(q),c=DB.c.find(x=>x.user===String(q.u));return e&&left(e)>0&&(!c||e>c.end)});
 }
 function describe(q){
   const c=DB.c.find(x=>x.user===String(q.u)),m=num(q.m||0)||(c?c.months:1);
-  return {name:(c&&c.name)||String(q.n||q.u),phone:(c&&c.phone)||digits(q.t||""),months:m,price:(c&&c.months===m&&c.price)||PRICES[m]||0,end:panelEnd(q),recorded:!!(c&&c.sold&&c.sold>=panelEnd(q))};
+  return {trial:trial(q),name:(c&&c.name)||String(q.n||q.u),phone:(c&&c.phone)||digits(q.t||""),months:m,price:(c&&c.months===m&&c.price)||PRICES[m]||0,end:panelEnd(q),recorded:!!(c&&c.sold&&c.sold>=panelEnd(q))};
 }
 function sell(q,phone,price,record){
   const user=String(q.u),d=describe(q);let c=DB.c.find(x=>x.user===user);
+  if(d.trial){
+    /* a test gets a receipt only: no customer saved, no money */
+    LAST={name:d.name,phone:digits(phone||d.phone).trim(),months:0,dur:d.trial,price:0,start:q.s||today(),end:d.end+(q.et?" "+q.et:""),no:"MX-"+Date.now().toString(36).toUpperCase().slice(-6),user,pass:String(q.w||""),host:DB.host||""};
+    document.querySelector('nav button[data-t="r"]').click();
+    draw(LAST);$("cv").style.display="block";$("rshare").style.display="flex";$("cv").scrollIntoView({behavior:"smooth"});
+    return !!d.end;
+  }
   const end=c&&c.end>d.end?c.end:d.end;
   if(!end)return false;
   if(!c){c={id:"P-"+user,name:d.name,user};DB.c.push(c)}
