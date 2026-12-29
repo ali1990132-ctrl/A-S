@@ -464,6 +464,29 @@ function describe(q){
   const c=DB.c.find(x=>x.user===String(q.u)),m=num(q.m||0)||(c?c.months:1);
   return {trial:trial(q),name:(c&&c.name)||String(q.n||q.u),phone:(c&&c.phone)||digits(q.t||""),months:m,price:(c&&c.months===m&&c.price)||PRICES[m]||0,end:panelEnd(q),recorded:!!(c&&c.sold&&c.sold>=panelEnd(q))};
 }
+// يحفظ المشترك المفعّل بالتجديدات فوراً، بدون مبلغ ولا انتظار
+function enroll(q){
+  const user=String(q.u),d=describe(q);
+  if(d.trial)return "";
+  const end=panelEnd(q);
+  if(!end||left(end)<0)return "";
+  let c=DB.c.find(x=>x.user===user);
+  if(!c){c={id:"P-"+user,name:d.name||user,user};DB.c.push(c)}
+  const start=q.fresh&&q.s?q.s:(c.start||addMonths(end,-d.months));
+  c.name=c.name||d.name||user;
+  if(!c.phone&&d.phone)c.phone=d.phone;
+  if(d.months)c.months=d.months;
+  if(!c.end||end>c.end)c.end=end;
+  c.pass=String(q.w||c.pass||"");
+  if(!c.host)c.host=DB.host||"";
+  if(!c.start)c.start=start;
+  if(c.price==null)c.price=d.price||0;
+  if(q.pl&&!c.pl)c.pl=String(q.pl);
+  if(q.o)c.note=String(q.o);
+  if(!c.no)c.no="P-"+user;
+  save();drawList();
+  return c.end;
+}
 function sell(q,phone,price,record){
   const user=String(q.u),d=describe(q);let c=DB.c.find(x=>x.user===user);
   if(d.trial){
