@@ -145,7 +145,7 @@ $("rmake").onclick=()=>{
     if(old){Object.assign(old,{a:price,c:cost,n:"اشتراك "+durName(months)+" - "+name,id:no})}
     else DB.m.push({id:no,d:today(),k:"s",a:price,c:cost,n:"اشتراك "+durName(months)+" - "+name});
     save();
-    LAST={sig,name,phone,months,price,start,end,no,user,pass,host};
+    LAST={sig,name,phone,months,price,start,end,no,user,pass,host,pl:c.pl};
   }
   else{const note=$("rnote").value.trim(),c=DB.c.find(x=>x.no===LAST.no);if(note&&c){c.note=note;save()}}
   LAST.note=$("rnote").value.trim()||LAST.note||"";
@@ -170,6 +170,12 @@ function draw(r){
   x.textAlign="center";
   if(LOGO.complete&&LOGO.naturalWidth){const k=170/Math.max(LOGO.naturalWidth,LOGO.naturalHeight),w=LOGO.naturalWidth*k,h=LOGO.naturalHeight*k;x.drawImage(LOGO,450-w/2,50+(170-h)/2,w,h)}
   else{x.fillStyle="#f1c40f";x.font="bold 70px system-ui,Tahoma";x.fillText("MAX TV PRO",450,155)}
+  if(r.pl){
+    /* which panel the account came from */
+    x.beginPath();x.arc(790,130,62,0,Math.PI*2);x.fillStyle="#0b1f15";x.fill();x.lineWidth=6;x.strokeStyle="#f1c40f";x.stroke();
+    x.direction="ltr";x.textAlign="center";x.textBaseline="middle";x.fillStyle="#f1c40f";x.font="bold 70px system-ui,Tahoma";x.fillText(r.pl,790,134,100);
+    x.textBaseline="alphabetic";x.direction="rtl";
+  }
   x.fillStyle="#fff";x.font="bold 46px system-ui,Tahoma";x.fillText(r.dur?"وصل تجريبي":"وصل اشتراك",450,285);
   x.fillStyle=dim;x.font="30px system-ui,Tahoma";x.fillText("رقم الوصل: "+r.no,450,335);
   const rows=[["الزبون",r.name],["اليوزر",r.user],["الباسورد",r.pass],["الهوست",r.host],["المدة",r.dur||durName(r.months)],["المبلغ المدفوع",r.price?fmt(r.price):""],["يبدأ",r.start],["ينتهي",r.end]].filter(q=>q[1]);
@@ -218,7 +224,7 @@ $("rw").onclick=()=>window.open("https://wa.me/"+(LAST.phone?wa(LAST.phone):"")+
 
 /* show a saved customer's receipt again; nothing is recorded */
 function again(c){
-  LAST={name:c.name,phone:c.phone,months:c.months,price:c.price,start:c.start||addMonths(c.end,-c.months),end:c.end,no:c.no||c.id,user:c.user,pass:c.pass,host:c.host,note:c.note};
+  LAST={name:c.name,phone:c.phone,months:c.months,price:c.price,start:c.start||addMonths(c.end,-c.months),end:c.end,no:c.no||c.id,user:c.user,pass:c.pass,host:c.host,note:c.note,pl:c.pl};
   document.querySelector('nav button[data-t="r"]').click();
   draw(LAST);$("cv").style.display="block";$("rshare").style.display="flex";
   $("cv").scrollIntoView({behavior:"smooth"});
@@ -342,13 +348,14 @@ function importRows(text){
     const c=DB.c.find(x=>x.user===user);
     if(c){
       c.pass=pass||c.pass;
+      if(q.pl)c.pl=String(q.pl);
       /* never move a date back: a renewal made in the ledger may be newer than what the panel showed */
       if(good(q.e)||end>c.end){c.end=end||c.end;if(months)c.months=months;if(start)c.start=start}
       updated++;return;
     }
     if(!end){skipped++;return}
     const id="P-"+user;
-    DB.c.push({id,no:id,name:String(q.n||user),phone:digits(q.t||"").trim(),months:months||1,price:PRICES[months]||0,cost:0,end,user,pass,host:DB.host||"",start:start||today(),note:String(q.o||"")});
+    DB.c.push({id,no:id,name:String(q.n||user),phone:digits(q.t||"").trim(),months:months||1,price:PRICES[months]||0,cost:0,end,user,pass,host:DB.host||"",start:start||today(),note:String(q.o||""),pl:String(q.pl||"")});
     added++;
   });
   save();
@@ -423,7 +430,7 @@ function sell(q,phone,price,record){
   const user=String(q.u),d=describe(q);let c=DB.c.find(x=>x.user===user);
   if(d.trial){
     /* a test is not a customer to renew: the money is recorded once, nothing else */
-    LAST={name:d.name,phone:digits(phone||d.phone).trim(),months:0,dur:d.trial,price:TRIAL_PRICE,start:q.s||today(),end:d.end+(q.et?" "+q.et:""),no:"MX-"+Date.now().toString(36).toUpperCase().slice(-6),user,pass:String(q.w||""),host:DB.host||""};
+    LAST={name:d.name,phone:digits(phone||d.phone).trim(),months:0,dur:d.trial,price:TRIAL_PRICE,start:q.s||today(),end:d.end+(q.et?" "+q.et:""),no:"MX-"+Date.now().toString(36).toUpperCase().slice(-6),user,pass:String(q.w||""),host:DB.host||"",pl:q.pl||""};
     DB.tr=DB.tr||{};
     if(d.end&&DB.tr[user]!==d.end){DB.tr[user]=d.end;DB.m.push({id:LAST.no,d:today(),k:"s",a:TRIAL_PRICE,c:0,n:d.trial+" - "+d.name});save();drawMoney()}
     document.querySelector('nav button[data-t="r"]').click();
@@ -435,6 +442,7 @@ function sell(q,phone,price,record){
   if(!c){c={id:"P-"+user,name:d.name,user};DB.c.push(c)}
   const no="MX-"+Date.now().toString(36).toUpperCase().slice(-6),start=addMonths(end,-d.months);
   if(q.o)c.note=String(q.o);
+  if(q.pl)c.pl=String(q.pl);
   Object.assign(c,{phone:digits(phone||d.phone).trim(),months:d.months,price,cost:c.cost||0,end,pass:String(q.w||c.pass||""),host:c.host||DB.host||"",start,no});
   if(record){DB.m.push({id:no,d:today(),k:"s",a:price,c:c.cost,n:"اشتراك "+durName(d.months)+" - "+c.name});c.sold=end}
   save();drawList();drawMoney();again(c);
