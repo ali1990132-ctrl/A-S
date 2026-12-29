@@ -448,7 +448,7 @@ function panelEnd(q){
 function trial(q){
   const p=String(q.pk||""),h=/(\d+)\s*(hours?|hrs?)\b/i.exec(p),good=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
   const short=!/month|year/i.test(p)&&good(q.s)&&good(q.e)&&(new Date(q.e)-new Date(q.s))/864e5<=3;
-  if(!h&&!short&&!/trial|test|demo/i.test(p))return "";
+  if(!h&&!short&&!/trial|test|demo|تجريب/i.test(p))return "";
   return h?"تجريبي "+h[1]+" ساعة":"تجريبي";
 }
 /* rows the ledger does not know yet, or that now run longer than the ledger says */
