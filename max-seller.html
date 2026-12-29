@@ -55,6 +55,11 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
 </section>
 
 <section id="c">
+  <button id="imb" style="width:100%;margin-top:10px">📥 استيراد من اللوحة</button>
+  <div id="imbox" style="display:none">
+    <textarea id="imt" rows="3" dir="ltr" placeholder="الصق هنا" style="font:inherit;width:100%;background:#0f2a1d;color:#eafaf1;border:2px solid #1f5a3b;border-radius:12px;padding:11px;margin-top:8px"></textarea>
+    <div class="row"><button id="imp" type="button">📋 لصق</button><button id="imgo" class="go" type="button">✅ استيراد</button></div>
+  </div>
   <div class="row"><button class="sm on" data-f="soon">خلال 7 أيام</button><button class="sm" data-f="late">منتهي</button><button class="sm" data-f="all">الكل</button></div>
   <input id="q" placeholder="🔎 ابحث بالاسم أو الرقم" aria-label="بحث">
   <div id="list"></div>
@@ -305,6 +310,43 @@ $("rf").onchange=async e=>{
   e.target.value="";
 };
 drawList();drawMoney();
+
+/* subscribers pulled from the server panel inside the app (MAXLEDGER1:[...]) */
+function importRows(text){
+  const at=text.indexOf("MAXLEDGER1:");if(at<0)return null;
+  let rows;try{rows=JSON.parse(text.slice(at+11).trim())}catch(e){return null}
+  if(!Array.isArray(rows))return null;
+  const good=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
+  let added=0,updated=0,skipped=0;
+  rows.forEach(q=>{
+    if(!q||!q.u){skipped++;return}
+    const user=String(q.u),pass=String(q.w||""),months=num(q.m||0);
+    const start=good(q.s)?q.s:"",end=good(q.e)?q.e:(start&&months?addMonths(start,months):"");
+    const c=DB.c.find(x=>x.user===user);
+    if(c){
+      c.pass=pass||c.pass;
+      /* never move a date back: a renewal made in the ledger may be newer than what the panel showed */
+      if(good(q.e)||end>c.end){c.end=end||c.end;if(months)c.months=months;if(start)c.start=start}
+      updated++;return;
+    }
+    if(!end){skipped++;return}
+    const id="P-"+user;
+    DB.c.push({id,no:id,name:String(q.n||user),phone:digits(q.t||"").trim(),months:months||1,price:PRICES[months]||0,cost:0,end,user,pass,host:DB.host||"",start:start||today(),note:String(q.o||"")});
+    added++;
+  });
+  save();
+  return {added,updated,skipped};
+}
+const openImport=()=>{$("imbox").style.display="block"};
+$("imb").onclick=openImport;
+$("imp").onclick=async()=>{try{$("imt").value=await navigator.clipboard.readText()}catch(e){toast("دوس ضغطة طويلة بالمربع واختار لصق")}};
+$("imgo").onclick=()=>{
+  const r=importRows($("imt").value);
+  if(!r){toast("الصق النص اللي نسخه التطبيق");return}
+  $("imt").value="";$("imbox").style.display="none";drawList();drawMoney();
+  toast("انضاف "+r.added+" · تحدث "+r.updated+(r.skipped?" · بلا تاريخ "+r.skipped:""));
+};
+if(location.hash==="#import"){document.querySelector('nav button[data-t="c"]').click();openImport()}
 </script>
 </body>
 </html>
