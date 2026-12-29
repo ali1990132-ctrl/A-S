@@ -272,16 +272,17 @@ function link(c){
   return new URL("max-card.html",location.href).href+"#"+b;
 }
 const withLink=c=>myPhone()===PHONE&&(c.user||c.pass||c.host)?"\n\n📋 انسخ معلوماتك من هنا:\n"+link(c):"";
-const rtext=r=>"🧾 وصل اشتراك "+myName()+"\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+(r.dur||durName(r.months))+(r.price?"\nالمبلغ: "+fmt(r.price):"")+"\n"+info(r)+(r.note?"\nملاحظات: "+r.note:"")+"\n⚠️ "+ONE_DEVICE+(myPhone()?"\nللتجديد: "+myPhone():"")+withLink(r);
+const withCheck=r=>checkUrl(r)?"\n\n🔗 تابع اشتراكك من هنا:\n"+checkUrl(r):"";
+const rtext=r=>"🧾 وصل اشتراك "+myName()+"\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+(r.dur||durName(r.months))+(r.price?"\nالمبلغ: "+fmt(r.price):"")+"\n"+info(r)+(r.note?"\nملاحظات: "+r.note:"")+"\n⚠️ "+ONE_DEVICE+(myPhone()?"\nللتجديد: "+myPhone():"")+withLink(r)+withCheck(r);
 async function copyText(t){
   try{await navigator.clipboard.writeText(t)}
   catch(e){const a=el("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}
   toast("انتسخت المعلومات ✓");
 }
 $("rcp").onclick=()=>copyText(info(LAST));
-$("rs").onclick=()=>window.AGENT?AGENT.shareImage($("cv").toDataURL("image/png"),"معلومات اشتراكك:\n"+info(LAST)+withLink(LAST)):$("cv").toBlob(async b=>{
+$("rs").onclick=()=>window.AGENT?AGENT.shareImage($("cv").toDataURL("image/png"),"معلومات اشتراكك:\n"+info(LAST)+withLink(LAST)+withCheck(LAST)):$("cv").toBlob(async b=>{
   const f=new File([b],"receipt-"+LAST.no+".png",{type:"image/png"});
-  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"معلومات اشتراكك:\n"+info(LAST)+withLink(LAST)});return}}catch(e){if(e.name==="AbortError")return}
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"معلومات اشتراكك:\n"+info(LAST)+withLink(LAST)+withCheck(LAST)});return}}catch(e){if(e.name==="AbortError")return}
   const a=el("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();toast("نزلت الصورة، دزها من المعرض");
 });
 $("rw").onclick=()=>window.open("https://wa.me/"+(LAST.phone?wa(LAST.phone):"")+"?text="+encodeURIComponent(rtext(LAST)),"_blank");
@@ -691,11 +692,14 @@ $("repsend").onclick=()=>{
 };
 
 /* customer self-check link: shows only his own expiry, nothing secret */
-function checkLink(c){
+function checkUrl(c){
+  if(!c||!c.end)return "";
   const bytes=new TextEncoder().encode(JSON.stringify({n:c.name,e:c.end,s:myName(),p:myPhone()}));
   const b64=btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-  const url=new URL("max-check.html",location.href).href+"#"+b64;
-  const t="رابطك لمتابعة تاريخ اشتراكك بنفسك:\n"+url;
+  return new URL("max-check.html",location.href).href+"#"+b64;
+}
+function checkLink(c){
+  const url=checkUrl(c),t="رابطك لمتابعة تاريخ اشتراكك بنفسك:\n"+url;
   if(c.phone){window.open("https://wa.me/"+wa(c.phone)+"?text="+encodeURIComponent(t),"_blank");return}
   copyText(url);
 }
