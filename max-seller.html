@@ -52,6 +52,14 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
   <div class="row"><button class="go" id="rmake">إصدار الوصل وحفظ الزبون</button></div>
   <canvas id="cv" width="900" height="1300"></canvas>
   <div class="row" id="rshare" style="display:none"><button class="go" id="rs">📤 مشاركة الوصل</button><button id="rw">💬 رسالة واتساب</button><button id="rcp">📋 نسخ المعلومات</button></div>
+  <div class="card" style="margin-top:14px">
+    <b>🖼️ بوستر الأسعار</b>
+    <input id="pshop" placeholder="اسم المحل" aria-label="اسم المحل">
+    <input id="pphone" inputmode="tel" placeholder="رقم الموبايل" aria-label="رقم الموبايل">
+    <div class="row"><button class="go" id="pmake" type="button">سوّي البوستر</button></div>
+    <canvas id="pcv" style="display:none;width:100%;margin-top:10px;border-radius:12px"></canvas>
+    <div class="row" id="pshare" style="display:none"><button type="button" id="psend">📤 شارك البوستر</button></div>
+  </div>
 </section>
 
 <section id="c">
@@ -89,7 +97,9 @@ const PHONE="07711608207",KEY="mx_seller_v1";
 const $=id=>document.getElementById(id);
 let DB={c:[],m:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.c)&&Array.isArray(s.m))DB=s}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast("ما انحفظ! المتصفح مانع التخزين")}}
+/* window.AGENT exists only inside the agent app; in a browser everything behaves as before */
+function sync(){if(window.AGENT)AGENT.sync(JSON.stringify(DB.c.map(c=>[c.name,c.end])))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast("ما انحفظ! المتصفح مانع التخزين")}sync()}
 let tm;function toast(t){const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(tm);tm=setTimeout(()=>m.style.display="none",2800)}
 const digits=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 const num=s=>parseInt(digits(s).replace(/[^0-9]/g,""),10)||0;
@@ -199,7 +209,7 @@ async function copyText(t){
   toast("انتسخت المعلومات ✓");
 }
 $("rcp").onclick=()=>copyText(info(LAST));
-$("rs").onclick=()=>$("cv").toBlob(async b=>{
+$("rs").onclick=()=>window.AGENT?AGENT.shareImage($("cv").toDataURL("image/png"),"معلومات اشتراكك:\n"+info(LAST)+withLink(LAST)):$("cv").toBlob(async b=>{
   const f=new File([b],"receipt-"+LAST.no+".png",{type:"image/png"});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"معلومات اشتراكك:\n"+info(LAST)+withLink(LAST)});return}}catch(e){if(e.name==="AbortError")return}
   const a=el("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();toast("نزلت الصورة، دزها من المعرض");
@@ -234,14 +244,21 @@ function drawList(){
       const t="هلو "+c.name+" 🌹\nاشتراكك بـ MAX TV PRO "+(d<0?"انتهى بتاريخ ":"ينتهي بتاريخ ")+c.end+".\nتحب نجدده؟ "+durName(c.months)+" بـ "+fmt(c.price)+".";
       window.open("https://wa.me/"+(c.phone?wa(c.phone):"")+"?text="+encodeURIComponent(t),"_blank");
     },"go"),btn("🔁 جدّد",()=>{
+      /* agent app: the panel opens on this subscriber; recorded after the agent confirms there */
+      if(window.AGENT&&c.user){AGENT.renew(c.user,c.name);return}
       if(!confirm("تجديد "+c.name+" لمدة "+durName(c.months)+" بـ "+fmt(c.price)+"؟"))return;
-      c.start=d<0?today():c.end;c.no="MX-"+Date.now().toString(36).toUpperCase().slice(-6);c.end=addMonths(c.start,c.months);
-      DB.m.push({id:Date.now().toString(36),d:today(),k:"s",a:c.price,c:c.cost||0,n:"تجديد "+durName(c.months)+" - "+c.name});
-      save();drawList();toast("تجدد لغاية "+c.end);
+      renew(c);
     }),btn("🗑️ حذف",()=>{if(confirm("حذف "+c.name+" من الدفتر؟")){DB.c=DB.c.filter(x=>x!==c);save();drawList()}}));
     k.append(r);box.append(k);
   });
 }
+
+function renew(c){
+  c.start=left(c.end)<0?today():c.end;c.no="MX-"+Date.now().toString(36).toUpperCase().slice(-6);c.end=addMonths(c.start,c.months);
+  DB.m.push({id:Date.now().toString(36),d:today(),k:"s",a:c.price,c:c.cost||0,n:"تجديد "+durName(c.months)+" - "+c.name});
+  save();drawList();drawMoney();toast("تجدد لغاية "+c.end);
+}
+function renewByUser(u){const c=DB.c.find(x=>x.user===u);if(!c)return "";renew(c);return c.end}
 
 /* edit a saved customer, inside its own card */
 function edit(c,k){
@@ -298,7 +315,7 @@ $("kadd").onclick=()=>{
   DB.m.push({id:Date.now().toString(36),d:today(),k:$("kt").value,a,c:0,n:$("kn").value.trim()});
   $("ka").value="";$("kn").value="";$("mo").value=today().slice(0,7);save();drawMoney();toast("انضاف ✓");
 };
-$("bk").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:"application/json"}));a.download="max-daftar-"+today()+".json";a.click();toast("نزلت النسخة بالتنزيلات")};
+$("bk").onclick=()=>{if(window.AGENT){AGENT.saveBackup("max-daftar-"+today()+".json",JSON.stringify(DB));return}const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:"application/json"}));a.download="max-daftar-"+today()+".json";a.click();toast("نزلت النسخة بالتنزيلات")};
 $("rs2").onclick=()=>$("rf").click();
 $("rf").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
@@ -339,7 +356,7 @@ function importRows(text){
 }
 const openImport=()=>{$("imbox").style.display="block"};
 $("imb").onclick=openImport;
-$("imp").onclick=async()=>{try{$("imt").value=await navigator.clipboard.readText()}catch(e){toast("دوس ضغطة طويلة بالمربع واختار لصق")}};
+$("imp").onclick=async()=>{if(window.AGENT){$("imt").value=AGENT.clipboard();return}try{$("imt").value=await navigator.clipboard.readText()}catch(e){toast("دوس ضغطة طويلة بالمربع واختار لصق")}};
 $("imgo").onclick=()=>{
   const r=importRows($("imt").value);
   if(!r){toast("الصق النص اللي نسخه التطبيق");return}
@@ -347,6 +364,39 @@ $("imgo").onclick=()=>{
   toast("انضاف "+r.added+" · تحدث "+r.updated+(r.skipped?" · بلا تاريخ "+r.skipped:""));
 };
 if(location.hash==="#import"){document.querySelector('nav button[data-t="c"]').click();openImport()}
+
+/* price poster for the status / page */
+$("pshop").value=DB.shop||"";$("pphone").value=DB.shopPhone||PHONE;
+$("pmake").onclick=()=>{
+  const shop=$("pshop").value.trim()||"MAX TV PRO",phone=digits($("pphone").value).trim();
+  DB.shop=$("pshop").value.trim();DB.shopPhone=phone;save();
+  const cv=$("pcv"),x=cv.getContext("2d");cv.width=900;cv.height=1200;
+  const g=x.createLinearGradient(0,0,0,1200);g.addColorStop(0,"#14532d");g.addColorStop(1,"#03140a");
+  x.fillStyle=g;x.fillRect(0,0,900,1200);x.strokeStyle="#f1c40f";x.lineWidth=8;x.strokeRect(24,24,852,1152);
+  x.textAlign="center";x.direction="rtl";
+  if(LOGO.complete&&LOGO.naturalWidth){const q=200/Math.max(LOGO.naturalWidth,LOGO.naturalHeight),w=LOGO.naturalWidth*q,h=LOGO.naturalHeight*q;x.drawImage(LOGO,450-w/2,60,w,h)}
+  x.fillStyle="#f1c40f";x.font="bold 60px system-ui,Tahoma";x.fillText(shop,450,345,780);
+  x.fillStyle="#fff";x.font="bold 40px system-ui,Tahoma";x.fillText("أسعار الاشتراك",450,420);
+  [1,3,6,12].forEach((m,i)=>{
+    const y=520+i*130;
+    x.fillStyle="#0b1f15";x.fillRect(90,y-65,720,105);x.strokeStyle="#22c55e";x.lineWidth=3;x.strokeRect(90,y-65,720,105);
+    x.direction="rtl";x.fillStyle="#fff";x.font="bold 44px system-ui,Tahoma";x.textAlign="right";x.fillText(durName(m),760,y+3);
+    x.fillStyle="#4ade80";x.textAlign="left";x.fillText(fmt(PRICES[m]),140,y+3);
+  });
+  x.direction="rtl";x.textAlign="center";x.fillStyle="#9fc9b2";x.font="34px system-ui,Tahoma";x.fillText("للاشتراك والتجديد عالواتساب",450,1070);
+  x.fillStyle="#f1c40f";x.font="bold 56px system-ui,Tahoma";x.direction="ltr";x.fillText(phone,450,1140);
+  cv.style.display="block";$("pshare").style.display="flex";
+};
+$("psend").onclick=()=>{
+  const cv=$("pcv");
+  if(window.AGENT){AGENT.shareImage(cv.toDataURL("image/png"),"");return}
+  cv.toBlob(async b=>{
+    const f=new File([b],"prices.png",{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==="AbortError")return}
+    const a=el("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();toast("نزلت الصورة، دزها من المعرض");
+  });
+};
+sync();
 </script>
 </body>
 </html>
