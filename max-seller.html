@@ -33,6 +33,7 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
 <nav>
   <button data-t="r" class="on">🧾 وصل</button>
   <button data-t="c">👥 التجديدات</button>
+  <button data-t="d">💳 الديون</button>
   <button data-t="p">💰 الأرباح</button>
 </nav>
 
@@ -63,6 +64,7 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
     <label>السعر (د.ع)<input id="ra" inputmode="numeric"></label>
     <label>كلفته عليك (اختياري)<input id="rc" inputmode="numeric"></label>
   </div>
+  <label>الباقي عليه - دين (اختياري)<input id="ro" inputmode="numeric" placeholder="0 إذا دفع كامل"></label>
   <label>تاريخ البدء<input id="rd" type="date"></label>
   <label>ملاحظات (تطلع بالوصل)<input id="rnote" autocomplete="off"></label>
   <div class="row"><button class="go" id="rmake">إصدار الوصل وحفظ الزبون</button></div>
@@ -79,6 +81,17 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
 </section>
 
 <section id="c">
+  <button id="balb" style="width:100%;margin-top:10px">🪙 رصيد اللوحات</button>
+  <div id="balbox" style="display:none"></div>
+  <button id="bcb" style="width:100%;margin-top:10px">📢 رسالة جماعية</button>
+  <div id="bcbox" style="display:none">
+    <textarea id="bct" rows="3" placeholder="اكتب رسالة العرض هنا" style="font:inherit;width:100%;background:#0f2a1d;color:#eafaf1;border:2px solid #1f5a3b;border-radius:12px;padding:11px;margin-top:8px"></textarea>
+    <div class="row"><button id="bcgo" class="go" type="button">ابدأ</button></div>
+    <div id="bcrun" style="display:none">
+      <div class="big"><span id="bcname"></span><b id="bcidx"></b></div>
+      <div class="row"><button id="bcnext" class="go" type="button">💬 التالي</button><button id="bcstop" type="button">إنهاء</button></div>
+    </div>
+  </div>
   <button id="imb" style="width:100%;margin-top:10px">📥 استيراد من اللوحة</button>
   <div id="imbox" style="display:none">
     <textarea id="imt" rows="3" dir="ltr" placeholder="الصق هنا" style="font:inherit;width:100%;background:#0f2a1d;color:#eafaf1;border:2px solid #1f5a3b;border-radius:12px;padding:11px;margin-top:8px"></textarea>
@@ -87,6 +100,11 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
   <div class="row"><button class="sm on" data-f="soon">خلال 7 أيام</button><button class="sm" data-f="late">منتهي</button><button class="sm" data-f="all">الكل</button></div>
   <input id="q" placeholder="🔎 ابحث بالاسم أو الرقم" aria-label="بحث">
   <div id="list"></div>
+</section>
+
+<section id="d">
+  <div class="big" style="border-color:#f59e0b"><span>مجموع الديون</span><b id="dt" style="color:#f1c40f">0</b></div>
+  <div id="debts"></div>
 </section>
 
 <section id="p">
@@ -102,6 +120,10 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
     <div class="row"><button class="go" id="kadd">إضافة</button></div>
   </div>
   <div id="moves"></div>
+  <div class="row"><button id="topb" type="button">🏆 الأكثر دفعاً</button><button id="repb" type="button">📊 تقرير الشهر</button></div>
+  <canvas id="repcv" style="display:none;width:100%;margin-top:10px;border-radius:12px"></canvas>
+  <div class="row" id="repshare" style="display:none"><button type="button" id="repsend">📤 شارك التقرير</button></div>
+  <div id="topbox"></div>
   <div class="row"><button id="bk">⬇️ نسخة احتياطية</button><button id="rs2">⬆️ استرجاع</button></div>
   <input type="file" id="rf" accept=".json,application/json" hidden>
   <div class="note">بياناتك محفوظة على هذا الموبايل وبهذا المتصفح فقط. إذا مسحت بيانات المتصفح تروح، فخذ نسخة احتياطية كل أسبوع.</div>
@@ -156,12 +178,14 @@ function applyMine(){
 }
 applyMine();
 $("ra").value=PRICES[$("rm").value];
+$("rn").oninput=()=>{$("ro").value=""};
 $("rm").onchange=()=>{$("ra").value=PRICES[$("rm").value]};
 $("rh").value=DB.host||"";
 $("rmake").onclick=()=>{
-  const name=$("rn").value.trim(),phone=digits($("rp").value).trim(),months=num($("rm").value),price=num($("ra").value),cost=num($("rc").value),start=$("rd").value||today();
+  const name=$("rn").value.trim(),phone=digits($("rp").value).trim(),months=num($("rm").value),price=num($("ra").value),owe=num($("ro").value),cost=num($("rc").value),start=$("rd").value||today();
   if(!name){toast("اكتب اسم الزبون");return}
   if(!price){toast("اكتب السعر");return}
+  if(owe>price){toast("الدين أكثر من السعر");return}
   const user=$("ru").value.trim(),pass=$("rpw").value.trim(),host=$("rh").value.trim();
   const sig=[name,phone,months,price,start,user,pass,host].join("|");
   if(!LAST||LAST.sig!==sig){
@@ -174,10 +198,12 @@ $("rmake").onclick=()=>{
     const old=LAST&&LAST.sig&&LAST.name===name&&LAST.start===start&&LAST.months===months&&DB.m.find(x=>x.id===LAST.no);
     if(old){Object.assign(old,{a:price,c:cost,n:"اشتراك "+durName(months)+" - "+name,id:no})}
     else DB.m.push({id:no,d:today(),k:"s",a:price,c:cost,n:"اشتراك "+durName(months)+" - "+name});
+    /* a corrected receipt replaces its own debt instead of adding it twice */
+    setOwe(c,(c.owe||0)-(old?LAST.owe||0:0)+owe);
     save();
-    LAST={sig,name,phone,months,price,start,end,no,user,pass,host,pl:c.pl};
+    LAST={owe,sig,name,phone,months,price,start,end,no,user,pass,host,pl:c.pl};
   }
-  else{const note=$("rnote").value.trim(),c=DB.c.find(x=>x.no===LAST.no);if(note&&c){c.note=note;save()}}
+  else{const note=$("rnote").value.trim(),c=DB.c.find(x=>x.no===LAST.no);if(c){if(note)c.note=note;setOwe(c,(c.owe||0)-(LAST.owe||0)+owe);LAST.owe=owe;save()}}
   LAST.note=$("rnote").value.trim()||LAST.note||"";
   draw(LAST);$("cv").style.display="block";$("rshare").style.display="flex";
   toast("انحفظ الزبون ✓");
@@ -273,6 +299,7 @@ let FILTER="soon";
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===b));drawList()});
 $("q").oninput=drawList;
 function drawList(){
+  drawDebts();
   const box=$("list");box.textContent="";
   const q=digits($("q").value.trim());
   const list=DB.c.filter(c=>{const d=left(c.end);return (q?(c.name.includes(q)||(c.phone||"").includes(q)||(c.note||"").includes(q)):FILTER==="all"||(FILTER==="soon"?d>=0&&d<=7:d<0))}).sort((a,b)=>a.end.localeCompare(b.end));
@@ -281,18 +308,21 @@ function drawList(){
     const d=left(c.end),k=el("div",null,"card"+(d<0?" late":d<=7?" soon":""));
     k.append(el("b",c.name),el("small",(c.phone||"بدون رقم")+" · "+durName(c.months)+" · ينتهي "+c.end),el("small",d<0?"منتهي من "+(-d)+" يوم":d===0?"ينتهي اليوم":"باقي "+d+" يوم"));
     if(c.note)k.append(el("small","📝 "+c.note));
+    if(c.owe){const o=el("small","💳 عليه "+fmt(c.owe));o.style.color="#f1c40f";k.append(o)}
     const r=el("div",null,"row");
     if(c.user||c.pass||c.host)r.append(btn("📋 نسخ",()=>copyText(info(c))));
-    r.append(btn("📤 الوصل",()=>again(c)),btn("✏️ تعديل",()=>edit(c,k)));
+    r.append(btn("📤 الوصل",()=>again(c)),btn("✏️ تعديل",()=>edit(c,k)),btn("💳 دين",()=>money(c,k,"add")),btn("🔗 رابط",()=>checkLink(c)));
     r.append(btn("💬 ذكّره",()=>{
       const t="هلو "+c.name+" 🌹\nاشتراكك بـ "+myName()+" "+(d<0?"انتهى بتاريخ ":"ينتهي بتاريخ ")+c.end+".\nتحب نجدده؟ "+durName(c.months)+" بـ "+fmt(c.price)+".";
       window.open("https://wa.me/"+(c.phone?wa(c.phone):"")+"?text="+encodeURIComponent(t),"_blank");
-    },"go"),btn("🔁 جدّد",()=>{
+    },"go"));
+    if(d<-30)r.append(btn("📢 عرض خاص",()=>winback(c)));
+    r.append(btn("🔁 جدّد",()=>{
       /* agent app: the panel opens on this subscriber; recorded after the agent confirms there */
       if(window.AGENT&&c.user){AGENT.renew(c.user,c.name);return}
       if(!confirm("تجديد "+c.name+" لمدة "+durName(c.months)+" بـ "+fmt(c.price)+"؟"))return;
       renew(c);
-    }),btn("🗑️ حذف",()=>{if(confirm("حذف "+c.name+" من الدفتر؟")){DB.c=DB.c.filter(x=>x!==c);save();drawList()}}));
+    }),btn("🗑️ حذف",()=>{if(confirm("حذف "+c.name+" من الدفتر؟"+(c.owe?"\nعليه دين "+fmt(c.owe)+" وينمسح وياه":""))){DB.c=DB.c.filter(x=>x!==c);save();drawList()}}));
     k.append(r);box.append(k);
   });
 }
@@ -336,6 +366,39 @@ function edit(c,k){
   },"go"),btn("إلغاء",drawList));
   k.append(r);
   k.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* debts: what a customer still owes; the sale itself is already counted */
+function setOwe(c,v){v=Math.max(0,v);if(v)c.owe=v;else delete c.owe}
+function money(c,k,mode){
+  k.textContent="";
+  const add=mode==="add";
+  k.append(el("b",(add?"💳 دين جديد على ":"✅ تسديد من ")+c.name),el("small","عليه حالياً "+fmt(c.owe||0)));
+  const i=el("input");i.inputMode="numeric";i.placeholder="المبلغ";i.value=add?"":c.owe;
+  const r=el("div",null,"row");
+  r.append(btn("💾 حفظ",()=>{
+    const a=num(i.value);
+    if(!a){toast("اكتب المبلغ");return}
+    if(!add&&a>c.owe){toast("المبلغ أكثر من الدين");return}
+    setOwe(c,(c.owe||0)+(add?a:-a));save();drawList();toast(c.owe?"الباقي عليه "+fmt(c.owe):"ماكو عليه دين ✓");
+  },"go"),btn("إلغاء",drawList));
+  k.append(i,r);
+}
+function drawDebts(){
+  const box=$("debts");box.textContent="";
+  const list=DB.c.filter(c=>c.owe>0).sort((a,b)=>b.owe-a.owe);
+  $("dt").textContent=fmt(list.reduce((t,c)=>t+c.owe,0));
+  if(!list.length){box.append(el("div","ماكو ديون. من تسوي وصل اكتب الباقي عليه، أو اضغط «دين» عند الزبون بالتجديدات.","note"));return}
+  list.forEach(c=>{
+    const k=el("div",null,"card soon");
+    k.append(el("b",c.name),el("small",(c.phone||"بدون رقم")+" · ينتهي "+c.end),el("small","💳 عليه "+fmt(c.owe)));
+    const r=el("div",null,"row");
+    r.append(btn("💬 طالبه",()=>{
+      const t="هلو "+c.name+" 🌹\nتذكير: باقي بذمتك "+fmt(c.owe)+" عن اشتراك "+myName()+".\nممنونين منك.";
+      window.open("https://wa.me/"+(c.phone?wa(c.phone):"")+"?text="+encodeURIComponent(t),"_blank");
+    },"go"),btn("✅ سدد",()=>money(c,k,"pay")),btn("💳 زيد",()=>money(c,k,"add")));
+    k.append(r);box.append(k);
+  });
 }
 
 /* money */
@@ -484,6 +547,7 @@ function enroll(q){
   if(q.pl&&!c.pl)c.pl=String(q.pl);
   if(q.o)c.note=String(q.o);
   if(!c.no)c.no="P-"+user;
+  if(!c.charged||c.charged<c.end){deduct(c.pl,d.months);c.charged=c.end}
   save();drawList();
   return c.end;
 }
@@ -505,10 +569,137 @@ function sell(q,phone,price,record){
   if(q.o)c.note=String(q.o);
   if(q.pl)c.pl=String(q.pl);
   Object.assign(c,{phone:digits(phone||d.phone).trim(),months:d.months,price,cost:c.cost||0,end,pass:String(q.w||c.pass||""),host:c.host||DB.host||"",start,no});
-  if(record){DB.m.push({id:no,d:today(),k:"s",a:price,c:c.cost,n:"اشتراك "+durName(d.months)+" - "+c.name});c.sold=end}
+  if(record){DB.m.push({id:no,d:today(),k:"s",a:price,c:c.cost,n:"اشتراك "+durName(d.months)+" - "+c.name});c.sold=end;if(c.pl)deduct(c.pl,d.months)}
   save();drawList();drawMoney();again(c);
   return true;
 }
+
+/* 1) panel credit: what you paid the panel owner; shrinks automatically with each activation */
+DB.bal=DB.bal||{};DB.balCost=DB.balCost||{};
+function deduct(pl,months){
+  if(!pl||!DB.balCost[pl])return;
+  const cost=DB.balCost[pl]*months;
+  DB.bal[pl]=(DB.bal[pl]||0)-cost;
+  if(DB.bal[pl]<=DB.balCost[pl])toast("⚠️ رصيد لوحة "+pl+" قرب يخلص: "+fmt(DB.bal[pl]));
+}
+function panelLetters(){
+  const s=new Set(Object.keys(DB.bal));Object.keys(DB.balCost).forEach(k=>s.add(k));DB.c.forEach(c=>{if(c.pl)s.add(c.pl)});
+  return[...s].sort();
+}
+function drawBal(){
+  const box=$("balbox");box.textContent="";
+  panelLetters().forEach(pl=>{
+    const k=el("div",null,"card");
+    k.append(el("b","لوحة "+pl),el("small","الرصيد الحالي: "+fmt(DB.bal[pl]||0)));
+    const add=el("input");add.inputMode="numeric";add.placeholder="مبلغ الشحن";
+    const cost=el("input");cost.inputMode="numeric";cost.placeholder="تكلفة الشهر الواحد";cost.value=DB.balCost[pl]||"";
+    const r=el("div",null,"row");
+    r.append(btn("⚡ اشحن",()=>{const a=num(add.value);if(!a){toast("اكتب المبلغ");return}DB.bal[pl]=(DB.bal[pl]||0)+a;save();drawBal();toast("انشحن ✓")},"go"));
+    r.append(btn("💾 حفظ التكلفة",()=>{DB.balCost[pl]=num(cost.value);save();toast("انحفظت ✓")}));
+    k.append(add,cost,r);box.append(k);
+  });
+  const nl=el("input");nl.placeholder="حرف لوحة جديدة (مثلاً M)";nl.maxLength=2;nl.style.textTransform="uppercase";
+  const r2=el("div",null,"row");r2.append(btn("➕ لوحة",()=>{const v=nl.value.trim().toUpperCase();if(!v){toast("اكتب الحرف");return}DB.bal[v]=DB.bal[v]||0;save();drawBal()},"go"));
+  box.append(nl,r2);
+}
+$("balb").onclick=()=>{const on=$("balbox").style.display==="none";$("balbox").style.display=on?"block":"none";if(on)drawBal()};
+
+/* 2) win-back: lapsed more than a month, offered a distinct message */
+function winback(c){
+  const t="هلو "+c.name+" 🌹\nصار إلك فترة ما مجدد اشتراكك بـ"+myName()+".\nرجعلنا، وإلك عرض خاص بالتجديد. راسلنا وتعال نرتب إلك.";
+  window.open("https://wa.me/"+(c.phone?wa(c.phone):"")+"?text="+encodeURIComponent(t),"_blank");
+}
+
+/* 3) broadcast: one message, sent one at a time to avoid WhatsApp's ban on real group-blasts */
+$("bcb").onclick=()=>{const on=$("bcbox").style.display==="none";$("bcbox").style.display=on?"block":"none"};
+let BQ=[],BI=0;
+$("bcgo").onclick=()=>{
+  const msg=$("bct").value.trim();if(!msg){toast("اكتب الرسالة");return}
+  BQ=DB.c.filter(c=>c.phone);BI=0;
+  if(!BQ.length){toast("ماكو زباين إلهم رقم");return}
+  $("bcrun").style.display="block";
+  $("bcname").textContent=BQ[0].name;$("bcidx").textContent="1 / "+BQ.length;
+};
+$("bcnext").onclick=()=>{
+  if(BI>=BQ.length)return;
+  const c=BQ[BI],msg=$("bct").value.trim();
+  window.open("https://wa.me/"+wa(c.phone)+"?text="+encodeURIComponent(msg),"_blank");
+  BI++;
+  if(BI>=BQ.length){toast("خلصت الكل ✓");$("bcrun").style.display="none";return}
+  $("bcname").textContent=BQ[BI].name;$("bcidx").textContent=(BI+1)+" / "+BQ.length;
+};
+$("bcstop").onclick=()=>{$("bcrun").style.display="none";BQ=[];BI=0};
+
+/* 6) who pays the most this year */
+$("topb").onclick=()=>{
+  const box=$("topbox");
+  if(box.children.length){box.textContent="";return}
+  const year=today().slice(0,4),per={};
+  DB.m.filter(x=>x.k==="s"&&x.d.startsWith(year)).forEach(x=>{
+    const name=(x.n||"").split(" - ").slice(1).join(" - ")||x.n||"";
+    per[name]=(per[name]||0)+x.a;
+  });
+  const top=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  box.textContent="";
+  if(!top.length){box.append(el("div","ماكو مبيعات هالسنة بعد","note"));return}
+  top.forEach(([name,sum],i)=>{
+    const k=el("div",null,"card");
+    k.append(el("b",(i+1)+". "+(name||"بدون اسم")),el("small","مجموع "+year+": "+fmt(sum)));
+    box.append(k);
+  });
+};
+
+/* 4) a monthly-report poster: this month vs last month */
+$("repb").onclick=()=>{
+  const ym=$("mo").value||today().slice(0,7);
+  const[y,m]=ym.split("-").map(Number);
+  const pm=m===1?(y-1)+"-12":y+"-"+pad(m-1);
+  const sum=(ym,k,f)=>DB.m.filter(x=>x.d.startsWith(ym)&&x.k===k).reduce((t,x)=>t+(x[f]||0),0);
+  const s=sum(ym,"s","a"),c=sum(ym,"s","c"),e=sum(ym,"e","a"),net=s-c-e;
+  const ps=sum(pm,"s","a"),pc=sum(pm,"s","c"),pe=sum(pm,"e","a"),pnet=ps-pc-pe;
+  const diff=pnet?Math.round((net-pnet)/Math.abs(pnet)*100):(net>0?100:0);
+  const cv=$("repcv"),x=cv.getContext("2d");
+  cv.width=900;cv.height=1000;
+  const[c1,c2,line,row,dim,hi]=THEMES[my().color]||THEMES[DEFAULT_COLOR];
+  const g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,c1);g.addColorStop(1,c2);
+  x.fillStyle=g;x.fillRect(0,0,900,1000);
+  x.strokeStyle=line;x.lineWidth=8;x.strokeRect(24,24,852,952);
+  x.direction="rtl";x.textAlign="center";
+  x.fillStyle="#f1c40f";x.font="bold 46px system-ui,Tahoma";x.fillText("📊 تقرير "+ym,450,110);
+  if(myName()){x.fillStyle=dim;x.font="30px system-ui,Tahoma";x.fillText(myName(),450,155)}
+  const rows=[["المبيعات",fmt(s)],["الكلفة",fmt(c)],["المصاريف",fmt(e)],["صافي الربح",fmt(net)]];
+  rows.forEach(([k,v],i)=>{
+    const y=250+i*110;
+    x.fillStyle=row;x.fillRect(70,y-48,760,86);
+    x.textAlign="right";x.fillStyle=dim;x.font="32px system-ui,Tahoma";x.fillText(k,790,y+8);
+    x.textAlign="left";x.fillStyle=k==="صافي الربح"?"#f1c40f":"#fff";x.font="bold 36px system-ui,Tahoma";x.fillText(v,790,y+8);
+  });
+  x.textAlign="center";
+  const cmp=pnet===0&&net===0?"ماكو مقارنة":(diff>=0?"⬆️ زاد "+diff+"% عن الشهر الماضي":"⬇️ نزل "+Math.abs(diff)+"% عن الشهر الماضي");
+  x.fillStyle=diff>=0?"#22c55e":"#ef4444";x.font="bold 32px system-ui,Tahoma";x.fillText(cmp,450,740);
+  x.fillStyle=dim;x.font="26px system-ui,Tahoma";x.fillText("الشهر الماضي: "+fmt(pnet),450,790);
+  cv.style.display="block";$("repshare").style.display="flex";
+};
+$("repsend").onclick=()=>{
+  const cv=$("repcv");
+  if(window.AGENT){AGENT.shareImage(cv.toDataURL("image/png"),"");return}
+  cv.toBlob(async b=>{
+    const f=new File([b],"report.png",{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==="AbortError")return}
+    const a=el("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();toast("نزلت الصورة، دزها من المعرض");
+  });
+};
+
+/* customer self-check link: shows only his own expiry, nothing secret */
+function checkLink(c){
+  const bytes=new TextEncoder().encode(JSON.stringify({n:c.name,e:c.end,s:myName(),p:myPhone()}));
+  const b64=btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const url=new URL("max-check.html",location.href).href+"#"+b64;
+  const t="رابطك لمتابعة تاريخ اشتراكك بنفسك:\n"+url;
+  if(c.phone){window.open("https://wa.me/"+wa(c.phone)+"?text="+encodeURIComponent(t),"_blank");return}
+  copyText(url);
+}
+
 /* settings box */
 function fillMine(){
   $("myn").value=my().name||"";$("myp").value=myPhone();$("myh").value=DB.host||"";

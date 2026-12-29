@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>اشتراكي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07150f;color:#eafaf1;font-family:system-ui,Tahoma,Arial,sans-serif;padding:16px;max-width:420px;margin:auto;min-height:100vh}
+h1{text-align:center;font-size:20px;color:#f1c40f;margin:10px 0 2px}
+p{text-align:center;color:#9fc9b2;margin:4px 0 16px}
+.card{background:#0f2a1d;border:3px solid #1f5a3b;border-radius:16px;padding:20px;text-align:center}
+.card.ok{border-color:#22c55e}.card.soon{border-color:#f59e0b}.card.late{border-color:#ef4444}
+.card b{display:block;font-size:26px;margin-top:6px}
+.card.ok b{color:#22c55e}.card.soon b{color:#f59e0b}.card.late b{color:#ef4444}
+.card small{color:#9fc9b2;display:block;margin-top:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;width:100%;margin-top:16px;background:#16a34a;color:#fff}
+.note{color:#9fc9b2;font-size:13px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<h1 id="shop">اشتراكي</h1>
+<p id="name"></p>
+<div id="box"></div>
+<script>
+function wa(p){let n=String(p).replace(/[^0-9]/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.startsWith("0"))n="964"+n.slice(1);return n}
+function show(){
+  const box=document.getElementById("box");
+  let d;
+  try{
+    const s=atob(location.hash.slice(1).replace(/-/g,"+").replace(/_/g,"/"));
+    d=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));
+  }catch(e){box.innerHTML="<p>الرابط ناقص. اطلبه من جديد من الوكيل.</p>";return}
+  document.getElementById("shop").textContent=d.s||"اشتراكي";
+  document.getElementById("name").textContent=d.n?"مرحباً "+d.n:"";
+  const today=new Date();today.setHours(0,0,0,0);
+  const[y,m,dd]=String(d.e||"").split("-").map(Number);
+  const end=y?new Date(y,m-1,dd):null;
+  if(!end){box.innerHTML="<p>ماكو معلومات اشتراك بهذا الرابط.</p>";return}
+  const left=Math.round((end-today)/86400000);
+  const cls=left<0?"late":left<=3?"soon":"ok";
+  const status=left<0?("منتهي من "+(-left)+(left===-1?" يوم":" أيام")):left===0?"ينتهي اليوم":("باقي "+left+(left===1?" يوم":" أيام"));
+  const card=document.createElement("div");card.className="card "+cls;
+  card.innerHTML="<small>تاريخ الانتهاء</small><b>"+d.e+"</b>";
+  const st=document.createElement("small");st.textContent=status;st.style.fontSize="16px";st.style.color="#eafaf1";card.append(st);
+  box.append(card);
+  if(d.p){
+    const b=document.createElement("button");b.textContent="💬 جدد الاشتراك";
+    b.onclick=()=>{
+      const t="هلو"+(d.n?" "+d.n:"")+" 🌹\nأريد أجدد اشتراكي"+(left<0?" (منتهي من "+(-left)+" يوم)":"")+".";
+      location.href="https://wa.me/"+wa(d.p)+"?text="+encodeURIComponent(t);
+    };
+    box.append(b);
+  }
+  const note=document.createElement("div");note.className="note";note.textContent="هذا الرابط لمتابعة تاريخ اشتراكك فقط";box.append(note);
+}
+onhashchange=show;show();
+</script>
+</body>
+</html>
