@@ -37,6 +37,19 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
 </nav>
 
 <section id="r" class="on">
+  <div class="row"><button type="button" id="mys">⚙️ شكل الوصل: شعارك ورقمك وألوانك وأسعارك</button></div>
+  <div class="card" id="mybox" style="display:none">
+    <label>اسم المحل<input id="myn" autocomplete="off" maxlength="30"></label>
+    <label>رقم موبايلك (يطلع بالوصل والباركود)<input id="myp" inputmode="tel" autocomplete="off"></label>
+    <label>لون الوصل</label><div class="row" id="mycolors"></div>
+    <label>أسعارك (د.ع)</label>
+    <div class="row"><label>شهر<input id="my1" inputmode="numeric"></label><label>3 أشهر<input id="my3" inputmode="numeric"></label></div>
+    <div class="row"><label>6 أشهر<input id="my6" inputmode="numeric"></label><label>سنة<input id="my12" inputmode="numeric"></label></div>
+    <label>التجريبي<input id="myt" inputmode="numeric"></label>
+    <div class="row"><button type="button" id="mylogo">🖼️ شعارك من الاستوديو</button><button type="button" id="mynologo">الشعار الأصلي</button></div>
+    <input type="file" id="myf" accept="image/*" hidden>
+    <div class="row"><button type="button" class="go" id="mysave">حفظ</button></div>
+  </div>
   <label>اسم الزبون<input id="rn" autocomplete="off"></label>
   <label>اليوزر<input id="ru" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr"></label>
   <label>الباسورد<input id="rpw" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr"></label>
@@ -124,7 +137,20 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 /* receipt */
 let LAST=null;
 $("rd").value=today();
-const PRICES={1:5000,3:10000,6:15000,12:25000},TRIAL_PRICE=1000;
+const PRICES={1:5000,3:10000,6:15000,12:25000},TRIAL_DEFAULT=1000;
+/* the agent's own look and prices */
+const THEMES={"أخضر":["#0f2a1d","#040906","#22c55e","#0b1f15","#9fc9b2","#4ade80"],"أزرق":["#0f1f3a","#040814","#3b82f6","#0b162b","#a8c1e8","#60a5fa"],"أحمر":["#3a0f14","#120405","#ef4444","#2b0b0f","#e8b4b8","#f87171"],"ذهبي":["#2e2408","#0d0a02","#eab308","#211a06","#e6d9a8","#facc15"],"بنفسجي":["#241040","#0a0414","#a855f7","#1a0b30","#cdb4ec","#c084fc"],"أسود":["#1c1c1c","#000000","#9ca3af","#141414","#b9bec6","#ffffff"]};
+const DEFAULT_PRICES=Object.assign({},PRICES);
+let TRIAL_PRICE=TRIAL_DEFAULT;
+const my=()=>DB.my||(DB.my={});
+/* in the agent app nobody gets another person's number printed for them */
+const myPhone=()=>my().phone||(window.AGENT?"":PHONE);
+const myName=()=>my().name||"MAX TV PRO";
+function applyMine(){
+  Object.assign(PRICES,DEFAULT_PRICES,my().prices||{});
+  TRIAL_PRICE=my().trial!=null?my().trial:TRIAL_DEFAULT;
+}
+applyMine();
 $("ra").value=PRICES[$("rm").value];
 $("rm").onchange=()=>{$("ra").value=PRICES[$("rm").value]};
 $("rh").value=DB.host||"";
@@ -155,9 +181,17 @@ $("rmake").onclick=()=>{
 const LOGO=new Image(),QRIMG=new Image();
 LOGO.src="max-logo.png";QRIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQAAAACLjVdSAAABo0lEQVR4Xu1ZUarDMAyLH73/lfWQZKfdGOt/NW+UJpSBNVuS08K6ib+7B35PvMWTEDvWKqcH3oBLrNLCu0/K9j6XQzkvowJdFuE4d+9/43FPVBGIEia6eq3r87L9Gi//LcBmUcec8bh//2uwXyaIAjmkoIbpCMSjsxcWZA8D0rt5eLSUuDBKpNoEm8cfx64DS0z3Ck4KyaqPhUkdaJVVq7hZACALD/MpdaUIDW9pxi5OJBGPJlK5MFpT8qloBIH+w3Lij/xYawts0LLqg8mrWTq0VPOML4vDQ+0xDqxnulj+MHn2DDczbTsy+/as+rC+tDMdKm0nork/EY8eXHz0YT5pXomrD5kOfltftMQseZPVL8x2+MMqo6G/rLWR/mPzh1yI/Ae9Kgslz3+IT6EDMUuuuIT1Md4sq18uJz8z62/vYXiy8PAQZ964HpTZvOfNt+JTRp+we6DbmlOR/sMmfSb/bUcsMVn98na+7tdS9GWQ7mb609fZVgJjL5Ln11Uf+6hwj/mqEDdRVr/Qf8yB+sV/eIzRThYe1zdPnyMLj1+2r/EPqVfP4dPXgLgAAAAASUVORK5CYII=";
 LOGO.onload=QRIMG.onload=()=>{if(LAST)draw(LAST)};
+const DEFAULT_QR=QRIMG.src;
+function applyLook(){
+  LOGO.src=my().logo||"max-logo.png";
+  const p=myPhone();
+  QRIMG.removeAttribute("src");
+  if(window.AGENT&&AGENT.qr){if(p)QRIMG.src=AGENT.qr("https://wa.me/"+wa(p))}
+  else if(p===PHONE)QRIMG.src=DEFAULT_QR;
+}
 const ONE_DEVICE="الاشتراك يشتغل على جهاز واحد بوقت واحد";
 function draw(r){
-  const cv=$("cv"),x=cv.getContext("2d"),[c1,c2,line,row,dim,hi]=["#0f2a1d","#040906","#22c55e","#0b1f15","#9fc9b2","#4ade80"];
+  const cv=$("cv"),x=cv.getContext("2d"),[c1,c2,line,row,dim,hi]=THEMES[my().color]||THEMES["أخضر"];
   x.font="30px system-ui,Tahoma";
   const lines=[];
   String(r.note||"").split("\n").forEach(p=>{let l="";p.split(/\s+/).filter(Boolean).forEach(w=>{const t=l?l+" "+w:w;if(l&&x.measureText(t).width>710){lines.push(l);l=w}else l=t});if(l)lines.push(l)});
@@ -169,14 +203,14 @@ function draw(r){
   x.strokeStyle=line;x.lineWidth=8;x.strokeRect(24,24,852,H-48);
   x.textAlign="center";
   if(LOGO.complete&&LOGO.naturalWidth){const k=170/Math.max(LOGO.naturalWidth,LOGO.naturalHeight),w=LOGO.naturalWidth*k,h=LOGO.naturalHeight*k;x.drawImage(LOGO,450-w/2,50+(170-h)/2,w,h)}
-  else{x.fillStyle="#f1c40f";x.font="bold 70px system-ui,Tahoma";x.fillText("MAX TV PRO",450,155)}
+  else{x.fillStyle="#f1c40f";x.font="bold 70px system-ui,Tahoma";x.fillText(myName(),450,155,760)}
   if(r.pl){
     /* which panel the account came from */
     x.beginPath();x.arc(790,130,62,0,Math.PI*2);x.fillStyle="#0b1f15";x.fill();x.lineWidth=6;x.strokeStyle="#f1c40f";x.stroke();
     x.direction="ltr";x.textAlign="center";x.textBaseline="middle";x.fillStyle="#f1c40f";x.font="bold 70px system-ui,Tahoma";x.fillText(r.pl,790,134,100);
     x.textBaseline="alphabetic";x.direction="rtl";
   }
-  x.fillStyle="#fff";x.font="bold 46px system-ui,Tahoma";x.fillText(r.dur?"وصل تجريبي":"وصل اشتراك",450,285);
+  x.fillStyle="#fff";x.font="bold 46px system-ui,Tahoma";x.fillText((r.dur?"وصل تجريبي":"وصل اشتراك")+(my().name?" - "+my().name:""),450,285,780);
   x.fillStyle=dim;x.font="30px system-ui,Tahoma";x.fillText("رقم الوصل: "+r.no,450,335);
   const rows=[["الزبون",r.name],["اليوزر",r.user],["الباسورد",r.pass],["الهوست",r.host],["المدة",r.dur||durName(r.months)],["المبلغ المدفوع",r.price?fmt(r.price):""],["يبدأ",r.start],["ينتهي",r.end]].filter(q=>q[1]);
   rows.forEach(([k,v],i)=>{
@@ -197,8 +231,8 @@ function draw(r){
   if(QRIMG.complete&&QRIMG.naturalWidth)x.drawImage(QRIMG,90,1165,210,210);
   x.direction="rtl";x.textAlign="right";
   x.fillStyle=hi;x.font="bold 38px system-ui,Tahoma";x.fillText("شكراً لاشتراكك 🌹",810,1205);
-  x.fillStyle="#fff";x.font="30px system-ui,Tahoma";x.fillText("امسح الباركود وجدد عالواتساب",810,1265);
-  x.fillStyle="#f1c40f";x.font="bold 40px system-ui,Tahoma";x.fillText("\u200e"+PHONE,810,1335);
+  x.fillStyle="#fff";x.font="30px system-ui,Tahoma";if(myPhone())x.fillText("امسح الباركود وجدد عالواتساب",810,1265);
+  x.fillStyle="#f1c40f";x.font="bold 40px system-ui,Tahoma";if(myPhone())x.fillText("\u200e"+myPhone(),810,1335);
   x.setTransform(1,0,0,1,0,0);
 }
 const info=c=>[["اليوزر",c.user],["الباسورد",c.pass],["الهوست",c.host],["ينتهي",c.end]].filter(q=>q[1]).map(q=>q[0]+": "+q[1]).join("\n");
@@ -207,8 +241,8 @@ function link(c){
   const b=btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   return new URL("max-card.html",location.href).href+"#"+b;
 }
-const withLink=c=>(c.user||c.pass||c.host)?"\n\n📋 انسخ معلوماتك من هنا:\n"+link(c):"";
-const rtext=r=>"🧾 وصل اشتراك MAX TV PRO\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+(r.dur||durName(r.months))+(r.price?"\nالمبلغ: "+fmt(r.price):"")+"\n"+info(r)+(r.note?"\nملاحظات: "+r.note:"")+"\n⚠️ "+ONE_DEVICE+"\nللتجديد: "+PHONE+withLink(r);
+const withLink=c=>myPhone()===PHONE&&(c.user||c.pass||c.host)?"\n\n📋 انسخ معلوماتك من هنا:\n"+link(c):"";
+const rtext=r=>"🧾 وصل اشتراك "+myName()+"\nرقم: "+r.no+"\nالزبون: "+r.name+"\nالمدة: "+(r.dur||durName(r.months))+(r.price?"\nالمبلغ: "+fmt(r.price):"")+"\n"+info(r)+(r.note?"\nملاحظات: "+r.note:"")+"\n⚠️ "+ONE_DEVICE+(myPhone()?"\nللتجديد: "+myPhone():"")+withLink(r);
 async function copyText(t){
   try{await navigator.clipboard.writeText(t)}
   catch(e){const a=el("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}
@@ -247,7 +281,7 @@ function drawList(){
     if(c.user||c.pass||c.host)r.append(btn("📋 نسخ",()=>copyText(info(c))));
     r.append(btn("📤 الوصل",()=>again(c)),btn("✏️ تعديل",()=>edit(c,k)));
     r.append(btn("💬 ذكّره",()=>{
-      const t="هلو "+c.name+" 🌹\nاشتراكك بـ MAX TV PRO "+(d<0?"انتهى بتاريخ ":"ينتهي بتاريخ ")+c.end+".\nتحب نجدده؟ "+durName(c.months)+" بـ "+fmt(c.price)+".";
+      const t="هلو "+c.name+" 🌹\nاشتراكك بـ "+myName()+" "+(d<0?"انتهى بتاريخ ":"ينتهي بتاريخ ")+c.end+".\nتحب نجدده؟ "+durName(c.months)+" بـ "+fmt(c.price)+".";
       window.open("https://wa.me/"+(c.phone?wa(c.phone):"")+"?text="+encodeURIComponent(t),"_blank");
     },"go"),btn("🔁 جدّد",()=>{
       /* agent app: the panel opens on this subscriber; recorded after the agent confirms there */
@@ -328,7 +362,7 @@ $("rf").onchange=async e=>{
   try{
     const j=JSON.parse(await f.text());
     if(!Array.isArray(j.c)||!Array.isArray(j.m))throw 0;
-    if(confirm("الاسترجاع يبدل بياناتك الحالية. أكمل؟")){DB=j;save();drawList();drawMoney();toast("رجعت البيانات ✓")}
+    if(confirm("الاسترجاع يبدل بياناتك الحالية. أكمل؟")){DB=j;save();applyMine();applyLook();drawList();drawMoney();toast("رجعت البيانات ✓")}
   }catch(x){toast("الملف مو نسخة دفتر صحيحة")}
   e.target.value="";
 };
@@ -373,9 +407,9 @@ $("imgo").onclick=()=>{
 if(location.hash==="#import"){document.querySelector('nav button[data-t="c"]').click();openImport()}
 
 /* price poster for the status / page */
-$("pshop").value=DB.shop||"";$("pphone").value=DB.shopPhone||PHONE;
+$("pshop").value=DB.shop||my().name||"";$("pphone").value=DB.shopPhone||myPhone();
 $("pmake").onclick=()=>{
-  const shop=$("pshop").value.trim()||"MAX TV PRO",phone=digits($("pphone").value).trim();
+  const shop=$("pshop").value.trim()||myName(),phone=digits($("pphone").value).trim();
   DB.shop=$("pshop").value.trim();DB.shopPhone=phone;save();
   const cv=$("pcv"),x=cv.getContext("2d");cv.width=900;cv.height=1200;
   const g=x.createLinearGradient(0,0,0,1200);g.addColorStop(0,"#14532d");g.addColorStop(1,"#03140a");
@@ -448,6 +482,40 @@ function sell(q,phone,price,record){
   save();drawList();drawMoney();again(c);
   return true;
 }
+/* settings box */
+function fillMine(){
+  $("myn").value=my().name||"";$("myp").value=myPhone();
+  [1,3,6,12].forEach(m=>$("my"+m).value=PRICES[m]);$("myt").value=TRIAL_PRICE;
+  const box=$("mycolors");box.textContent="";
+  Object.keys(THEMES).forEach(n=>{
+    const b=el("button",(n===(my().color||"أخضر")?"✓ ":"")+n);b.type="button";b.className="sm";
+    b.style.background=THEMES[n][0];b.style.borderColor=THEMES[n][2];
+    b.onclick=()=>{my().color=n;changed()};box.append(b);
+  });
+}
+function changed(){save();applyMine();applyLook();fillMine();if(LAST)draw(LAST);$("ra").value=PRICES[$("rm").value]}
+$("mys").onclick=()=>{const on=$("mybox").style.display==="none";$("mybox").style.display=on?"block":"none";if(on)fillMine()};
+$("mysave").onclick=()=>{
+  const prices={};[1,3,6,12].forEach(m=>{const v=num($("my"+m).value);if(v>0)prices[m]=v});
+  Object.assign(my(),{name:$("myn").value.trim(),phone:digits($("myp").value).trim(),prices,trial:num($("myt").value)});
+  DB.shop=my().name;DB.shopPhone=my().phone;$("pshop").value=DB.shop;$("pphone").value=DB.shopPhone;
+  changed();toast("انحفظت ✓");
+};
+$("mylogo").onclick=()=>$("myf").click();
+$("mynologo").onclick=()=>{delete my().logo;changed();toast("رجع الشعار الأصلي")};
+$("myf").onchange=()=>{
+  const f=$("myf").files[0];if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{
+    const k=Math.min(1,340/Math.max(img.width,img.height)),c=el("canvas");
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    my().logo=c.toDataURL("image/png");URL.revokeObjectURL(url);$("myf").value="";changed();toast("تغير الشعار ✓");
+  };
+  img.onerror=()=>toast("ما گدرت أقرا الصورة");
+  img.src=url;
+};
+applyLook();$("ra").value=PRICES[$("rm").value];
 if(window.AGENT){
   const b=el("button","🖨️ طباعة");b.type="button";b.onclick=()=>AGENT.printImage($("cv").toDataURL("image/png"));
   $("rshare").append(b);
