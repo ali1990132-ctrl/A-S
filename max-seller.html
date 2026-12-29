@@ -418,6 +418,7 @@ function sell(q,phone,price,record){
   if(!end)return false;
   if(!c){c={id:"P-"+user,name:d.name,user};DB.c.push(c)}
   const no="MX-"+Date.now().toString(36).toUpperCase().slice(-6),start=addMonths(end,-d.months);
+  if(q.o)c.note=String(q.o);
   Object.assign(c,{phone:digits(phone||d.phone).trim(),months:d.months,price,cost:c.cost||0,end,pass:String(q.w||c.pass||""),host:c.host||DB.host||"",start,no});
   if(record){DB.m.push({id:no,d:today(),k:"s",a:price,c:c.cost,n:"اشتراك "+durName(d.months)+" - "+c.name});c.sold=end}
   save();drawList();drawMoney();again(c);
