@@ -56,7 +56,7 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
 
 <section id="c">
   <div class="row"><button class="sm on" data-f="soon">خلال 7 أيام</button><button class="sm" data-f="late">منتهي</button><button class="sm" data-f="all">الكل</button></div>
-  <input id="q" placeholder="🔎 ابحث بالاسم أو الرقم أو اليوزر" aria-label="بحث">
+  <input id="q" placeholder="🔎 ابحث بالاسم أو الرقم" aria-label="بحث">
   <div id="list"></div>
 </section>
 
@@ -216,7 +216,7 @@ $("q").oninput=drawList;
 function drawList(){
   const box=$("list");box.textContent="";
   const q=digits($("q").value.trim());
-  const list=DB.c.filter(c=>{const d=left(c.end);return (q?(c.name.includes(q)||(c.phone||"").includes(q)||(c.note||"").includes(q)||(c.user||"").toLowerCase().includes(q.toLowerCase())):FILTER==="all"||(FILTER==="soon"?d>=0&&d<=7:d<0))}).sort((a,b)=>a.end.localeCompare(b.end));
+  const list=DB.c.filter(c=>{const d=left(c.end);return (q?(c.name.includes(q)||(c.phone||"").includes(q)||(c.note||"").includes(q)):FILTER==="all"||(FILTER==="soon"?d>=0&&d<=7:d<0))}).sort((a,b)=>a.end.localeCompare(b.end));
   if(!list.length){box.append(el("div",DB.c.length?"ماكو أحد بهذي القائمة":"بعد ماكو زباين. سوي أول وصل.","note"));return}
   list.forEach(c=>{
     const d=left(c.end),k=el("div",null,"card"+(d<0?" late":d<=7?" soon":""));
@@ -305,31 +305,6 @@ $("rf").onchange=async e=>{
   e.target.value="";
 };
 drawList();drawMoney();
-
-/* opened by scanning the renewal card inside the subscriber's app: #sub=user&e=end date */
-function fromCard(){
-  const h=new URLSearchParams(location.hash.slice(1)),u=(h.get("sub")||"").trim();
-  if(!u)return;
-  history.replaceState(null,"",location.pathname+location.search);
-  const end=/^\d{4}-\d\d-\d\d$/.test(h.get("e")||"")?h.get("e"):"";
-  const c=DB.c.find(x=>(x.user||"").toLowerCase()===u.toLowerCase());
-  if(c){
-    document.querySelector('nav button[data-t="c"]').click();
-    document.querySelector('[data-f="all"]').click();
-    $("q").value=c.user;drawList();
-    toast(c.name+(end?" · اشتراكه بالتطبيق ينتهي "+end:""));
-  }else{
-    document.querySelector('nav button[data-t="r"]').click();
-    ["rn","rp","rpw","rnote","rc"].forEach(i=>$(i).value="");
-    $("ru").value=u;
-    if(end&&left(end)>0)$("rd").value=end;
-    $("cv").style.display="none";$("rshare").style.display="none";LAST=null;
-    $("rn").focus();
-    toast("مو موجود بالدفتر: اكتب اسمه"+(end?" · اشتراكه ينتهي "+end:""));
-  }
-}
-addEventListener("hashchange",fromCard);
-fromCard();
 </script>
 </body>
 </html>
