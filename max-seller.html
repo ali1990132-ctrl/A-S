@@ -143,6 +143,7 @@ $("rd").value=today();
 const PRICES={1:5000,3:10000,6:15000,12:25000},TRIAL_DEFAULT=1000;
 /* the agent's own look and prices */
 const THEMES={"أخضر":["#0f2a1d","#040906","#22c55e","#0b1f15","#9fc9b2","#4ade80"],"أزرق":["#0f1f3a","#040814","#3b82f6","#0b162b","#a8c1e8","#60a5fa"],"أحمر":["#3a0f14","#120405","#ef4444","#2b0b0f","#e8b4b8","#f87171"],"ذهبي":["#2e2408","#0d0a02","#eab308","#211a06","#e6d9a8","#facc15"],"بنفسجي":["#241040","#0a0414","#a855f7","#1a0b30","#cdb4ec","#c084fc"],"أسود":["#1c1c1c","#000000","#9ca3af","#141414","#b9bec6","#ffffff"]};
+const DEFAULT_COLOR=window.AGENT?"أزرق":"أخضر";
 const DEFAULT_PRICES=Object.assign({},PRICES);
 let TRIAL_PRICE=TRIAL_DEFAULT;
 const my=()=>DB.my||(DB.my={});
@@ -194,7 +195,7 @@ function applyLook(){
 }
 const ONE_DEVICE="الاشتراك يشتغل على جهاز واحد بوقت واحد";
 function draw(r){
-  const cv=$("cv"),x=cv.getContext("2d"),[c1,c2,line,row,dim,hi]=THEMES[my().color]||THEMES["أخضر"];
+  const cv=$("cv"),x=cv.getContext("2d"),[c1,c2,line,row,dim,hi]=THEMES[my().color]||THEMES[DEFAULT_COLOR];
   x.font="30px system-ui,Tahoma";
   const lines=[];
   String(r.note||"").split("\n").forEach(p=>{let l="";p.split(/\s+/).filter(Boolean).forEach(w=>{const t=l?l+" "+w:w;if(l&&x.measureText(t).width>710){lines.push(l);l=w}else l=t});if(l)lines.push(l)});
@@ -491,7 +492,7 @@ function fillMine(){
   [1,3,6,12].forEach(m=>$("my"+m).value=PRICES[m]);$("myt").value=TRIAL_PRICE;
   const box=$("mycolors");box.textContent="";
   Object.keys(THEMES).forEach(n=>{
-    const b=el("button",(n===(my().color||"أخضر")?"✓ ":"")+n);b.type="button";b.className="sm";
+    const b=el("button",(n===(my().color||DEFAULT_COLOR)?"✓ ":"")+n);b.type="button";b.className="sm";
     b.style.background=THEMES[n][0];b.style.borderColor=THEMES[n][2];
     b.onclick=()=>{my().color=n;changed()};box.append(b);
   });
