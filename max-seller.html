@@ -41,6 +41,9 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
   <div class="card" id="mybox" style="display:none">
     <label>اسم المحل<input id="myn" autocomplete="off" maxlength="30"></label>
     <label>رقم موبايلك (يطلع بالوصل والباركود)<input id="myp" inputmode="tel" autocomplete="off"></label>
+    <div class="row"><button type="button" class="go" data-mysave>حفظ الرقم</button></div>
+    <label>الهوست (اختياري، يطلع بالوصل)<input id="myh" dir="ltr" autocomplete="off" autocapitalize="off" placeholder="http://example.com:8080"></label>
+    <div class="row"><button type="button" class="go" data-mysave>حفظ الهوست</button></div>
     <label>لون الوصل</label><div class="row" id="mycolors"></div>
     <label>أسعارك (د.ع)</label>
     <div class="row"><label>شهر<input id="my1" inputmode="numeric"></label><label>3 أشهر<input id="my3" inputmode="numeric"></label></div>
@@ -484,7 +487,7 @@ function sell(q,phone,price,record){
 }
 /* settings box */
 function fillMine(){
-  $("myn").value=my().name||"";$("myp").value=myPhone();
+  $("myn").value=my().name||"";$("myp").value=myPhone();$("myh").value=DB.host||"";
   [1,3,6,12].forEach(m=>$("my"+m).value=PRICES[m]);$("myt").value=TRIAL_PRICE;
   const box=$("mycolors");box.textContent="";
   Object.keys(THEMES).forEach(n=>{
@@ -498,9 +501,15 @@ $("mys").onclick=()=>{const on=$("mybox").style.display==="none";$("mybox").styl
 $("mysave").onclick=()=>{
   const prices={};[1,3,6,12].forEach(m=>{const v=num($("my"+m).value);if(v>0)prices[m]=v});
   Object.assign(my(),{name:$("myn").value.trim(),phone:digits($("myp").value).trim(),prices,trial:num($("myt").value)});
+  const host=$("myh").value.trim(),was=DB.host||"";
+  /* customers saved with the old host follow the new one */
+  DB.c.forEach(c=>{if((c.host||"")===was)c.host=host});
+  DB.host=host;$("rh").value=host;
+  if(LAST&&(LAST.host||"")===was)LAST.host=host;
   DB.shop=my().name;DB.shopPhone=my().phone;$("pshop").value=DB.shop;$("pphone").value=DB.shopPhone;
   changed();toast("انحفظت ✓");
 };
+document.querySelectorAll("[data-mysave]").forEach(b=>b.onclick=$("mysave").onclick);
 $("mylogo").onclick=()=>$("myf").click();
 $("mynologo").onclick=()=>{delete my().logo;changed();toast("رجع الشعار الأصلي")};
 $("myf").onchange=()=>{
