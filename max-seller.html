@@ -397,6 +397,36 @@ $("psend").onclick=()=>{
   });
 };
 sync();
+
+/* agent app: what was just activated or renewed in the panel, and its receipt */
+function panelEnd(q){
+  const good=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
+  return good(q.e)?q.e:(good(q.s)&&num(q.m||0)?addMonths(q.s,num(q.m)):"");
+}
+/* rows the ledger does not know yet, or that now run longer than the ledger says */
+function fresh(rows){
+  if(!DB.c.length)return [];
+  return rows.filter(q=>{const e=panelEnd(q),c=DB.c.find(x=>x.user===String(q.u));return e&&left(e)>0&&(!c||e>c.end)});
+}
+function describe(q){
+  const c=DB.c.find(x=>x.user===String(q.u)),m=num(q.m||0)||(c?c.months:1);
+  return {name:(c&&c.name)||String(q.n||q.u),phone:(c&&c.phone)||digits(q.t||""),months:m,price:(c&&c.months===m&&c.price)||PRICES[m]||0,end:panelEnd(q),recorded:!!(c&&c.sold&&c.sold>=panelEnd(q))};
+}
+function sell(q,phone,price,record){
+  const user=String(q.u),d=describe(q);let c=DB.c.find(x=>x.user===user);
+  const end=c&&c.end>d.end?c.end:d.end;
+  if(!end)return false;
+  if(!c){c={id:"P-"+user,name:d.name,user};DB.c.push(c)}
+  const no="MX-"+Date.now().toString(36).toUpperCase().slice(-6),start=addMonths(end,-d.months);
+  Object.assign(c,{phone:digits(phone||d.phone).trim(),months:d.months,price,cost:c.cost||0,end,pass:String(q.w||c.pass||""),host:c.host||DB.host||"",start,no});
+  if(record){DB.m.push({id:no,d:today(),k:"s",a:price,c:c.cost,n:"اشتراك "+durName(d.months)+" - "+c.name});c.sold=end}
+  save();drawList();drawMoney();again(c);
+  return true;
+}
+if(window.AGENT){
+  const b=el("button","🖨️ طباعة");b.type="button";b.onclick=()=>AGENT.printImage($("cv").toDataURL("image/png"));
+  $("rshare").append(b);
+}
 </script>
 </body>
 </html>
