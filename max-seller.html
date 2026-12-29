@@ -440,7 +440,7 @@ function sell(q,phone,price,record){
   const end=c&&c.end>d.end?c.end:d.end;
   if(!end)return false;
   if(!c){c={id:"P-"+user,name:d.name,user};DB.c.push(c)}
-  const no="MX-"+Date.now().toString(36).toUpperCase().slice(-6),start=addMonths(end,-d.months);
+  const no="MX-"+Date.now().toString(36).toUpperCase().slice(-6),start=q.fresh&&q.s?q.s:addMonths(end,-d.months);
   if(q.o)c.note=String(q.o);
   if(q.pl)c.pl=String(q.pl);
   Object.assign(c,{phone:digits(phone||d.phone).trim(),months:d.months,price,cost:c.cost||0,end,pass:String(q.w||c.pass||""),host:c.host||DB.host||"",start,no});
