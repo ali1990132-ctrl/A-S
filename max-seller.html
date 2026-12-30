@@ -84,8 +84,8 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
 <section id="c">
   <button id="balb" style="width:100%;margin-top:10px">🪙 رصيد اللوحات</button>
   <div id="balbox" style="display:none"></div>
-  <button id="cbb" style="width:100%;margin-top:10px">☁️ المزامنة السحابية</button>
-  <div id="cbbox" style="display:none">
+  <button id="cbb" style="display:none;width:100%;margin-top:10px">☁️ المزامنة السحابية</button>
+  <div id="cbbox" hidden style="display:none">
     <div class="note">بياناتك تنحفظ سحابياً تلقائياً إذا رقمك محفوظ بـ"⚙️ شكل الوصل". لو غيّرت موبايل أو نصّبت التطبيق من جديد، اكتب رقمك واضغط استرجاع.</div>
     <input id="cbp" placeholder="رقمك (نفس رقم إعداداتك)">
     <div class="row"><button id="cbgo" class="go" type="button">⬇️ استرجع من السحابة</button></div>
@@ -141,7 +141,7 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
 
 <script>
 const PHONE="07711608207",KEY="mx_seller_v1";
-const FB_URL="https://max-tv-2a5d5-default-rtdb.europe-west1.firebasedatabase.app";
+const FB_URL=""; /* cloud sync off */
 const $=id=>document.getElementById(id);
 let DB={c:[],m:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.c)&&Array.isArray(s.m))DB=s}catch(e){}
@@ -150,7 +150,7 @@ function sync(){if(window.AGENT)AGENT.sync(JSON.stringify(DB.c.map(c=>[c.name,c.
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast("ما انحفظ! المتصفح مانع التخزين")}sync();cloudPush()}
 function cloudKey(p){return String(p||my().phone||"").replace(/[^0-9]/g,"")}
 let cloudTimer;
-function cloudPush(){
+function cloudPush(){return;
   const k=cloudKey();if(!k)return;
   clearTimeout(cloudTimer);
   cloudTimer=setTimeout(()=>{
@@ -158,7 +158,7 @@ function cloudPush(){
     fetch(FB_URL+"/wakeel/"+k+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(DB)}).catch(()=>{});
   },2500);
 }
-function cloudPull(k,auto){
+function cloudPull(k,auto){return;
   const key=cloudKey(k);if(!key)return;
   return fetch(FB_URL+"/wakeel/"+key+".json").then(r=>r.json()).then(remote=>{
     if(!remote||!Array.isArray(remote.c)){if(!auto)toast("ماكو نسخة محفوظة بهذا الرقم");return}
