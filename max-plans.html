@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>اشتراكات</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07150f;color:#eafaf1;font-family:system-ui,Tahoma,Arial,sans-serif;padding:0 0 40px;max-width:460px;margin:auto;min-height:100vh}
+.hero{padding:34px 16px 26px;text-align:center;border-bottom:3px solid #1f5a3b}
+.hero img{width:90px;height:90px;border-radius:20px;object-fit:cover;background:#0f2a1d;border:2px solid #1f5a3b}
+.hero h1{font-size:24px;margin:14px 0 4px;color:#f1c40f}
+.hero p{color:#9fc9b2;margin:0}
+.wrap{padding:18px 16px}
+.trial{display:flex;justify-content:space-between;align-items:center;background:#0f2a1d;border:2px solid #f59e0b;border-radius:14px;padding:14px;margin-bottom:16px}
+.trial b{color:#f59e0b}
+h2{font-size:16px;color:#9fc9b2;margin:18px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pk{background:#0f2a1d;border:2px solid #1f5a3b;border-radius:16px;padding:16px;text-align:center;cursor:pointer}
+.pk:active{border-color:#22c55e}
+.pk span{display:block;color:#9fc9b2;font-size:14px}
+.pk b{display:block;font-size:20px;margin-top:6px}
+.pk small{display:block;color:#9fc9b2;margin-top:4px}
+.cta{position:fixed;bottom:0;left:0;right:0;max-width:460px;margin:auto;background:#16a34a;color:#fff;text-align:center;padding:16px;font-weight:700;font-size:16px}
+.ph{color:#f1c40f;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+<div class="hero">
+  <img id="logo" src="" style="display:none">
+  <h1 id="shop">اشتراكات</h1>
+  <p id="tag">اختار باقتك وتواصل وياي مباشرة</p>
+</div>
+<div class="wrap">
+  <div class="trial" id="trialbox" style="display:none">
+    <span>🎁 تجريبي</span><b id="trialp"></b>
+  </div>
+  <h2>باقات الاشتراك (د.ع)</h2>
+  <div class="grid" id="grid"></div>
+  <p style="text-align:center;color:#9fc9b2;margin-top:30px">أو تواصل وياي مباشرة على <span class="ph" id="phtxt"></span></p>
+</div>
+<div class="cta" id="cta" style="display:none">💬 اشترك الحين</div>
+<script>
+function wa(p){let n=String(p).replace(/[^0-9]/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.startsWith("0"))n="964"+n.slice(1);return n}
+function fmt(n){return Number(n).toLocaleString("en-US")+" د.ع"}
+const names={1:"شهر",3:"3 أشهر",6:"6 أشهر",12:"سنة"};
+function go(txt){location.href="https://wa.me/"+window.__p+"?text="+encodeURIComponent(txt)}
+function show(){
+  let d;
+  try{
+    const s=atob(location.hash.slice(1).replace(/-/g,"+").replace(/_/g,"/"));
+    d=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));
+  }catch(e){document.querySelector(".wrap").innerHTML="<p>الرابط ناقص. اطلبه من جديد من الوكيل.</p>";return}
+  document.getElementById("shop").textContent=d.s||"اشتراكات";
+  if(d.l){const im=document.getElementById("logo");im.src=d.l;im.style.display="inline-block"}
+  if(d.p){
+    window.__p=wa(d.p);
+    document.getElementById("phtxt").textContent="\u200e"+d.p;
+    const cta=document.getElementById("cta");cta.style.display="block";
+    cta.onclick=()=>go("هلو، أريد أشترك بـ"+(d.s?" "+d.s:"")+".");
+  }
+  if(d.t){
+    document.getElementById("trialbox").style.display="flex";
+    document.getElementById("trialp").textContent=fmt(d.t);
+    document.getElementById("trialbox").onclick=()=>window.__p&&go("هلو، أريد الاشتراك التجريبي"+(d.s?" بـ"+d.s:"")+".");
+    document.getElementById("trialbox").style.cursor="pointer";
+  }
+  const grid=document.getElementById("grid");
+  [1,3,6,12].forEach(m=>{
+    if(!d.pr||!d.pr[m])return;
+    const c=document.createElement("div");c.className="pk";
+    c.innerHTML="<span>"+names[m]+"</span><b>"+fmt(d.pr[m])+"</b>";
+    c.onclick=()=>window.__p&&go("هلو، أريد أشترك بباقة "+names[m]+" بسعر "+fmt(d.pr[m])+(d.s?" مع "+d.s:"")+".");
+    grid.append(c);
+  });
+}
+show();
+</script>
+</body>
+</html>
