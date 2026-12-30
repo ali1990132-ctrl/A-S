@@ -131,6 +131,8 @@ canvas{width:100%;border-radius:14px;margin-top:12px;display:none}
   <canvas id="repcv" style="display:none;width:100%;margin-top:10px;border-radius:12px"></canvas>
   <div class="row" id="repshare" style="display:none"><button type="button" id="repsend">📤 شارك التقرير</button></div>
   <div id="topbox"></div>
+  <div class="row"><button id="growb" type="button" style="width:100%">📈 نمو عملي (آخر 6 أشهر)</button></div>
+  <canvas id="growcv" style="display:none;width:100%;margin-top:10px;border-radius:12px"></canvas>
   <div class="row"><button id="bk">⬇️ نسخة احتياطية</button><button id="rs2">⬆️ استرجاع</button></div>
   <input type="file" id="rf" accept=".json,application/json" hidden>
   <div class="note">بياناتك محفوظة على هذا الموبايل وبهذا المتصفح فقط. إذا مسحت بيانات المتصفح تروح، فخذ نسخة احتياطية كل أسبوع.</div>
@@ -408,7 +410,9 @@ function money(c,k,mode){
     const a=num(i.value);
     if(!a){toast("اكتب المبلغ");return}
     if(!add&&a>c.owe){toast("المبلغ أكثر من الدين");return}
-    setOwe(c,(c.owe||0)+(add?a:-a));save();drawList();toast(c.owe?"الباقي عليه "+fmt(c.owe):"ماكو عليه دين ✓");
+    const had=c.owe||0;setOwe(c,had+(add?a:-a));save();drawList();
+    if(!add&&!c.owe)alert2("✅ "+c.name+" سدد دينه",fmt(had));
+    else toast(c.owe?"الباقي عليه "+fmt(c.owe):"ماكو عليه دين ✓");
   },"go"),btn("إلغاء",drawList));
   k.append(i,r);
 }
@@ -604,11 +608,12 @@ function sell(q,phone,price,record){
 
 /* 1) panel credit: what you paid the panel owner; shrinks automatically with each activation */
 DB.bal=DB.bal||{};DB.balCost=DB.balCost||{};
+function alert2(title,msg){if(window.AGENT)AGENT.notify(title,msg);else toast(title+": "+msg)}
 function deduct(pl,months){
   if(!pl||!DB.balCost[pl])return;
   const cost=DB.balCost[pl]*months;
   DB.bal[pl]=(DB.bal[pl]||0)-cost;
-  if(DB.bal[pl]<=DB.balCost[pl])toast("⚠️ رصيد لوحة "+pl+" قرب يخلص: "+fmt(DB.bal[pl]));
+  if(DB.bal[pl]<=DB.balCost[pl])alert2("⚠️ رصيد لوحة "+pl+" قرب يخلص",fmt(DB.bal[pl]));
 }
 function panelLetters(){
   const s=new Set(Object.keys(DB.bal));Object.keys(DB.balCost).forEach(k=>s.add(k));DB.c.forEach(c=>{if(c.pl)s.add(c.pl)});
@@ -748,6 +753,28 @@ $("mystore").onclick=()=>{
 $("cbb").onclick=()=>{const on=$("cbbox").style.display==="none";$("cbbox").style.display=on?"block":"none"};
 $("cbgo").onclick=()=>{const p=$("cbp").value.trim();if(!p){toast("اكتب رقمك");return}cloudPull(p,false)};
 setTimeout(()=>cloudPull(null,true),1200);
+
+/* growth chart: net profit per month, plus today's active-subscriber count (no history kept for that) */
+$("growb").onclick=()=>{
+  const months=[...Array(6)].map((_,i)=>{const d=new Date();d.setMonth(d.getMonth()-(5-i));return d.toISOString().slice(0,7)});
+  const net=ym=>{const r=DB.m.filter(x=>x.d.startsWith(ym));return r.filter(x=>x.k==="s").reduce((t,x)=>t+x.a-(x.c||0),0)-r.filter(x=>x.k==="e").reduce((t,x)=>t+x.a,0)};
+  const vals=months.map(net),active=DB.c.filter(c=>left(c.end)>=0).length;
+  const cv=$("growcv"),x=cv.getContext("2d");cv.width=900;cv.height=560;cv.style.display="block";
+  const[c1,c2,line,row,dim]=THEMES[my().color]||THEMES[DEFAULT_COLOR];
+  const g=x.createLinearGradient(0,0,0,560);g.addColorStop(0,c1);g.addColorStop(1,c2);
+  x.fillStyle=g;x.fillRect(0,0,900,560);x.direction="rtl";x.textAlign="center";
+  x.fillStyle="#f1c40f";x.font="bold 30px system-ui,Tahoma";x.fillText("📈 نمو أرباحك آخر 6 أشهر",450,46);
+  const max=Math.max(1,...vals.map(v=>Math.abs(v))),bw=110,gap=28,baseY=430,top=80;
+  const startX=450-((bw+gap)*6-gap)/2;
+  vals.forEach((v,i)=>{
+    const h=Math.max(2,Math.abs(v)/max*(baseY-top)),xx=startX+i*(bw+gap),y=v>=0?baseY-h:baseY;
+    x.fillStyle=v>=0?"#22c55e":"#ef4444";x.fillRect(xx,y,bw,h);
+    x.fillStyle="#fff";x.font="bold 20px system-ui,Tahoma";x.fillText(fmt(v).replace(" د.ع",""),xx+bw/2,v>=0?y-10:baseY+h+26);
+    x.fillStyle=dim;x.font="18px system-ui,Tahoma";x.fillText(months[i].slice(5),xx+bw/2,baseY+20);
+  });
+  x.strokeStyle=line;x.lineWidth=2;x.beginPath();x.moveTo(40,baseY);x.lineTo(860,baseY);x.stroke();
+  x.fillStyle="#f1c40f";x.font="bold 24px system-ui,Tahoma";x.fillText("👥 زباينك الفعالين الحين: "+active,450,500);
+};
 
 /* settings box */
 function fillMine(){
