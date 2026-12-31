@@ -4,37 +4,80 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة تحكم MAX SHOW TV</title>
+<title>لوحة تحكم MAX TV PRO</title>
+<link rel="icon" href="max-logo.png">
 <style>
-:root{--bg:#07150f;--card:#0f2a1d;--card2:#143827;--line:#1f5a3b;--red:#1fa85a;--org:#0d6b3b;--gold:#2ecc71;--txt:#eafaf1;--mut:#9fc9b2;--ok:#2ecc71}
+:root{--bg:#030a1e;--card:#081b48;--card2:#0c2662;--line:#1d4a9e;--red:#1a85f5;--org:#0a3fae;--gold:#5fdfff;--txt:#eef6ff;--mut:#a3c0e8;--ok:#2ecc71;--bad:#ff7b7b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
-header{padding:18px 16px;background:linear-gradient(135deg,var(--red),var(--org));font-size:20px;font-weight:700}
-main{max-width:860px;margin:0 auto;padding:14px}
-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
-h2{margin:0 0 12px;font-size:17px;color:var(--gold)}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#0c2f7c,transparent) var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;padding-bottom:90px}
+header{padding:14px 16px;background:linear-gradient(135deg,#0a3fae,#04123a);border-bottom:1px solid var(--line);font-size:19px;font-weight:700;display:flex;align-items:center;gap:12px}
+header img{width:52px;height:52px;border-radius:50%}
+header small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+main{max-width:860px;margin:0 auto;padding:12px}
+details.s{background:linear-gradient(180deg,var(--card),#061234);border:1px solid var(--line);border-radius:16px;margin:12px 0}
+details.s>summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:16px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:8px}
+details.s>summary::-webkit-details-marker{display:none}
+details.s>summary::after{content:"▾";margin-inline-start:auto;font-size:18px;transition:transform .15s}
+details.s[open]>summary::after{transform:rotate(180deg)}
+details.s>summary small{font-size:12px;font-weight:400;color:var(--mut)}
+details.s>.in{padding:0 16px 16px}
+h2{margin:18px 0 8px;font-size:16px;color:var(--gold)}
+h3{margin:16px 0 4px;font-size:14px;color:var(--gold)}
 label{display:block;margin:10px 0 4px;color:var(--mut);font-size:13px}
-input[type=text],input[type=password],input[type=number],textarea{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
-select{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+input[type=text],input[type=password],input[type=number],input[type=url],input[type=search],input[type=date],textarea,select{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+input::placeholder,textarea::placeholder{color:#7f9fcd}
+input:focus,textarea:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+input[type=color]{width:54px;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:3px}
+input[type=checkbox]{accent-color:var(--red)}
 textarea{min-height:90px;resize:vertical}
 .row{display:flex;gap:8px;align-items:center;margin:6px 0}
 .row input{flex:1}
-button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}
+button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
 button.p{background:linear-gradient(135deg,var(--red),var(--org));border:0;font-weight:700}
-button.d{color:#ff6b6b}
+button.d{color:var(--bad)}
+button.w{width:100%;margin-top:12px}
+button:disabled{opacity:.55}
 .sw{display:flex;align-items:center;gap:8px;margin:8px 0}
-.note{font-size:12px;color:var(--mut);margin-top:6px}
-.warn{background:#3a2a14;border:1px solid #6b4a1a;color:var(--gold);padding:8px 10px;border-radius:10px;font-size:13px;margin:8px 0}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:10px 16px;border-radius:12px;display:none;z-index:9}
+.note{font-size:12.5px;color:var(--mut);margin-top:6px}
+.warn{background:#33270f;border:1px solid #7a5a1c;color:#ffd98a;padding:8px 10px;border-radius:10px;font-size:13px;margin:8px 0}
+.box{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#010614;border:1px solid var(--gold);padding:10px 16px;border-radius:12px;display:none;z-index:40;max-width:92vw;text-align:center}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:560px){.g2{grid-template-columns:1fr}}
-#tabs{position:sticky;top:0;z-index:30;display:flex;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 10px;scrollbar-width:none}
+#tabs{position:sticky;top:0;z-index:30;display:flex;overflow-x:auto;background:rgba(3,10,30,.96);border-bottom:1px solid var(--line);padding:8px 10px;scrollbar-width:none}
 #tabs::-webkit-scrollbar{display:none}
 #tabs button{flex:none;margin:0 4px;border-radius:99px;padding:9px 16px;white-space:nowrap;background:var(--card);border:1px solid var(--line);color:var(--txt);font:inherit}
 #tabs button.on{background:linear-gradient(135deg,var(--red),var(--org));border-color:var(--gold);font-weight:700}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:none;gap:10px;align-items:center;justify-content:center;padding:10px 14px;background:rgba(1,6,20,.96);border-top:1px solid var(--gold)}
+#bar.on{display:flex}
+#bar button{min-width:170px}
+/* one line = one switch */
+.ck{display:flex;align-items:center;gap:10px;margin:0;padding:9px 4px;border-bottom:1px solid rgba(95,223,255,.12);color:var(--txt);font-size:15px;cursor:pointer}
+.ck input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:24px;border-radius:99px;background:#29406e;position:relative;margin:0;transition:background .15s}
+.ck input[type=checkbox]::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:right .15s}
+.ck input[type=checkbox]:checked{background:var(--red)}
+.ck input[type=checkbox]:checked::after{right:23px}
+.ck span{flex:1;min-width:0}
+.ck input[type=number]{width:74px;padding:6px 8px;text-align:center}
+.ck input[type=text]{width:42%;padding:6px 10px;font-size:14px}
+.ck small{color:var(--mut);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{border-radius:99px;padding:6px 12px;font-size:13px}
+.chips i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-inline-end:6px;vertical-align:-2px;border:1px solid rgba(255,255,255,.5)}
+input[type=range]{width:100%;accent-color:var(--red)}
+#wmPv{position:relative;aspect-ratio:16/9;max-width:420px;margin:10px auto;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:linear-gradient(160deg,#27507a,#7a5a3a 60%,#1c2a3c)}
+#wmPv img{position:absolute;width:15%}
+/* the voice note */
+#voRec{width:92px;height:92px;border-radius:50%;font-size:38px;padding:0;display:block;margin:10px auto;background:linear-gradient(135deg,var(--red),var(--org));border:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#voRec.on{background:linear-gradient(135deg,#ff4d4d,#a81616);animation:pul 1.1s infinite}
+@keyframes pul{0%{box-shadow:0 0 0 0 rgba(255,77,77,.6)}100%{box-shadow:0 0 0 22px rgba(255,77,77,0)}}
+#voT{display:block;text-align:center;font-size:26px;font-variant-numeric:tabular-nums}
+#voW{display:flex;align-items:center;justify-content:center;gap:3px;height:44px;direction:ltr}
+#voW i{width:4px;height:4px;border-radius:3px;background:var(--gold)}
+audio{width:100%;margin:8px 0}
 .fh{display:flex;align-items:center;cursor:pointer;padding:2px}
 .fh>*{margin:0 5px}
-.fh .ft{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#0a1f15;flex:none}
+.fh .ft{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#04123a;flex:none}
 .fh .fx{flex:1;min-width:0}
 .fh .fx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fh .fx small{color:var(--mut)}
@@ -43,256 +86,334 @@ button.d{color:#ff6b6b}
 .fb>*{margin-top:6px}
 .fold.open>.fb{display:flex}
 .fold.open>.fh .fa{transform:rotate(180deg)}
+.advr input,.advr textarea,.advr select{margin:3px 0}
 </style>
 </head>
 <body>
-<header>لوحة تحكم MAX SHOW TV</header>
+<header><img src="max-logo.png" alt=""><div>لوحة تحكم MAX TV PRO<small id="hdS">افتح تبويب «الإعدادات» واكتب التوكن</small></div></header>
 <div id="tabs"></div>
 <main>
 
-<section data-tab="set">
-  <h2>الاتصال بـ GitHub</h2>
+<!-- ============ التحكم ============ -->
+<details class="s" data-tab="ctl" open><summary>🎛 مميزات التطبيق <small id="ftS"></small></summary><div class="in">
+  <div class="note">شيل العلامة وتختفي الميزة من كل الأجهزة بدون تحديث. تشتغل من نسخة 6.24 وفوك، وتوصل بعد فتحة أو فتحتين للتطبيق.</div>
+  <div id="ftBox"></div>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="ctl"><summary>🧩 مربعات صفحة «حسابي» <small id="tlS"></small></summary><div class="in">
+  <div class="note">شيل العلامة عن أي مربع ما تريده يطلع.</div>
+  <div id="tlBox"></div>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="ctl"><summary>📋 القائمة الجانبية</summary><div class="in">
+  <div class="note">العلامة = يظهر. وبالخانة تكدر تكتب اسم ثاني للعنصر، وإذا فارغة يبقى الاسم الأصلي.</div>
+  <div id="menuBox"></div>
+  <h3>➕ عناصر من عندك (تفتح رابط)</h3><div id="mcBox"></div>
+  <button type="button" onclick="addMc()">+ عنصر</button>
+  <h3>🔒 قفل مؤقت لقسم</h3>
+  <div class="note">اكتب رسالة حتى ينقفل، وافرغها حتى ينفتح.</div>
+  <input type="text" id="lkM" placeholder="المباريات: رسالة القفل"><input type="text" id="lkS" placeholder="المتجر: رسالة القفل" style="margin-top:6px"><input type="text" id="lkV" placeholder="VIP: رسالة القفل" style="margin-top:6px">
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="ctl"><summary>🎨 لون التطبيق وشعاره</summary><div class="in">
+  <label>لون التطبيق كله (نسخة 6.24)</label>
+  <div class="row"><input type="color" id="acC" value="#1a85f5" oninput="$('acT').value=this.value;acShow()"><input type="text" id="acT" dir="ltr" placeholder="فارغ = الأزرق الأصلي" oninput="acShow()"></div>
+  <div class="chips" id="acP"></div>
+  <div class="note">اللي مختار «ألوان فريقك» بنفسه يبقى على لون فريقه.</div>
+  <label>🖼 شعار التطبيق</label>
+  <div class="g2"><input type="text" id="lgUrl" placeholder="رابط الشعار (يتعبأ تلقائياً)" oninput="wmShow()"><button type="button" id="lgBtn">🖼 شعار من المعرض</button></div>
+  <input type="file" id="lgFile" accept="image/*" style="display:none"><div class="note" id="lgSt">صورة مربعة PNG شفافة أفضل شي. فرّغ الخانة للرجوع للشعار الأصلي.</div>
+  <h3>💧 الشعار فوق الصورة بالمشغل</h3>
+  <label class="ck"><input type="checkbox" id="wmOn" checked onchange="wmShow()"><span>يظهر فوق القنوات والأفلام</span></label>
+  <div id="wmPv"><img id="wmI" src="max-logo.png" alt=""></div>
+  <label>الشفافية: <b id="wmAt"></b></label><input type="range" id="wmA" min="5" max="100" value="30" oninput="wmShow()">
+  <label>الحجم: <b id="wmSt"></b></label><input type="range" id="wmS" min="40" max="250" value="100" step="5" oninput="wmShow()">
+  <label>المكان</label><select id="wmP" onchange="wmShow()"><option value="bl">أسفل يسار</option><option value="br">أسفل يمين</option><option value="tl">أعلى يسار</option><option value="tr">أعلى يمين</option></select>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="ctl"><summary>📂 إخفاء أقسام عن الكل</summary><div class="in">
+  <div class="note">تختفي من القنوات والأفلام والمسلسلات عند كل المشتركين (نسخة 6.24).</div>
+  <label class="ck"><input type="checkbox" id="caAd"><span>🔞 إخفاء كل أقسام الكبار</span></label>
+  <label>أقسام معينة (اسم القسم مثل ما هو بالتطبيق، واحد بكل سطر)</label>
+  <textarea id="caTx" placeholder="قسم التجارب&#10;*تركي"></textarea>
+  <div class="note">إذا بديت السطر بنجمة، مثل <b>*تركي</b>، ينخفي كل قسم بي هاي الكلمة.</div>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="ctl"><summary>📺 المشغل والقنوات</summary><div class="in">
+  <label class="ck"><input type="checkbox" id="asOn" checked><span>🔁 إذا وگفت القناة، ينتقل لنفس القناة بجودة ثانية</span></label>
+  <label class="ck"><input type="checkbox" id="loOn" checked><span>🩹 التصليح التلقائي للاتصال (يقلل التقطيع)</span></label>
+  <div class="note">خليهن شغالات. اطفيهن بس إذا صار شي غريب عند هواي مشتركين.</div>
+  <h3>🖥 وضع الشاشة (صوت بدون صورة)</h3>
+  <label>موديلات الأجهزة اللي ينطفي عنها الوضع الخفيف (كل موديل بسطر)</label>
+  <textarea id="tvP" rows="4" dir="ltr" placeholder="TX3 Mini"></textarea>
+  <div class="note">الزبون يلگي موديل جهازه بالتطبيق: حسابي ← «الصورة ما تطلع؟». إذا كتبت * وحدها ينطفي عن كل الشاشات.</div>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="ctl"><summary>🔴 القنوات الواگفة</summary><div class="in">
+  <div class="row"><button type="button" onclick="deadLoad()">📊 اعرض الواگفة (آخر 6 ساعات)</button><button type="button" class="d" onclick="deadClear()">🗑 مسح القائمة</button></div>
+  <div id="deadBox" style="margin-top:8px"></div>
+  <label>🖼 صورة شاشة العطل (فرّغ الخانة للرجوع للصورة الأصلية)</label>
+  <button type="button" onclick="$('deadF').click()">📷 ارفع صورة من المعرض</button>
+  <input type="file" id="deadF" accept="image/*" style="display:none" onchange="upDead(this)">
+  <input type="text" id="deadI" placeholder="رابط الصورة (يتعبأ تلقائياً عند الرفع)" style="margin-top:6px">
+  <img id="deadPv" alt="" style="display:none;max-height:140px;max-width:100%;border-radius:10px;margin:4px 0">
+  <button type="button" class="p w" onclick="saveDead()">💾 حفظ الصورة</button>
+</div></details>
+
+<!-- ============ الرسائل والإعلانات ============ -->
+<details class="s" data-tab="msg" open><summary>🪧 إعلان منبثق <small id="adS"></small></summary><div class="in">
+  <label class="ck"><input type="checkbox" id="adOn"><span>تفعيل الإعلان</span></label>
+  <label>العنوان</label><input type="text" id="adTitle">
+  <label>النص</label><textarea id="adText"></textarea>
+  <label>الصورة (اختياري)</label><div class="g2" style="align-items:center"><input type="text" id="adImg" placeholder="يتعبأ تلقائياً عند رفع صورة"><button type="button" id="adUp">📷 اختيار صورة من المعرض</button></div><input type="file" id="adFile" accept="image/*" style="display:none"><img id="adPv" alt="" style="display:none;max-height:100px;max-width:100%;border-radius:10px;margin:4px 0">
+  <div class="g2"><div><label>رابط الزر (اختياري)</label><input type="text" id="adUrl" placeholder="https://..."></div><div><label>نص الزر</label><input type="text" id="adBtn" placeholder="فتح الرابط"></div></div>
+  <div class="g2"><div><label>وين يطلع؟</label><select id="adDev"><option value="all">الموبايل والشاشات</option><option value="phone">الموبايل فقط</option><option value="tv">الشاشات فقط</option></select></div>
+  <div><label>شكد يطلع؟</label><select id="adRep"><option value="open">كل ما ينفتح التطبيق</option><option value="day">مرة باليوم</option><option value="once">مرة وحدة لكل مشترك</option></select></div></div>
+  <label>الزر على الشاشات</label><select id="adTv"><option value="auto">إخفاء زر الواتساب (الأصلي)</option><option value="hide">إخفاء أي زر</option><option value="show">يظهر، ويطلع رمز يصوره بالموبايل</option></select>
+  <div class="note">اختيارات الجهاز والتكرار والزر تشتغل من نسخة 6.24. إذا غيرت الإعلان يطلع من جديد للكل.</div>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="msg"><summary>🎙 ترحيب بصوتك <small id="voS"></small></summary><div class="in">
+  <div class="note">بصمة قصيرة يسمعها المشترك من يفتح التطبيق، مثل بصمة الواتساب.</div>
+  <div id="voNow"></div>
+  <div class="box">
+    <button type="button" id="voRec" aria-label="تسجيل بصمة">🎤</button>
+    <b id="voT">0:00</b>
+    <div id="voW" aria-hidden="true"></div>
+    <div class="note" id="voH" style="text-align:center">اضغط على المايك واحجي، واضغط مرة ثانية من تخلص. أو ابقى ضاغط مثل الواتساب. لحد دقيقة.</div>
+    <div id="voNew" style="display:none">
+      <audio id="voPlay" controls></audio>
+      <button type="button" class="p" style="width:100%" onclick="voSend()">📤 ارفع البصمة وشغّلها</button>
+      <div class="row"><button type="button" style="flex:1" onclick="voClear()">🔁 سجل من جديد</button></div>
+    </div>
+  </div>
+  <input type="file" id="voF" accept="audio/*" style="display:none" onchange="voUp(this)">
+  <button type="button" onclick="$('voF').click()" class="w">📁 أو اختار ملف صوت من الموبايل</button>
+  <div class="g2"><div><label>وين تشتغل؟</label><select id="voDev" onchange="voOpt()"><option value="all">الموبايل والشاشات</option><option value="phone">الموبايل فقط</option><option value="tv">الشاشات فقط</option></select></div>
+  <div><label>شكد تتكرر؟</label><select id="voRep" onchange="voOpt()"><option value="open">كل ما ينفتح التطبيق</option><option value="day">مرة باليوم</option><option value="once">مرة وحدة لكل مشترك</option></select></div></div>
+  <button type="button" class="d w" onclick="voOff()">إيقاف الترحيب</button>
+  <div class="note" id="voSt" role="status"></div>
+</div></details>
+
+<details class="s" data-tab="msg"><summary>💬 رسالة للمشتركين <small id="msS"></small></summary><div class="in">
+  <label class="ck"><input type="checkbox" id="msgOn"><span>تفعيل الرسالة</span></label>
+  <label>العنوان</label><input type="text" id="msgTitle">
+  <label>النص</label><textarea id="msgText"></textarea>
+  <label class="ck"><input type="checkbox" id="msgPush" checked><span>توصل كإشعار للهاتف حتى والتطبيق مغلق</span></label>
+  <div class="note">تطلع مرة وحدة لكل مشترك، وإذا غيرت النص تطلع من جديد. الإشعار يوصل خلال 15 إلى 30 دقيقة.</div>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="msg"><summary>📣 إشعار فوري</summary><div class="in">
+  <div class="note">يوصل حتى لو التطبيق مغلق، خلال حوالي 15 دقيقة.</div>
+  <input type="text" id="pushT" placeholder="عنوان الإشعار" style="margin-top:6px">
+  <textarea id="pushX" placeholder="نص الإشعار" style="min-height:60px;margin-top:6px"></textarea>
+  <label>لمن؟</label><select id="pushA"><option value="all">لكل المشتركين</option><option value="exp">من اشتراكه قرب ينتهي (أقل من 7 أيام)</option><option value="vip">مشتركو VIP</option><option value="nonvip">غير VIP</option><option value="u">مستخدمين محددين</option></select>
+  <input type="text" id="pushU" placeholder="أسماء المستخدمين مفصولة بفاصلة (للخيار الأخير)" style="margin-top:6px">
+  <label>من يضغط عليه</label><select id="pushO"><option value="">يفتح التطبيق</option><option value="store">يفتح المتجر</option><option value="matches">يفتح المباريات</option><option value="vip">يفتح أفلام VIP</option><option value="social">يفتح المشتركين</option></select>
+  <input type="url" id="pushI" placeholder="رابط صورة للإشعار (اختياري، يبدأ بـ https)" style="margin-top:6px">
+  <button type="button" class="p w" onclick="sendPush()">📣 أرسل الآن</button>
+  <div class="note">آخر إشعار: <span id="pushLast">-</span></div>
+</div></details>
+
+<details class="s" data-tab="msg"><summary>🎁 عروض ورسائل</summary><div class="in">
+  <div class="note">كل عرض يطلع مرة وحدة لكل مشترك من يفتح التطبيق. زر الواتساب يختفي على الشاشات.</div>
+  <div id="ofBox"></div>
+  <button type="button" onclick="addOf()">+ عرض</button>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="msg"><summary>📰 شريط الأخبار وبانر العرض</summary><div class="in">
+  <label>شريط الأخبار أسفل الرئيسية (خبر بكل سطر، فارغ = مخفي)</label><textarea id="appNews" placeholder="أهلاً بكم في MAX TV PRO&#10;عروض جديدة على الاشتراكات"></textarea>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ شريط الأخبار</button>
+  <div data-own><h3>🔥 بانر العرض بصفحة حسابي (فارغ = مخفي)</h3>
+  <input type="text" id="bannerT" maxlength="80" placeholder="مثال: خصم التجديد هذا الأسبوع">
+  <button type="button" onclick="$('bannerF').click()" style="margin-top:6px">📷 ارفع صورة العرض من المعرض</button>
+  <input type="file" id="bannerF" accept="image/*" style="display:none" onchange="upBanner(this)">
+  <input type="text" id="bannerI" placeholder="رابط الصورة (يتعبأ تلقائياً عند الرفع، امسحه حتى تختفي)" style="margin-top:6px">
+  <img id="bannerPv" alt="" style="display:none;max-height:120px;max-width:100%;border-radius:10px;margin:4px 0">
+  <button type="button" class="p w" onclick="saveBanner()">💾 حفظ البانر</button></div>
+</div></details>
+
+<details class="s" data-tab="msg"><summary>☕ وضع المحل <small id="shS"></small></summary><div class="in">
+  <div class="note">إعلانك يطلع من يبقى التطبيق بدون لمس. على الواي فاي والكيبل فقط، مو على بيانات الموبايل.</div>
+  <label class="ck"><input type="checkbox" id="shOnP"><span>شغّال عند كل المشتركين</span></label>
+  <label>يبدي بعد كم دقيقة</label><input type="number" id="shMinP" min="1" max="60" placeholder="3">
+  <label class="ck"><input type="checkbox" id="shNum" checked><span>📲 يظهر رقمك تحت الإعلان</span></label>
+  <label class="ck"><input type="checkbox" id="shTv"><span>📲 يظهر الرقم على الشاشات هم (نسخة 6.24 تخفيه)</span></label>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="msg"><summary>⭕ ستوريات</summary><div class="in">
+  <div class="note">تنفتح بالضغط على الشعار بالموبايل.</div>
+  <label class="ck"><input type="checkbox" id="stM"><span>ستوري «مباريات اليوم»</span></label>
+  <div id="stBox"></div>
+  <button type="button" onclick="addSt()">+ ستوري</button>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="msg"><summary>🎂 المناسبات (تهنئة تلقائية)</summary><div class="in">
+  <div id="evBox"></div>
+  <button type="button" onclick="addEv()">+ مناسبة</button>
+  <div class="note">اكتب {الاسم} بمكان اسم الزبون. تطلع مرة وحدة باليوم بين التاريخين.</div>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<!-- ============ الواجهة ============ -->
+<details class="s" data-tab="home" open><summary>🖼 واجهة الإعلان بالرئيسية</summary><div class="in">
+  <div class="note">تطلع مكان "أحدث الأفلام" و"أحدث المسلسلات". إذا طفيتها ترجع الصفوف مثل ما كانت.<br><b>المقاس: 1920 × 1000 بكسل</b> للصور والفيديو.</div>
+  <label>شنو يظهر؟</label>
+  <select id="haType" onchange="haKind()"><option value="img">📷 صور تتبدل</option><option value="vid">🎬 فيديو يعيد نفسه</option></select>
+  <div id="haI">
+    <div id="haL"></div>
+    <button type="button" onclick="$('haF').click()" style="margin-top:6px">📷 ارفع صور من المعرض</button>
+    <input type="file" id="haF" accept="image/*" multiple style="display:none" onchange="haUpI(this)">
+    <label>كل صورة تبقى (ثواني)</label><input type="number" id="haSec" min="3" max="60" value="6">
+  </div>
+  <div id="haV" style="display:none">
+    <button type="button" onclick="$('haVF').click()" style="margin-top:6px">🎬 ارفع فيديو من المعرض</button>
+    <input type="file" id="haVF" accept="video/*" style="display:none" onchange="haUpV(this)">
+    <input type="text" id="haVid" placeholder="رابط الفيديو mp4 (يتعبأ تلقائياً عند الرفع)" style="margin-top:6px">
+    <label class="ck"><input type="checkbox" id="haSnd" checked><span>🔊 شغّل الصوت (المشترك يكدر يكتمه بزر السماعة)</span></label>
+    <div class="note">الحد الأقصى 70MB. الفيديو ينزل مرة وحدة عند كل مشترك، فكلما كان أصغر يظهر أسرع.</div>
+  </div>
+  <label>رابط يفتح عند الضغط (اختياري)</label><input type="text" id="haUrl" placeholder="https://...">
+  <div class="row" style="margin-top:10px"><button type="button" class="p" style="flex:1" onclick="haSave(true)">💾 حفظ وتشغيل</button><button type="button" class="d" onclick="haSave(false)">إطفاء</button></div>
+  <div id="haS" class="note"></div>
+</div></details>
+
+<details class="s" data-tab="home"><summary>🎆 أجواء رأس السنة والثلج</summary><div class="in">
+  <div class="note">ثلج وألعاب نارية وعدّاد تنازلي للسنة الجديدة على الواجهة الرئيسية.</div>
+  <div class="row"><button type="button" class="p" onclick="nySet(true)">تشغيل</button><button type="button" class="d" onclick="nySet(false)">إطفاء</button></div>
+  <div id="nyS" class="note"></div>
+  <label class="ck"><input type="checkbox" id="snOn"><span>❄️ ثلج متساقط فقط على الشاشة الرئيسية</span></label>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ الثلج</button>
+</div></details>
+
+<details class="s" data-tab="home"><summary>👋 شاشة الترحيب</summary><div class="in">
+  <label>مدة ظهورها بالثواني (0 = بدون)</label><input type="number" id="wlSec" min="0" max="60" placeholder="5">
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<details class="s" data-tab="home"><summary>🔘 أزرار شاشة تسجيل الدخول</summary><div class="in">
+  <div class="note">تظهر تحت زر "تسوق الان" بشاشة الدخول (حد أقصى 6). الرابط: واتساب (https://wa.me/964…) أو تليجرام أو أي رابط، أو اكتب <b>store</b> لفتح التسوق، أو <b>vip</b> لفتح قسم VIP.</div>
+  <div id="lbtns"></div>
+  <button type="button" onclick="rowLB()">+ زر</button>
+  <button type="button" class="p w" onclick="saveLB()">💾 حفظ أزرار الدخول</button>
+</div></details>
+
+<details class="s" data-tab="home"><summary>🧩 مربعات وصفحات من عندك</summary><div class="in">
+  <h3>مربعات بصفحة حسابي</h3><div id="scBox"></div>
+  <button type="button" onclick="addSc()">+ مربع</button>
+  <div class="note">الرابط العادي ينفتح داخل التطبيق. لفتح تطبيق خارجي (واتساب، تيليجرام) اكتب قبله ext: مثل ext:https://wa.me/964...</div>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ المربعات</button>
+  <h3>📄 صفحات (تُفتح من عنصر قائمة أو مربع)</h3><div id="pgBox" data-own></div>
+  <button type="button" onclick="addPg()">+ صفحة</button>
+  <button type="button" class="p w" onclick="savePages()">💾 حفظ الصفحات</button>
+</div></details>
+
+<details class="s" data-tab="home"><summary>⚽ دوريات المباريات</summary><div class="in">
+  <label>سطر لكل دوري: الرمز|الاسم، اتركه فارغاً للافتراضي</label>
+  <textarea id="lgTx" placeholder="eng.1|الدوري الإنجليزي&#10;esp.1|الدوري الإسباني&#10;ita.1|الدوري الإيطالي&#10;ger.1|الدوري الألماني&#10;fra.1|الدوري الفرنسي&#10;uefa.champions|دوري أبطال أوروبا"></textarea>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<!-- ============ المشتركين ============ -->
+<details class="s" data-tab="sub" open><summary>🍿 السهرة الجماعية <small id="ptS"></small></summary><div class="in">
+  <div class="note">المشترك يفتح سهرة من شريط المشغل، وأصدقائه يدخلون بالرمز ويشوفون نفس الفلم بنفس الدقيقة، أو نفس القناة.</div>
+  <div class="row"><button type="button" class="p" onclick="ptSet(true)">تشغيل</button><button type="button" class="d" onclick="ptSet(false)">إطفاء</button></div>
+  <label class="ck"><input type="checkbox" id="ptCall" checked onchange="ptOpt()"><span>🎧 مكالمة صوتية داخل السهرة</span></label>
+</div></details>
+
+<details class="s" data-tab="sub"><summary>📱 ريموت التلفزيون <small id="rcS"></small></summary><div class="in">
+  <div class="note">المشترك يربط موبايله بالتلفزيون برمز، ويختار من الموبايل وتشتغل على الشاشة.</div>
+  <div class="row"><button type="button" class="p" onclick="rcSet(true)">تشغيل</button><button type="button" class="d" onclick="rcSet(false)">إطفاء</button></div>
+</div></details>
+
+<details class="s" data-tab="sub"><summary>⭐ آراء المشتركين</summary><div class="in">
+  <div class="note">انسخ رسالة التقييم من الواتساب والصقها هنا، تتعبأ الحقول وحدها. يظهر بالتطبيق آخر 4 أرقام من المستخدم فقط.</div>
+  <textarea id="rvP" rows="3" placeholder="الصق رسالة التقييم هنا" oninput="rvParse()"></textarea>
+  <div class="g2" style="margin-top:6px"><select id="rvS"><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option></select><input type="text" id="rvU" placeholder="رقم المستخدم"></div>
+  <input type="text" id="rvX" maxlength="200" placeholder="الملاحظة (مثل ما كتبها المشترك)" style="margin-top:6px">
+  <button type="button" class="p w" onclick="rvAdd()">➕ أضف للتطبيق</button>
+  <div id="rvL"></div>
+</div></details>
+
+<details class="s" data-tab="sub"><summary>🗳 استطلاع رأي</summary><div class="in">
+  <div class="note">يظهر أعلى قسم المشتركين. لكل مشترك صوت واحد. "نشر" يبدأ استطلاع جديد من الصفر.</div>
+  <input type="text" id="plQ" placeholder="السؤال، مثلاً: أي مسلسل نضيف؟" maxlength="120">
+  <input type="text" class="plO" placeholder="الخيار 1" maxlength="40" style="margin-top:6px">
+  <input type="text" class="plO" placeholder="الخيار 2" maxlength="40" style="margin-top:6px">
+  <input type="text" class="plO" placeholder="الخيار 3 (اختياري)" maxlength="40" style="margin-top:6px">
+  <input type="text" class="plO" placeholder="الخيار 4 (اختياري)" maxlength="40" style="margin-top:6px">
+  <div class="row"><button type="button" class="p" onclick="plSave()">نشر</button><button type="button" onclick="plShow()">عرض النتائج</button><button type="button" class="d" onclick="plStop()">إيقاف</button></div>
+  <div id="plR" style="margin-top:8px;white-space:pre-wrap"></div>
+</div></details>
+
+<details class="s" data-tab="sub"><summary>👥 منشورات المشتركين</summary><div class="in">
+  <div class="note">"إخفاء" يشيل المنشور أو التعليق من عند الكل. "حظر" يخفي كل كتابات صاحبه ويمنعه ينشر.</div>
+  <button type="button" class="p" onclick="socLoad()">عرض المنشورات</button>
+  <div id="socBox"></div>
+</div></details>
+
+<details class="s" data-tab="sub"><summary>🚫 حظر مستخدمين</summary><div class="in">
+  <label>أسماء المستخدمين المحظورين (واحد بكل سطر، اسم حساب IPTV)</label>
+  <textarea id="blocked"></textarea>
+  <div class="note">يظهر للمستخدم "حساب موقوف" ويطلع من التطبيق. هذا مو حظر من السيرفر.</div>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
+
+<!-- ============ الإعدادات ============ -->
+<details class="s" data-tab="set" open><summary>🔑 الاتصال بـ GitHub</summary><div class="in">
   <label>التوكن (Personal Access Token بصلاحية Contents: Read and write)</label>
   <input type="password" id="tok" placeholder="github_pat_...">
-  <div class="row"><button class="p" onclick="saveTok()">حفظ وتحميل البيانات</button><button onclick="loadAll()">تحديث</button></div>
+  <div class="row"><button type="button" class="p" style="flex:1" onclick="saveTok()">حفظ وتحميل البيانات</button><button type="button" onclick="loadAll()">تحديث</button></div>
   <div class="note">التوكن ينحفظ على هذا المتصفح فقط ولا يرسل لأي جهة غير GitHub.</div>
   <div class="g2">
     <div><label>مالك المستودع</label><input type="text" id="owner" value="ali1990132-ctrl"></div>
     <div><label>المستودع / الفرع</label><input type="text" id="repoApp" value="Kara-Pro-IPTV@max-show-tv-update"></div>
   </div>
-</section>
+</div></details>
 
-<section data-tab="set">
-  <h2>رسالة تظهر للمستخدمين</h2>
-  <div class="sw"><input type="checkbox" id="msgOn"><label style="margin:0">تفعيل الرسالة</label></div>
-  <label>العنوان</label><input type="text" id="msgTitle">
-  <label>النص</label><textarea id="msgText"></textarea>
-  <div class="sw"><input type="checkbox" id="msgPush" checked><label style="margin:0">إرسال كإشعار للهاتف (حتى والتطبيق مغلق)</label></div>
-  <div class="note">الإشعار الخارجي يوصل خلال ~15-30 دقيقة (فحص دوري بالخلفية) وقد يتأخر مع توفير البطارية.</div>
-  <div class="note">تظهر مرة وحدة لكل مستخدم. عند تغيير النص يتولد رقم جديد تلقائياً فتظهر من جديد.</div>
-<h2 style="margin-top:18px">📰 شريط الأخبار (الواجهة الرئيسية للتطبيق)</h2>
-  <label>خبر بكل سطر (اتركه فارغاً لإخفاء الشريط)</label><textarea id="appNews" placeholder="أهلاً بكم في MAX TV PRO&#10;عروض جديدة على الاشتراكات"></textarea>
-  <div id="advBox" style="margin-top:14px;padding:10px;border:1px solid #1d4d33;border-radius:12px">
-    <h2 style="margin:0 0 6px">🧩 تحكم متقدم (بدون APK)</h2>
-    <label>✏️ أسماء عناصر القائمة (اتركه فارغاً للاسم الأصلي)</label><div id="mnBox"></div>
-    <label style="display:block;margin-top:10px">➕ عناصر قائمة جانبية مخصصة (تفتح رابط)</label><div id="mcBox"></div>
-    <button type="button" onclick="addMc()">+ عنصر</button>
-    <label style="display:block;margin-top:10px">🧩 مربعات خدمات مخصصة بصفحة حسابي</label><div id="scBox"></div>
-    <button type="button" onclick="addSc()">+ مربع</button>
-    <div class="note">الرابط العادي ينفتح داخل التطبيق. لفتح تطبيق خارجي (واتساب، تيليجرام) اكتب قبله ext: مثل ext:https://wa.me/964...</div>
-    <label style="display:block;margin-top:10px">🤖 الدعم الفني بالذكاء الاصطناعي (يحتاج نسخة 4.46)</label>
-    <input type="text" id="aiUrl" placeholder="رابط الخدمة (فارغ = المجاني الافتراضي)">
-    <input type="text" id="aiKey" placeholder="المفتاح (اختياري) - تنبيه: يظهر علنياً، استعمل مفتاح مجاني محدود فقط">
-    <input type="text" id="aiMod" placeholder="الموديل (افتراضي: openai)">
-    <input type="text" id="aiWa" placeholder="رقم واتساب الموظف لزر موظف (07...)">
-    <textarea id="aiSys" rows="4" placeholder="تعليمات المساعد: معلومات تريده يعرفها (الأسعار، طرق التجديد، حلول المشاكل الشائعة...)"></textarea>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="snOn" style="width:auto"> ❄️ ثلج متساقط على الشاشة الرئيسية (يحتاج نسخة 4.45 أو أحدث)</label>
-    <label style="display:block;margin-top:10px">🖼 شعار التطبيق (القائمة الجانبية) - يحتاج نسخة 4.44 أو أحدث</label>
-    <div class="g2"><input type="text" id="lgUrl" placeholder="رابط الشعار (يتعبأ تلقائياً)"><button type="button" id="lgBtn">🖼 شعار من المعرض</button></div>
-    <input type="file" id="lgFile" accept="image/*" style="display:none"><div class="note" id="lgSt">صورة مربعة PNG شفافة أفضل شي. فرّغ الخانة للرجوع للشعار الأصلي.</div>
-    <label style="display:block;margin-top:10px">🔒 قفل مؤقت لقسم (اكتب الرسالة لقفله، وافرغها لفتحه)</label>
-    <input type="text" id="lkM" placeholder="المباريات: رسالة القفل">
-    <input type="text" id="lkS" placeholder="المتجر: رسالة القفل">
-    <input type="text" id="lkV" placeholder="VIP: رسالة القفل">
-    <label style="display:block;margin-top:10px">🎁 عروض ورسائل (تظهر مرة وحدة لكل مشترك عند فتح التطبيق)</label><div id="ofBox"></div>
-    <button type="button" onclick="addOf()">+ عرض</button>
-    <label style="display:block;margin-top:10px">⭕ ستوريات (تنفتح بالضغط على الشعار بالموبايل)</label>
-    <label style="display:block;margin:6px 0"><input type="checkbox" id="stM" style="width:auto;margin-left:8px">ستوري «مباريات اليوم»</label>
-    <div id="stBox"></div>
-    <button type="button" onclick="addSt()">+ ستوري</button>
-    <div class="note">ارفع صورة، اكتب عنوان قصير، وبعدها اضغط "حفظ" الرئيسي.</div>
-    <label style="display:block;margin-top:10px">⚽ دوريات المباريات (سطر لكل دوري: الرمز|الاسم، اتركه فارغاً للافتراضي)</label>
-    <textarea id="lgTx" placeholder="eng.1|الدوري الإنجليزي&#10;esp.1|الدوري الإسباني&#10;ita.1|الدوري الإيطالي&#10;ger.1|الدوري الألماني&#10;fra.1|الدوري الفرنسي&#10;uefa.champions|دوري أبطال أوروبا" style="min-height:90px"></textarea>
-    <div class="note">اضغط "حفظ" الرئيسي لحفظ كل ما بالقسم أعلاه. الصفحات المخصصة أدناه لها حفظ مستقل.</div>
-    <label style="display:block;margin-top:10px">📄 صفحات مخصصة (تُفتح من عنصر قائمة أو مربع)</label><div id="pgBox"></div>
-    <button type="button" onclick="addPg()">+ صفحة</button>
-    <button type="button" class="p" onclick="savePages()">💾 حفظ الصفحات</button>
-  </div>
-  <div style="margin-top:14px;padding:10px;border:1px solid #1d4d33;border-radius:12px">
-    <label>📋 عناصر القائمة الجانبية (شيل العلامة لإخفاء العنصر)</label>
-    <div id="menuBox"></div>
-    <label style="margin-top:10px;display:block">🧩 مربعات الخدمات بصفحة حسابي</label>
-    <div id="svcBox"></div>
-  </div>
-  <div style="margin-top:14px;padding:10px;border:1px solid #1d4d33;border-radius:12px">
-    <label>📣 إرسال إشعار للمشتركين (يوصل حتى لو التطبيق مغلق، خلال حوالي 15 دقيقة)</label>
-    <input type="text" id="pushT" placeholder="عنوان الإشعار">
-    <textarea id="pushX" placeholder="نص الإشعار" style="min-height:60px"></textarea>
-    <select id="pushA"><option value="all">لكل المشتركين</option><option value="exp">من اشتراكه قرب ينتهي (أقل من 7 أيام)</option><option value="vip">مشتركو VIP</option><option value="nonvip">غير VIP</option><option value="u">مستخدمين محددين</option></select>
-    <input type="text" id="pushU" placeholder="أسماء المستخدمين مفصولة بفاصلة (للخيار الأخير)">
-    <select id="pushO"><option value="">الضغط يفتح التطبيق</option><option value="store">الضغط يفتح المتجر</option><option value="matches">الضغط يفتح المباريات</option><option value="vip">الضغط يفتح أفلام VIP</option><option value="social">الضغط يفتح المشتركين</option></select>
-    <input type="url" id="pushI" placeholder="رابط صورة للإشعار (اختياري، يبدأ بـ https)">
-    <button type="button" class="p" onclick="sendPush()">📣 أرسل الآن</button>
-    <div class="note">آخر إشعار: <span id="pushLast">-</span></div>
-  </div>
-  <div style="margin-top:14px;padding:10px;border:1px solid #1d4d33;border-radius:12px">
-    <label>🔥 بانر العرض بصفحة حسابي (اتركه فارغاً حتى يختفي)</label>
-    <input type="text" id="bannerT" maxlength="80" placeholder="مثال: خصم التجديد هذا الأسبوع">
-    <button type="button" onclick="$('bannerF').click()">📷 ارفع صورة العرض من المعرض</button>
-    <input type="file" id="bannerF" accept="image/*" style="display:none" onchange="upBanner(this)">
-    <input type="text" id="bannerI" placeholder="رابط الصورة (يتعبأ تلقائياً عند الرفع، امسحه حتى تختفي)">
-    <img id="bannerPv" style="display:none;max-height:120px;max-width:100%;border-radius:10px;margin:4px 0">
-    <button type="button" class="p" onclick="saveBanner()">💾 حفظ العرض</button>
-  </div>
-  <div class="note">يظهر أسفل الصفحة الرئيسية بالتطبيق، وشريط المتجر منفصل ويتحكم به من قسم المتجر.</div>
-<button class="p" onclick="saveConfig()" style="width:100%;margin-top:12px">حفظ ونشر الرسالة والإشعار والأخبار</button>
-</section>
-
-<section data-tab="sub">
-  <h2>⭐ آراء المشتركين</h2>
-  <div class="note">انسخ رسالة التقييم من الواتساب والصقها هنا، تتعبأ الحقول وحدها. يظهر بالتطبيق آخر 4 أرقام من المستخدم فقط.</div>
-  <textarea id="rvP" rows="3" placeholder="الصق رسالة التقييم هنا" oninput="rvParse()"></textarea>
-  <select id="rvS"><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option></select>
-  <input type="text" id="rvU" placeholder="رقم المستخدم">
-  <input type="text" id="rvX" maxlength="200" placeholder="الملاحظة (مثل ما كتبها المشترك)">
-  <button type="button" class="p" onclick="rvAdd()">➕ أضف للتطبيق</button>
-  <div id="rvL"></div>
-</section>
-
-<section data-tab="set">
-  <h2>إعلان منبثق (يظهر بالشاشة الرئيسية)</h2>
-  <div class="sw"><input type="checkbox" id="adOn"><label style="margin:0">تفعيل الإعلان</label></div>
-  <label>العنوان</label><input type="text" id="adTitle">
-  <label>النص</label><textarea id="adText"></textarea>
-  <label>رابط الصورة (اختياري)</label><div class="g2" style="align-items:center"><input type="text" id="adImg" placeholder="يتعبأ تلقائياً عند رفع صورة"><button type="button" id="adUp">📷 اختيار صورة من المعرض</button></div><input type="file" id="adFile" accept="image/*" style="display:none"><img id="adPv" style="display:none;max-height:100px;max-width:100%;border-radius:10px;margin:4px 0">
-  <label>رابط الزر (اختياري)</label><input type="text" id="adUrl" placeholder="https://...">
-  <label>نص الزر</label><input type="text" id="adBtn" placeholder="فتح الرابط">
-  <div class="note">يظهر مرة وحدة لكل مستخدم، وعند تغيير أي حقل يظهر من جديد.</div>
-<button class="p" onclick="saveConfig()" style="width:100%;margin-top:12px">حفظ ونشر الإعلان المنبثق</button>
-</section>
-
-<section data-tab="set">
-  <h2>وضع الصيانة</h2>
-  <div class="sw"><input type="checkbox" id="mOn"><label style="margin:0">إيقاف التطبيق للصيانة (المستخدم ما يكدر يكمل)</label></div>
-  <label>نص الصيانة</label><textarea id="mText"></textarea>
-</section>
-
-<section data-tab="set">
-  <h2>الأرقام</h2>
+<details class="s" data-tab="set"><summary>☎️ الأرقام والروابط</summary><div class="in">
   <label>رقم الدفع والواتساب (يبدأ بـ 0)</label><input type="text" id="phone" placeholder="07711608207">
   <div class="note">يتغير بكل أماكن التطبيق: الدفع، التفعيل، واتساب، شاشة الحظر.</div>
-</section>
+  <label>رابط كروب أو قناة الواتساب (زر «انضم لكروبنا»)</label><input type="text" id="lnCh" dir="ltr" placeholder="https://chat.whatsapp.com/...">
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
 
-<section data-tab="set">
-  <h2>🎂 المناسبات (تهنئة تلقائية)</h2>
-  <div id="evBox"></div>
-  <button type="button" onclick="addEv()">+ مناسبة</button>
-  <div class="note">اكتب {الاسم} بمكان اسم الزبون. تطلع مرة وحدة باليوم بين التاريخين. تشتغل من نسخة 5.19 وفوق، واضغط حفظ.</div>
-</section>
+<details class="s" data-tab="set"><summary>🚧 وضع الصيانة <small id="mnS"></small></summary><div class="in">
+  <label class="ck"><input type="checkbox" id="mOn"><span>إيقاف التطبيق للصيانة (المستخدم ما يكدر يكمل)</span></label>
+  <label>نص الصيانة</label><textarea id="mText"></textarea>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
 
-<section data-tab="set">
-  <h2>🔊 ترحيب بصوتك</h2>
-  <div class="note">سجّل جملة قصيرة بمسجل الموبايل وارفعها. يسمعها المشترك من يفتح التطبيق (نسخة 5.55 وأحدث). أقصى حجم 2MB.</div>
-  <input type="file" id="voF" accept="audio/*" style="display:none" onchange="voUp(this)">
-  <button class="p" onclick="$('voF').click()" style="width:100%">🎙 اختيار تسجيل ورفعه</button>
-  <button class="d" onclick="voOff()" style="width:100%">إيقاف الترحيب</button>
-  <div class="note" id="voSt" role="status"></div>
-</section>
-
-<section data-tab="set">
-  <h2>رسالة الترحيب</h2>
-  <label>مدة ظهورها بالثواني (0 = إيقافها)</label><input type="number" id="wlSec" min="0" max="60" placeholder="5">
-  <div class="note">تشتغل من نسخة 5.09 وفوق. اضغط حفظ، وتوصل للمستخدم بعد فتحة أو فتحتين للتطبيق.</div>
-</section>
-
-<section data-tab="set">
-  <h2>☕ وضع المحل (إعلانك من يبقى التطبيق بدون لمس)</h2>
-  <label><input type="checkbox" id="shOnP"> شغّال عند كل المستخدمين</label>
-  <label>يبدي بعد كم دقيقة</label><input type="number" id="shMinP" min="1" max="60" placeholder="3">
-  <div class="note">تشتغل من نسخة 5.17 وفوق، على الواي فاي والكيبل فقط (مو على بيانات الموبايل). يعرض رقم الدفع والواتساب المكتوب فوك.</div>
-</section>
-
-<section data-tab="set">
-  <h2>حظر المستخدمين</h2>
-  <label>أسماء المستخدمين المحظورين (واحد بكل سطر، اسم حساب IPTV)</label>
-  <textarea id="blocked"></textarea>
-  <div class="note">الحظر داخل التطبيق: يظهر للمستخدم "حساب موقوف" ويخرج. هذا مو حظر من السيرفر، ومن يستعمل نسخة قديمة بدون هذي الميزة ما ينحظر.</div>
-</section>
-
-<section data-tab="set">
-  <h2>السيرفرات</h2>
+<details class="s" data-tab="set"><summary>🖧 السيرفرات</summary><div class="in">
   <div class="warn">انتبه: حذف سيرفر يخلي الحسابات المسجلة عليه ما تدخل. غيّر فقط إذا متأكد.</div>
   <label>قائمة السيرفرات (واحد بكل سطر، تبدأ بـ http)</label>
-  <textarea id="hosts" style="min-height:140px"></textarea>
-</section>
+  <textarea id="hosts" dir="ltr" style="min-height:140px"></textarea>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
 
-<section data-tab="set">
-  <h2>🔘 أزرار شاشة تسجيل الدخول</h2>
-  <div class="note">تظهر تحت زر "تسوق الان" بشاشة الدخول (حد أقصى 6). ما تحتاج تحديث للتطبيق. الأيقونة إيموجي. الرابط: واتساب (https://wa.me/964…) أو تليجرام أو يوتيوب أو أي رابط، أو اكتب <b>store</b> لفتح التسوق، أو <b>vip</b> لفتح قسم VIP (يتصفحه الزائر بدون تسجيل دخول).</div>
-  <div id="lbtns"></div>
-  <button onclick="rowLB()">+ زر</button>
-  <div style="margin-top:10px"><button class="p" onclick="saveLB()">حفظ أزرار الدخول</button></div>
-</section>
+<details class="s" data-tab="set"><summary>🤖 الدعم الفني بالذكاء الاصطناعي</summary><div class="in">
+  <input type="text" id="aiUrl" placeholder="رابط الخدمة (فارغ = المجاني الافتراضي)">
+  <input type="text" id="aiKey" placeholder="المفتاح (اختياري)" style="margin-top:6px">
+  <div class="warn">المفتاح يكدر يشوفه أي شخص، استعمل مفتاح مجاني محدود فقط.</div>
+  <input type="text" id="aiMod" placeholder="الموديل (افتراضي: openai)">
+  <input type="text" id="aiWa" placeholder="رقم واتساب الموظف لزر موظف (07...)" style="margin-top:6px">
+  <textarea id="aiSys" rows="4" placeholder="تعليمات المساعد: معلومات تريده يعرفها (الأسعار، طرق التجديد، حلول المشاكل الشائعة...)" style="margin-top:6px"></textarea>
+  <button type="button" class="p w" onclick="saveConfig()">💾 حفظ ونشر</button>
+</div></details>
 
-<section data-tab="home">
-  <h2>🖼 واجهة الإعلان بالرئيسية</h2>
-  <div class="note">تطلع مكان "أحدث الأفلام" و"أحدث المسلسلات". إذا طفيتها ترجع الصفوف مثل ما كانت (يحتاج نسخة 4.84 أو أحدث).<br><b>المقاس: 1920 × 1000 بكسل</b> للصور والفيديو.</div>
-  <label>شنو يظهر؟</label>
-  <select id="haType" onchange="haKind()"><option value="img">📷 صور تتبدل</option><option value="vid">🎬 فيديو يعيد نفسه</option></select>
-  <div id="haI">
-    <div id="haL"></div>
-    <button type="button" onclick="$('haF').click()">📷 ارفع صور من المعرض</button>
-    <input type="file" id="haF" accept="image/*" multiple style="display:none" onchange="haUpI(this)">
-    <label>كل صورة تبقى (ثواني)</label><input type="number" id="haSec" min="3" max="60" value="6">
-  </div>
-  <div id="haV" style="display:none">
-    <button type="button" onclick="$('haVF').click()">🎬 ارفع فيديو من المعرض</button>
-    <input type="file" id="haVF" accept="video/*" style="display:none" onchange="haUpV(this)">
-    <input type="text" id="haVid" placeholder="رابط الفيديو mp4 (يتعبأ تلقائياً عند الرفع)">
-    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="haSnd" checked style="width:auto"> 🔊 شغّل الصوت (المشترك يكدر يكتمه بزر السماعة)</label>
-    <div class="note">الحد الأقصى 70MB. الفيديو ينزل مرة وحدة عند كل مشترك، فكلما كان أصغر يظهر أسرع.</div>
-  </div>
-  <label>رابط يفتح عند الضغط (اختياري)</label><input type="text" id="haUrl" placeholder="https://...">
-  <button class="p" onclick="haSave(true)">💾 حفظ وتشغيل</button> <button class="d" onclick="haSave(false)">إطفاء</button>
-  <div id="haS" class="note"></div>
-</section>
-
-<section data-tab="home">
-  <h2>🎆 أجواء رأس السنة</h2>
-  <div class="note">ثلج وألعاب نارية وعدّاد تنازلي لـ2027 على الواجهة الرئيسية (يحتاج نسخة 4.72 أو أحدث).</div>
-  <button class="p" onclick="nySet(true)">تشغيل</button> <button class="d" onclick="nySet(false)">إطفاء</button>
-  <div id="nyS" class="note"></div>
-</section>
-
-<section data-tab="sub">
-  <h2>🍿 السهرة الجماعية</h2>
-  <div class="note">المشترك يفتح سهرة من شريط المشغل، وأصدقائه يدخلون بالرمز ويشوفون نفس الفلم بنفس الدقيقة، أو نفس القناة (يحتاج نسخة 4.90 أو أحدث).</div>
-  <button class="p" onclick="ptSet(true)">تشغيل</button> <button class="d" onclick="ptSet(false)">إطفاء</button>
-  <div id="ptS" class="note"></div>
-</section>
-
-<section data-tab="sub">
-  <h2>📱 ريموت التلفزيون</h2>
-  <div class="note">المشترك يربط موبايله بالتلفزيون برمز، ويختار من الموبايل وتشتغل على الشاشة (يحتاج نسخة 4.93 أو أحدث). إذا طفيته يختفي المربع من التطبيق بعد شوية، والمربوط حالياً ينفصل من يطلع من التطبيق.</div>
-  <button class="p" onclick="rcSet(true)">تشغيل</button> <button class="d" onclick="rcSet(false)">إطفاء</button>
-  <div id="rcS" class="note"></div>
-</section>
-
-<section data-tab="sub">
-  <h2>🗳 استطلاع رأي المشتركين</h2>
-  <div class="note">يظهر أعلى قسم المشتركين. من خيارين إلى أربعة، ولكل مشترك صوت واحد. "نشر" يبدأ استطلاع جديد بأصوات من الصفر.</div>
-  <input type="text" id="plQ" placeholder="السؤال، مثلاً: أي مسلسل نضيف؟" maxlength="120">
-  <input type="text" class="plO" placeholder="الخيار 1" maxlength="40">
-  <input type="text" class="plO" placeholder="الخيار 2" maxlength="40">
-  <input type="text" class="plO" placeholder="الخيار 3 (اختياري)" maxlength="40">
-  <input type="text" class="plO" placeholder="الخيار 4 (اختياري)" maxlength="40">
-  <div style="margin-top:8px"><button class="p" onclick="plSave()">نشر</button> <button onclick="plShow()">عرض النتائج</button> <button class="d" onclick="plStop()">إيقاف</button></div>
-  <div id="plR" style="margin-top:8px;white-space:pre-wrap"></div>
-</section>
-
-<section data-tab="sub">
-  <h2>👥 منشورات المشتركين</h2>
-  <div class="note">"إخفاء" يشيل المنشور أو التعليق من عند كل المشتركين. "حظر" يخفي كل كتابات صاحبه ويمنعه ينشر من التطبيق. تقدر تلغي الاثنين من الأسفل. (قد يتأخر الظهور بضع دقائق)</div>
-  <button class="p" onclick="socLoad()">عرض المنشورات</button>
-  <div id="socBox"></div>
-</section>
-
-<section data-tab="set">
-  <button class="p" onclick="saveConfig()" style="width:100%">حفظ هذه الإعدادات (config.json)</button>
-</section>
-
-<section data-tab="upd">
-  <h2>التحديث الإجباري</h2>
+<!-- ============ التحديث والأسعار، VIP، المتجر، المحفظة ============ -->
+<details class="s" data-tab="upd" open><summary>⬆️ نسخة التطبيق</summary><div class="in">
   <div class="g2">
     <div><label>رقم الإصدار (versionCode)</label><input type="number" id="vCode"></div>
     <div><label>اسم الإصدار</label><input type="text" id="vName"></div>
@@ -303,64 +424,43 @@ button.d{color:#ff6b6b}
   <button type="button" class="p" id="apkB" onclick="apkUp()" style="display:none">⬆ رفع النسخة ونشرها للمشتركين</button>
   <div class="sw"><input type="checkbox" id="vForce"><label style="margin:0">إجبار التحديث (المستخدم ما يكدر يتجاوزه)</label></div>
   <div class="warn">لا تغيّر رقم الإصدار إلا إذا رفعت APK بنفس الرقم على نفس الفرع، وإلا التطبيق يحمّل ملف قديم.</div>
-  <button class="p" onclick="saveVersion()">حفظ (version.json)</button>
-</section>
+  <button type="button" class="p" onclick="saveVersion()">💾 حفظ رقم النسخة</button>
+</div></details>
 
-<section data-tab="upd">
-  <h2>الأسعار وطرق الدفع</h2>
+<details class="s" data-tab="upd"><summary>💵 الأسعار وطرق الدفع</summary><div class="in">
   <div class="warn">هذا الملف (ASLive-new / prices.json) مشترك مع تطبيقات A&amp;S الثانية، فأي تغيير هنا يظهر فيها كلها.</div>
   <label>الباقات (الاسم والسعر)</label>
   <div id="plans"></div>
-  <button onclick="addPlan()">+ باقة</button>
+  <button type="button" onclick="addPlan()">+ باقة</button>
   <label>طرق الدفع (اسم كل طريقة)</label>
   <div id="pays"></div>
-  <button onclick="addPay()">+ طريقة دفع</button>
-  <div style="margin-top:12px"><button class="p" onclick="savePrices()">حفظ الأسعار (prices.json)</button></div>
-</section>
+  <button type="button" onclick="addPay()">+ طريقة دفع</button>
+  <div style="margin-top:12px"><button type="button" class="p" onclick="savePrices()">💾 حفظ الأسعار</button></div>
+</div></details>
 
-<section data-tab="set">
-  <h2>🖥 وضع الشاشة (صوت بدون صورة)</h2>
-  <label>موديلات الأجهزة اللي ينطفي عنها الوضع الخفيف (كل موديل بسطر)</label>
-  <textarea id="tvP" rows="4" dir="ltr" placeholder="مثال: TX3 Mini"></textarea>
-  <p style="opacity:.8;font-size:13px">الزبون يلگي موديل جهازه بالتطبيق: حسابي ← «الصورة ما تطلع؟». إذا كتبت * وحدها ينطفي عن كل الشاشات. يحتاج نسخة 6.21 أو أحدث.</p>
-  <button type="button" class="p" onclick="saveTvP()" style="width:100%">💾 حفظ</button>
-</section>
-
-<section data-tab="set">
-  <h2>🔴 القنوات المتوقفة</h2>
-  <label>🖼 صورة شاشة العطل (فرّغ الخانة للرجوع للصورة الأصلية)</label>
-  <button type="button" onclick="$('deadF').click()">📷 ارفع صورة من المعرض</button>
-  <input type="file" id="deadF" accept="image/*" style="display:none" onchange="upDead(this)">
-  <input type="text" id="deadI" placeholder="رابط الصورة (يتعبأ تلقائياً عند الرفع)">
-  <img id="deadPv" style="display:none;max-height:140px;max-width:100%;border-radius:10px;margin:4px 0">
-  <button type="button" class="p" onclick="saveDead()" style="width:100%">💾 حفظ الصورة</button>
-  <div class="row" style="margin-top:14px"><button type="button" onclick="deadLoad()">📊 اعرض القنوات الواگفة (آخر 6 ساعات)</button><button type="button" onclick="deadClear()">🗑 مسح القائمة</button></div>
-  <div id="deadBox" style="margin-top:8px"></div>
-</section>
-
-<section id="extSec" data-tab="vip">
-  <h2>👑 اشتراكات VIP</h2>
+<details class="s" data-tab="vip" open><summary>👑 اشتراكات VIP</summary><div class="in">
   <label>تفعيل مشترك VIP (اسم حساب IPTV + المدة)</label>
   <input type="text" id="vsN" placeholder="اسم الزبون (للتعريف بالقائمة)" style="margin-bottom:6px">
   <div class="g2"><input type="text" id="vsU" placeholder="اسم المستخدم"><select id="vsD"><option value="7">🆓 7 أيام (تجربة)</option><option value="30">شهر</option><option value="90">3 أشهر</option><option value="0">دائم</option></select></div>
-  <button class="p" onclick="addSub()">✅ تفعيل</button>
+  <button type="button" class="p" onclick="addSub()">✅ تفعيل</button>
   <label>المشتركون الحاليون</label>
   <div id="vstat" style="display:flex;flex-wrap:wrap;margin-bottom:6px"></div>
   <input type="search" id="vsQ" placeholder="🔍 ابحث عن مشترك (اسم الزبون أو اسم الحساب)" oninput="drawSubs()" style="margin-bottom:6px">
   <div id="vsubs"></div>
   <label>باقات اشتراك VIP (تظهر للمستخدم، وكل باقة لها زر طلب بالواتساب)</label>
   <div id="vplans"></div>
-  <button onclick="rowVPlan()">+ باقة VIP</button>
-  <button onclick="presetVPlans()">⚡ تعبئة: 7 أيام مجاني • شهر 5000 • 3 أشهر 10000</button>
-  <div style="margin-top:10px"><button class="p" onclick="saveExt()">حفظ ونشر</button></div>
-  <h2 style="margin-top:18px">🎬 محتوى VIP الحصري (vip.json)</h2>
-  <div id="vips"></div>
-  <button onclick="rowVip()">+ فيلم/مسلسل حصري</button>
-  <div style="margin-top:12px"><button class="p" onclick="saveVip()">حفظ المحتوى الحصري</button></div>
-</section>
+  <button type="button" onclick="rowVPlan()">+ باقة VIP</button>
+  <button type="button" onclick="presetVPlans()">⚡ تعبئة: 7 أيام مجاني • شهر 5000 • 3 أشهر 10000</button>
+  <div style="margin-top:10px"><button type="button" class="p" onclick="saveExt()">حفظ ونشر</button></div>
+</div></details>
 
-<section id="storeSec" data-tab="store">
-  <h2>🛍 المتجر (store.json)</h2>
+<details class="s" data-tab="vip"><summary>🎬 محتوى VIP الحصري</summary><div class="in">
+  <div id="vips"></div>
+  <button type="button" onclick="rowVip()">+ فيلم/مسلسل حصري</button>
+  <div style="margin-top:12px"><button type="button" class="p" onclick="saveVip()">حفظ المحتوى الحصري</button></div>
+</div></details>
+
+<details class="s" data-tab="store" open><summary>🛍 المتجر</summary><div class="in">
   <div class="g2"><div><label>اسم المتجر</label><input type="text" id="stName" placeholder="تسوق الان"></div><div><label>رقم واتساب الطلبات (يبدأ بـ 0)</label><input type="text" id="stPhone" placeholder="07711608207"></div></div>
   <div class="g2"><div><label>العملة</label><input type="text" id="stCur" placeholder="د.ع"></div><div><label>رابط التطبيق للمشاركة (اختياري)</label><input type="text" id="stShare" placeholder="https://..."></div></div>
   <label>📰 شريط الأخبار أعلى المتجر (خبر بكل سطر، اتركه فارغاً لإخفائه)</label>
@@ -371,22 +471,22 @@ button.d{color:#ff6b6b}
   <label>ملاحظة التوصيل (تظهر بالسلة)</label><input type="text" id="dvNote" placeholder="التوصيل خلال 24 ساعة داخل بغداد">
   <label>الأقسام</label>
   <div id="cats"></div>
-  <button onclick="rowCat()">+ قسم</button>
+  <button type="button" onclick="rowCat()">+ قسم</button>
   <label style="margin-top:14px">المنتجات</label>
   <div id="prods"></div>
-  <button onclick="rowProd()">+ منتج</button>
-  <div style="margin-top:12px"><button class="p" onclick="saveStore()" style="width:100%">حفظ ونشر المتجر</button></div>
+  <button type="button" onclick="rowProd()">+ منتج</button>
+  <div style="margin-top:12px"><button type="button" class="p" onclick="saveStore()" style="width:100%">حفظ ونشر المتجر</button></div>
   <div class="note">المتجر يتحدث عند المستخدمين خلال دقائق. صور المنتجات تحط رابطها (رابط صورة مباشر).</div>
-</section>
+</div></details>
 
-<section data-tab="wallet">
-  <h2>💰 طلبات شحن المحفظة</h2>
-  <div class="row"><button onclick="walLoad()">تحديث</button></div>
+<details class="s" data-tab="wallet" open><summary>💰 طلبات شحن المحفظة</summary><div class="in">
+  <div class="row"><button type="button" onclick="walLoad()">تحديث</button></div>
   <div id="walBox" style="margin-top:8px">اضغط تحديث لعرض الطلبات</div>
   <div class="note">القبول يضيف المبلغ لرصيد المستخدم مباشرة (محفوظ بـ config.json)، والرفض لا يغيّر شي. تأكد من استلام الكود/الوصل قبل القبول.</div>
-</section>
+</div></details>
 
 </main>
+<div id="bar"><span>عندك تغييرات ما انحفظت</span><button type="button" class="p" id="barB" onclick="saveConfig()">💾 حفظ ونشر</button></div>
 <div id="toast"></div>
 
 <script>
@@ -414,28 +514,6 @@ async function getFile(kind,path){
   const j=await gh("GET",`/repos/${t.o}/${t.r}/contents/${path}?ref=${encodeURIComponent(t.b)}&t=${Date.now()}`);
   SH[kind+path]=j.sha;
   return JSON.parse(b64d(j.content));
-}
-async function voSave(voice){
-  const cur=await getFile("app","config.json");
-  const cfg={...cur,voice};
-  await putFile("app","config.json",cfg,"panel: welcome voice");
-  CFG=cfg;
-}
-async function voUp(el){
-  const f=el.files[0];el.value="";if(!f)return;
-  try{
-    if(!tok())throw new Error("ادخل التوكن أول");
-    if(f.size>2*1048576)throw new Error("التسجيل أكبر من 2MB، سجّل جملة أقصر");
-    $("voSt").textContent="جاري الرفع...";
-    const t=target("app"),ext=(f.name.split(".").pop()||"m4a").toLowerCase().replace(/[^a-z0-9]/g,"")||"m4a",name="voice/welcome-"+Date.now()+"."+ext;
-    await gh("PUT",`/repos/${t.o}/${t.r}/contents/${name}`,{message:"panel: welcome voice file",content:await fileB64(f),branch:t.b});
-    await voSave({on:true,url:`https://raw.githubusercontent.com/${t.o}/${t.r}/${t.b}/${name}`});
-    $("voSt").textContent="انحفظ ✓ يوصل للمشتركين خلال دقائق";
-  }catch(e){$("voSt").textContent="فشل: "+e.message}
-}
-async function voOff(){
-  try{if(!tok())throw new Error("ادخل التوكن أول");await voSave({on:false,url:""});$("voSt").textContent="انطفى الترحيب ✓"}
-  catch(e){$("voSt").textContent="فشل: "+e.message}
 }
 async function putFile(kind,path,obj,msg){
   const t=target(kind);
@@ -475,17 +553,16 @@ async function loadAll(){
     await loadStore();
     await loadExt();
     await loadVipList();
+    dirty(false);stat();
     toast("تم تحميل البيانات");
   }catch(e){toast("خطأ: "+e.message)}
 }
 const MENU_ITEMS=["تسوق الان","القنوات","الأفلام","المسلسلات","بحث","أفلام VIP","المباريات","الإشعارات","يوتيوب","تقسيم الشاشة"];
-const SVC_ITEMS=[["clear","🗑 مسح السجل"],["sleep","😴 مؤقت النوم"],["upd","⬆️ تحديث التطبيق"],["vip","👑 اشتراكات VIP"],["pick","🎬 مساعد الاختيار"]];
-function hideRow(id,val,label,hidden){return '<label style="display:block;margin:6px 0;font-size:15px"><input type="checkbox" class="'+id+'" value="'+val+'" '+(hidden?'':'checked')+' style="width:auto;margin-left:8px"> '+label+'</label>'}
 const MN_ITEMS=["تسوق الان","أفلام VIP","المباريات","الإشعارات","يوتيوب","تقسيم الشاشة"];
 const ICONS=[["ball","⚽ كرة"],["star","⭐ نجمة"],["crown","👑 تاج"],["bell","🔔 جرس"],["store","🛍 متجر"],["youtube","▶ يوتيوب"],["split","▦ تقسيم"],["cast","📡 بث"]];
 const AUDS=[["all","الكل"],["exp","قرب الانتهاء"],["vip","VIP"],["nonvip","غير VIP"],["u","مستخدمين محددين"]];
 function esc2(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
-function rowDiv(box,h){const d=document.createElement("div");d.className="advr";d.style.cssText="border:1px solid #1d4d33;border-radius:10px;padding:8px;margin:6px 0";d.innerHTML=h+'<button type="button" onclick="this.parentNode.remove()" style="margin-top:4px">🗑 حذف</button>';$(box).appendChild(d);return d}
+function rowDiv(box,h){const d=document.createElement("div");d.className="advr";d.style.cssText="border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0";d.innerHTML=h+'<button type="button" onclick="this.parentNode.remove()" style="margin-top:4px">🗑 حذف</button>';$(box).appendChild(d);return d}
 function addMc(o){o=o||{};rowDiv("mcBox",'<input class="t" placeholder="الاسم" value="'+esc2(o.t)+'"><input class="u" placeholder="الرابط" value="'+esc2(o.u)+'"><select class="ic">'+ICONS.map(i=>'<option value="'+i[0]+'"'+(o.ic===i[0]?' selected':'')+'>'+i[1]+'</option>').join("")+'</select>')}
 function addSc(o){o=o||{};rowDiv("scBox",'<input class="e" placeholder="إيموجي مثل 💬" value="'+esc2(o.e)+'"><input class="t" placeholder="الاسم" value="'+esc2(o.t)+'"><input class="u" placeholder="الرابط" value="'+esc2(o.u)+'"><div class="row"><span>لون 1</span><input type="color" class="c1" value="'+(o.c1||"#00acc1")+'"><span>لون 2</span><input type="color" class="c2" value="'+(o.c2||"#006064")+'"></div>')}
 function d2ms(v,end){if(!v)return 0;return new Date(v+(end?"T23:59:59":"T00:00:00")).getTime()}
@@ -499,8 +576,6 @@ const DECOR=[["flowers","🌸 ورد"],["lanterns","🏮 فوانيس وهلال
 function addEv(o){o=o||{};rowDiv("evBox",'<input class="n" placeholder="اسم المناسبة، مثل رأس السنة" value="'+esc2(o.n)+'"><textarea class="x" placeholder="كل عام وانت بخير يا {الاسم}" style="min-height:60px">'+esc2(o.x)+'</textarea><div class="row"><span>من</span><input type="date" class="from" value="'+esc2(o.from)+'"><span>إلى</span><input type="date" class="to" value="'+esc2(o.to)+'"></div><select class="d">'+DECOR.map(x=>'<option value="'+x[0]+'"'+(o.d===x[0]?' selected':'')+'>'+x[1]+'</option>').join("")+'</select>')}
 function vals(box,sel){return [...document.querySelectorAll("#"+box+" .advr")].map(r=>{const o={};r.querySelectorAll("input,select,textarea").forEach(i=>{o[i.className]=i.value.trim()});return o})}
 function drawAdv(){
-  const mn=CFG.menu_names||{};
-  $("mnBox").innerHTML=MN_ITEMS.map(t=>'<div class="row"><span style="min-width:90px">'+t+'</span><input class="mnv" data-k="'+esc2(t)+'" placeholder="اسم جديد" value="'+esc2(mn[t]||"")+'"></div>').join("");
   $("mcBox").innerHTML="";(CFG.menu_custom||[]).forEach(addMc);
   $("scBox").innerHTML="";(CFG.svc_custom||[]).forEach(addSc);
   const lk=CFG.lock||{};$("lgUrl").value=CFG.logo||"";$("snOn").checked=!!CFG.snow;$("wlSec").value=CFG.welcome_secs??5;$("shOnP").checked=CFG.shop_on!==false;$("shMinP").value=CFG.shop_mins??3;const ai=CFG.ai||{};$("aiUrl").value=ai.url||"";$("aiKey").value=ai.key||"";$("aiMod").value=ai.model||"";$("aiWa").value=ai.wa||"";$("aiSys").value=ai.sys||"";$("lkM").value=lk.matches||"";$("lkS").value=lk.store||"";$("lkV").value=lk.vip||"";
@@ -511,7 +586,7 @@ function drawAdv(){
   loadPages();
 }
 function getAdv(){
-  if(!$("mnBox").children.length)return {};
+  if(!$("menuBox").children.length)return {};
   const mn={};document.querySelectorAll(".mnv").forEach(i=>{if(i.value.trim())mn[i.dataset.k]=i.value.trim()});
   const lk={};if($("lkM").value.trim())lk.matches=$("lkM").value.trim();if($("lkS").value.trim())lk.store=$("lkS").value.trim();if($("lkV").value.trim())lk.vip=$("lkV").value.trim();
   const lg=$("lgTx").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|");return {id:p[0].trim(),name:(p[1]||p[0]).trim()}});
@@ -545,18 +620,19 @@ async function savePages(){
   }catch(e){toast("خطأ: "+e.message)}
 }
 function drawHide(){
-  const mh=Array.isArray(CFG.menu_hide)?CFG.menu_hide:[],sh=Array.isArray(CFG.svc_hide)?CFG.svc_hide:[];
-  $("menuBox").innerHTML=MENU_ITEMS.map(t=>hideRow("mh",t,t,mh.indexOf(t)>=0)).join("");
-  $("svcBox").innerHTML=SVC_ITEMS.map(x=>hideRow("sh",x[0],x[1],sh.indexOf(x[0])>=0)).join("");
+  drawCtl();
   drawAdv();
 }
 function getHide(c){return [...document.querySelectorAll("."+c)].filter(x=>!x.checked).map(x=>x.value)}
 async function saveConfig(){
+  if(!$("menuBox").children.length){toast("حمّل البيانات أول: تبويب الإعدادات");return}
+  $("barB").disabled=true;
   try{
     const phone=$("phone").value.trim();
-    if(phone&&!/^0\d{9,11}$/.test(phone)){toast("رقم غير صحيح (يبدأ بـ 0)");return}
+    if(phone&&!/^0\d{9,11}$/.test(phone))throw new Error("رقم الواتساب غير صحيح (يبدأ بـ 0)");
     const hosts=lines($("hosts").value);
-    if(hosts.some(h=>!/^https?:\/\//.test(h))){toast("كل سيرفر لازم يبدأ بـ http");return}
+    if(!hosts.length)throw new Error("قائمة السيرفرات فارغة، ما يصير نحفظها");
+    if(hosts.some(h=>!/^https?:\/\//.test(h)))throw new Error("كل سيرفر لازم يبدأ بـ http");
     const text=$("msgText").value.trim();
     const old=CFG.message||{};
     const id=(text!==(old.text||"")||$("msgTitle").value!==(old.title||""))?String(Date.now()):(old.id||"1");
@@ -564,23 +640,26 @@ async function saveConfig(){
     const mt=$("msgTitle").value.trim()||"تنبيه";
     if(text&&id!==(old.id||"1")){msgs.unshift({id,date:new Date().toISOString().slice(0,10),title:mt,text,push:$("msgPush").checked});msgs=msgs.slice(0,20)}
     const oa=CFG.ad||{};
-    const ad={on:$("adOn").checked,title:$("adTitle").value.trim(),text:$("adText").value.trim(),image:$("adImg").value.trim(),url:$("adUrl").value.trim(),button:$("adBtn").value.trim()};
+    const ad={on:$("adOn").checked,title:$("adTitle").value.trim(),text:$("adText").value.trim(),image:$("adImg").value.trim(),url:$("adUrl").value.trim(),button:$("adBtn").value.trim(),dev:$("adDev").value,rep:$("adRep").value,tvb:$("adTv").value==="show",notv:$("adTv").value==="hide"};
     const sig=JSON.stringify([ad.title,ad.text,ad.image,ad.url,ad.button]);
     ad.id=(sig!==oa.sig)?String(Date.now()):(oa.id||"1");ad.sig=sig;
+    /* start from what is on GitHub now, so nothing saved elsewhere in the meantime is lost */
+    const cur=await getFile("app","config.json");
     const cfg={
-      ...CFG,
+      ...cur,
       phone:phone||"07711608207",
       ad,
       messages:msgs,
       message:{on:$("msgOn").checked,id,title:$("msgTitle").value.trim()||"تنبيه",text},
       maintenance:{on:$("mOn").checked,text:$("mText").value.trim()},
       blocked:lines($("blocked").value),
-      news:lines($("appNews").value),menu_hide:getHide("mh"),svc_hide:getHide("sh"),...getAdv(),
+      news:lines($("appNews").value),menu_hide:getHide("mh"),...getAdv(),...getCtl(),
       hosts
     };
     await putFile("app","config.json",cfg,"panel: update config");
-    CFG=cfg;toast("تم الحفظ. يوصل للمستخدمين خلال دقائق.");
+    CFG=cfg;dirty(false);stat();toast("تم الحفظ ✓ يوصل للمشتركين خلال دقائق، ويبين بعد فتحة أو فتحتين للتطبيق.");
   }catch(e){toast("خطأ: "+e.message)}
+  $("barB").disabled=false;
 }
 /* APK: the version is read from the file itself, so version.json can never disagree with what was uploaded */
 const APK_PKG="com.alijamal.maxshowtv",APK_NAME="MAX_SHOW_TV.apk";
@@ -720,19 +799,20 @@ function fold(d,get,open){
   d._up=up;up();
   setTimeout(up,1500);
 }
-/* each <section> names its tab in data-tab, so adding a section never shifts the others */
-const TABS=[["⚙️ الإعدادات","set"],["🖼 الواجهة","home"],["👥 المشتركين","sub"],["⬆️ التحديث والأسعار","upd"],["👑 VIP","vip"],["🛍 المتجر","store"],["💰 المحفظة","wallet"]];
+/* each box names its tab in data-tab, so adding one never shifts the others */
+const TABS=[["🎛 التحكم","ctl"],["📣 الإعلانات","msg"],["🖼 الواجهة","home"],["👥 المشتركين","sub"],["⬆️ التحديث والأسعار","upd"],["👑 VIP","vip"],["🛍 المتجر","store"],["💰 المحفظة","wallet"],["⚙️ الإعدادات","set"]];
 function showTab(i){
   const secs=document.querySelector("main").children;
   [...secs].forEach(s=>{s.style.display=(s.dataset.tab||"set")===TABS[i][1]?"":"none"});
   [...$("tabs").children].forEach((b,k)=>b.className=k===i?"on":"");
-  try{localStorage.setItem("mx_tab2",String(i))}catch(e){}
+  try{localStorage.setItem("mx_tab3",TABS[i][1])}catch(e){}
   window.scrollTo(0,0);
 }
 (function(){
   TABS.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t[0];b.onclick=()=>showTab(i);$("tabs").appendChild(b)});
-  let i=0;try{i=parseInt(localStorage.getItem("mx_tab2")||"0",10)||0}catch(e){}
-  showTab(i<TABS.length?i:0);
+  let k="";try{k=localStorage.getItem("mx_tab3")||""}catch(e){}
+  if(!tok())k="set";                       /* without the token nothing can be loaded: show where to put it */
+  showTab(Math.max(0,TABS.findIndex(t=>t[1]===k)));
 })();
 function rowCat(c){
   c=c||{id:uid("c"),name:""};
@@ -872,7 +952,7 @@ function waNum(x){x=String(x||"").replace(/\D/g,"");if(x.startsWith("00"))x=x.sl
 function drawSubs(){
   const now=Date.now();
   const cAct=SUBS.filter(x=>!x.exp||x.exp>=now).length,cSoon=SUBS.filter(x=>x.exp&&x.exp>=now&&x.exp-now<=3*DAY).length,cExp=SUBS.filter(x=>x.exp&&x.exp<now).length,cPerm=SUBS.filter(x=>!x.exp).length;
-  const chip=(k,t)=>'<button type="button" onclick="setSF(\''+k+'\')" style="margin:2px;padding:6px 10px;font-size:13px;'+(SF===k?'background:var(--g);color:#06210f;font-weight:800':'')+'">'+t+'</button>';
+  const chip=(k,t)=>'<button type="button" onclick="setSF(\''+k+'\')" style="margin:2px;padding:6px 10px;font-size:13px;'+(SF===k?'background:var(--gold);color:#04123a;font-weight:800':'')+'">'+t+'</button>';
   $("vstat").innerHTML=chip("all","الكل "+SUBS.length)+chip("act","✅ فعّال "+cAct)+chip("soon","⏳ ينتهي قريباً "+cSoon)+chip("exp","⛔ منتهي "+cExp)+chip("perm","♾ دائم "+cPerm);
   let L=SUBS.filter(x=>SF==="all"||(SF==="act"&&(!x.exp||x.exp>=now))||(SF==="soon"&&x.exp&&x.exp>=now&&x.exp-now<=3*DAY)||(SF==="exp"&&x.exp&&x.exp<now)||(SF==="perm"&&!x.exp)).sort((a,b)=>{const ea=!!(a.exp&&a.exp<now),eb=!!(b.exp&&b.exp<now);if(ea!==eb)return ea?1:-1;return (a.exp||9e15)-(b.exp||9e15)});
   const q=($("vsQ").value||"").trim().toLowerCase();
@@ -968,15 +1048,6 @@ async function sendPush(){
   }catch(e){toast("خطأ: "+e.message)}
 }
 function showBanner(){const u=$("bannerI").value.trim(),i=$("bannerPv");i.src=u;i.style.display=u?"block":"none"}
-async function saveTvP(){
-  try{
-    const l=[...new Set($("tvP").value.split("\n").map(x=>x.trim()).filter(Boolean))],short=l.find(x=>x!=="*"&&x.length<3);
-    if(short)return toast("الموديل قصير: "+short+" — اكتبه كامل");
-    const cur=await getFile("app","config.json"),cfg={...cur,tv_plain:l};
-    await putFile("app","config.json",cfg,"panel: screen mode");
-    CFG=cfg;$("tvP").value=l.join("\n");toast("تم الحفظ ✓ يسد الزبون التطبيق ويفتحه بعد دقائق");
-  }catch(e){toast("خطأ: "+e.message)}
-}
 function showDead(){const u=$("deadI").value.trim(),i=$("deadPv");i.src=u;i.style.display=u?"block":"none"}
 async function upDead(f){
   if(!f.files[0])return;
@@ -998,7 +1069,7 @@ async function deadLoad(){
     const rows=Object.values(all).map(u=>{const r=Object.values(u).filter(x=>x&&x.t>since);return r.length?{n:r[r.length-1].n,c:r.length,t:Math.max(...r.map(x=>x.t))}:null}).filter(Boolean).sort((a,b)=>b.c-a.c||b.t-a.t);
     box.textContent=rows.length?"":"ماكو قنوات واگفة ✓";
     for(const r of rows){
-      const d=document.createElement("div");d.style.cssText="padding:8px;border:1px solid #1d4d33;border-radius:10px;margin-top:6px";
+      const d=document.createElement("div");d.style.cssText="padding:8px;border:1px solid var(--line);border-radius:10px;margin-top:6px";
       d.textContent="🔴 "+r.n+" — "+r.c+" مشترك — "+new Date(r.t).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"});
       box.appendChild(d);
     }
@@ -1120,7 +1191,7 @@ function socDraw(){
   if(!items.length)box.textContent="لا توجد منشورات";
   items.slice(0,100).forEach(([i,o,kind])=>{
     const hid=H.includes(i),ban=B.includes(o.uid),d=document.createElement("div");
-    d.style.cssText="border:1px solid #1d4d33;border-radius:10px;padding:8px;margin:6px 0";
+    d.style.cssText="border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0";
     d.innerHTML='<b>'+kind+' — '+esc2(o.name)+'</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0">'+esc2(o.text)+'</div>';
     const h=document.createElement("button");h.className="d";h.textContent=hid?"إظهار":"إخفاء";h.onclick=()=>socSet("social_hidden",i,!hid);
     const n=document.createElement("button");n.className="d";n.textContent=ban?"إلغاء الحظر":"حظر صاحبه";n.style.marginRight="6px";
@@ -1180,12 +1251,12 @@ async function haSave(on){
 async function ptSet(on){
   try{
     if(!tok()){toast("ادخل التوكن أول");return}
-    const cur=await getFile("app","config.json");const cfg={...cur,party:{on}};
+    const cur=await getFile("app","config.json");const cfg={...cur,party:{...(cur.party||{}),on}};
     await putFile("app","config.json",cfg,"panel: watch party");
     CFG=cfg;ptShow();toast("تم الحفظ ✓ (يوصل للتطبيق بعد شوية)");
   }catch(e){toast("خطأ: "+e.message)}
 }
-function ptShow(){$("ptS").textContent="الحالة: "+(CFG.party&&CFG.party.on===false?"مطفية":"مشغّلة 🍿")}
+function ptShow(){$("ptS").textContent="("+(CFG.party&&CFG.party.on===false?"مطفية":"شغّالة")+")"}
 async function rcSet(on){
   try{
     if(!tok()){toast("ادخل التوكن أول");return}
@@ -1194,7 +1265,7 @@ async function rcSet(on){
     CFG=cfg;rcShow();toast("تم الحفظ ✓ (يوصل للتطبيق بعد شوية)");
   }catch(e){toast("خطأ: "+e.message)}
 }
-function rcShow(){$("rcS").textContent="الحالة: "+(CFG.remote&&CFG.remote.on===false?"مطفي":"مشغّل 📱")}
+function rcShow(){$("rcS").textContent="("+(CFG.remote&&CFG.remote.on===false?"مطفي":"شغّال")+")"}
 async function nySet(on){
   try{
     if(!tok()){toast("ادخل التوكن أول");return}
@@ -1266,7 +1337,7 @@ function walDraw(){
   box.innerHTML="";
   items.forEach(([id,o])=>{
     const d=document.createElement("div");
-    d.style.cssText="border:1px solid #1d4d33;border-radius:10px;padding:10px;margin:8px 0";
+    d.style.cssText="border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0";
     const gf=o.gift;
     d.innerHTML=(gf?'<b>🎁 هدية '+esc2(gf.code)+'</b><div class="note">'+esc2(gf.type)+' — '+esc2(gf.plan)+'<br>من: '+esc2(gf.from)+' ← إلى: '+esc2(gf.to)+(gf.acc?'<br>حساب المستلم: '+esc2(gf.acc):'')+'</div>':'')+'<b>'+esc2(o.du||o.u)+'</b> — '+esc2(WM[o.method]||o.method)+' — <b style="color:var(--gold)">'+(+o.amount||0).toLocaleString("en-US")+'</b> د.ع'
       +(o.code?'<div class="note">الكود/الوصل: '+esc2(o.code)+'</div>':'')
@@ -1306,6 +1377,226 @@ async function walReject(id,o,btn){
     await socWrite("PATCH","wallet_requests/"+id,{status:"rejected"});
     delete WAL[id];walDraw();toast("تم الرفض");
   }catch(e){toast("خطأ: "+e.message);btn.disabled=false}
+}
+
+/* ===== التحكم: مميزات، مربعات، قائمة، لون، علامة مائية، أقسام ===== */
+/* [id in feat_off, text, number key, normal, least, most, words after the number] */
+const FEATS=[
+ ["🎬 أزرار المشغل",[["mic","🎙 المايك (البحث بالصوت)"],["shot","📸 صورة من القناة أو الفلم"],["rec","⏺ تسجيل مقطع"],["goal","⚽ وضع المباراة (مقطع الهدف)"],["split","🧩 تقسيم الشاشة من المشغل"],["nums","🔢 أرقام القنوات"],["sound","🎚 تحسين الصوت"],["subs","🔤 شكل الترجمة"],["doctor","📶 فحص القناة"],["link","🔗 مشاركة رابط القناة"],["crowd","🔥 تفاعل الجمهور"],["replay","⏪ إعادة آخر لقطة"],["skip","⏭ تخطي المقدمة"],["pause","ℹ️ معلومات الفلم عند التوقف"]]],
+ ["🏠 الواجهة",[["story","⭕ الستوريات"],["reels","🎞 ريلز"],["clock","🕒 الساعة والطقس"],["game","🎮 لعبة تطابق الصور من تنقطع القناة"],["week","🎉 تذكير نهاية الأسبوع"]]],
+ ["⏱ بوقت محدد",[["renew","⏰ تذكير بتجديد الاشتراك","renew_days",7,1,60,"يوم قبل"],["saver","🌙 شاشة التوقف بالتلفزيون","saver_mins",4,1,60,"دقيقة"],["still","💤 سؤال «بعدك تتفرج؟»","still_hours",3,1,24,"ساعة"]]],
+ ["🎬 صفحة الفلم",[["dl","⬇️ زر التنزيل"],["sharebtn","📤 زر المشاركة"]]]];
+const TILES=[
+ ["▶️ المكتبة",["متابعة المشاهدة","المفضلة","البحث","التنزيلات","حصادي","مجلداتي"]],
+ ["🎬 المشاهدة",["اطلب فيلم","مساعد الاختيار","شنو مزاجك","ممثليني","عيد اللقطة","معاينة التقديم","مؤقت النوم","اقلب يوقف","أرقام القنوات","وضع العين"]],
+ ["⚽ الرياضة والترفيه",["ركن المتعة","مباراة فريقك","تطابق الصور","تفاعل الجمهور","سهرة جماعية","المشتركين"]],
+ ["💳 الاشتراك",["أسعار الاشتراكات","للكبار فقط","هدية","اشتراكات VIP","تجديد بالباركود"]],
+ ["🎨 المظهر",["المظهر الفاخر","ألوان فريقك","خلفيتك","اللغة","الساعة والطقس","إخفاء الأقسام","شاشة التوقف"]],
+ ["📺 الشاشة والأجهزة",["تفعيل تلفزيون","ريموت التلفزيون","يشتغل ويا الشاشة","الصورة ما تطلع","طرد جهاز"]],
+ ["⚙️ عام",["الإعدادات","تحديث المحتوى","تحديث التطبيق","التنبيهات","قفل الأقسام","قفل التطبيق","مسح السجل","نسخة احتياطية","وضع الضيف","مشاركة التطبيق","فحص السرعة","قيّم التطبيق"]]];
+/* the versions before 6.24 know only these five, by another name */
+const OLD_TILES={"مسح السجل":"clear","مؤقت النوم":"sleep","تحديث التطبيق":"upd","اشتراكات VIP":"vip","مساعد الاختيار":"pick"};
+const COLORS=[["","أصلي","#1a85f5"],["#1fa85a","أخضر","#1fa85a"],["#d62839","أحمر","#d62839"],["#7b3ff2","بنفسجي","#7b3ff2"],["#e08a00","ذهبي","#e08a00"],["#0fa3a3","تركوازي","#0fa3a3"],["#e0457b","وردي","#e0457b"]];
+const MARK="max-logo.png";
+
+function drawCtl(){
+  const off=new Set(CFG.feat_off||[]);
+  if(CFG.still_hours===0)off.add("still");
+  $("ftBox").innerHTML=FEATS.map(g=>'<h3>'+g[0]+'</h3>'+g[1].map(f=>'<label class="ck"><input type="checkbox" class="ft1" value="'+f[0]+'" '+(off.has(f[0])?'':'checked')+'><span>'+f[1]+'</span>'+(f[2]?'<input type="number" class="ftn" data-k="'+f[2]+'" min="'+f[4]+'" max="'+f[5]+'" value="'+(CFG[f[2]]||f[3])+'"><small>'+f[6]+'</small>':'')+'</label>').join("")).join("");
+  const to=new Set(CFG.tiles_off||[]),sh=new Set(CFG.svc_hide||[]);
+  $("tlBox").innerHTML=TILES.map(g=>'<h3>'+g[0]+'</h3>'+g[1].map(t=>'<label class="ck"><input type="checkbox" class="tl1" value="'+esc2(t)+'" '+(to.has(t)||sh.has(OLD_TILES[t])?'':'checked')+'><span>'+t+'</span></label>').join("")).join("");
+  const mh=new Set(CFG.menu_hide||[]),mn=CFG.menu_names||{};
+  $("menuBox").innerHTML=MENU_ITEMS.map(t=>'<label class="ck"><input type="checkbox" class="mh" value="'+esc2(t)+'" '+(mh.has(t)?'':'checked')+'><span>'+t+'</span>'+(MN_ITEMS.includes(t)?'<input type="text" class="mnv" data-k="'+esc2(t)+'" placeholder="اسم ثاني" value="'+esc2(mn[t]||"")+'">':'')+'</label>').join("");
+  $("acT").value=CFG.app_color||"";acShow();
+  $("acP").innerHTML=COLORS.map(c=>'<button type="button" onclick="acPick(\''+c[0]+'\')"><i style="background:'+c[2]+'"></i>'+c[1]+'</button>').join("");
+  const w=CFG.wm||{};$("wmOn").checked=!off.has("wm");$("wmA").value=w.a||30;$("wmS").value=w.s||100;$("wmP").value=w.p||"bl";wmShow();
+  $("caAd").checked=!!CFG.adult_off;$("caTx").value=(CFG.cats_off||[]).join("\n");
+  $("asOn").checked=CFG.autoswitch!==false;$("loOn").checked=!CFG.line_off;
+  $("shNum").checked=!off.has("shopnum");$("shTv").checked=!!CFG.shop_num_tv;
+  $("lnCh").value=CFG.channel||"";
+  const a=CFG.ad||{};$("adDev").value=a.dev||"all";$("adRep").value=a.rep||"open";$("adTv").value=a.notv?"hide":a.tvb?"show":"auto";
+  $("ptCall").checked=!(CFG.party&&CFG.party.call===false);
+  voShow();stat();
+}
+function acPick(c){$("acT").value=c;acShow();dirty(true)}
+function acShow(){const v=$("acT").value.trim();if(/^#[0-9a-f]{6}$/i.test(v))$("acC").value=v;else if(!v)$("acC").value="#1a85f5"}
+/* the same arithmetic as in the app: a logo 15% as wide as the picture, sized from its own corner */
+function wmShow(){
+  const i=$("wmI"),p=$("wmP").value,on=$("wmOn").checked;
+  i.src=$("lgUrl").value.trim()||MARK;i.style.display=on?"":"none";
+  i.style.opacity=$("wmA").value/100;i.style.width=15*$("wmS").value/100+"%";
+  i.style.left=i.style.right=i.style.top=i.style.bottom="";
+  i.style[p[1]==="r"?"right":"left"]="3%";i.style[p[0]==="t"?"top":"bottom"]="5%";
+  $("wmAt").textContent=$("wmA").value+"%";$("wmSt").textContent=$("wmS").value+"%";
+}
+function getCtl(){
+  if(!$("ftBox").children.length)return {};
+  const un=c=>[...document.querySelectorAll("."+c)].filter(x=>!x.checked).map(x=>x.value);
+  const feat=un("ft1"),tiles=un("tl1"),out={};
+  document.querySelectorAll(".ftn").forEach(n=>{out[n.dataset.k]=Math.max(+n.min,Math.min(+n.max,parseInt(n.value,10)||+n.defaultValue))});
+  if(feat.includes("still"))out.still_hours=0;
+  if(!$("wmOn").checked)feat.push("wm");
+  if(!$("shNum").checked)feat.push("shopnum");
+  const color=$("acT").value.trim();
+  if(color&&!/^#[0-9a-f]{6}$/i.test(color))throw new Error("لون التطبيق لازم يكون مثل ‎#1a85f5");
+  const ch=$("lnCh").value.trim();
+  if(ch&&!/^https:\/\//.test(ch))throw new Error("رابط الكروب لازم يبدأ بـ https://");
+  return {...out,feat_off:feat.filter(x=>x!=="still"),tiles_off:tiles,svc_hide:tiles.map(t=>OLD_TILES[t]).filter(Boolean),
+    app_color:color,wm:{a:+$("wmA").value,s:+$("wmS").value,p:$("wmP").value},
+    adult_off:$("caAd").checked,cats_off:[...new Set(lines($("caTx").value))],
+    autoswitch:$("asOn").checked,line_off:!$("loOn").checked,shop_num_tv:$("shTv").checked,channel:ch,
+    tv_plain:[...new Set(lines($("tvP").value))]};
+}
+/* one look at each closed box is enough to know whether it is on */
+function stat(){
+  const n=(CFG.feat_off||[]).length+(CFG.still_hours===0?1:0),t=(CFG.tiles_off||[]).length,on=x=>x?"شغّال":"مطفي";
+  $("ftS").textContent=n?"("+n+" مطفية)":"";$("tlS").textContent=t?"("+t+" مخفية)":"";
+  $("adS").textContent="("+on(CFG.ad&&CFG.ad.on)+")";$("msS").textContent="("+on(CFG.message&&CFG.message.on)+")";
+  $("voS").textContent="("+on(CFG.voice&&CFG.voice.on)+")";$("shS").textContent="("+on(CFG.shop_on!==false)+")";
+  $("mnS").textContent=CFG.maintenance&&CFG.maintenance.on?"(⚠️ التطبيق متوقف)":"";
+  $("hdS").textContent=VER.versionName?"النسخة عند المشتركين: "+VER.versionName:"";
+}
+/* what is typed but not saved yet */
+let DIRTY=false;
+function dirty(v){DIRTY=v;$("bar").classList.toggle("on",v)}
+document.querySelector("main").addEventListener("input",e=>{
+  const box=e.target.closest("details.s");
+  if(box&&box.querySelector('[onclick="saveConfig()"]')&&e.target.type!=="file"&&!e.target.closest("[data-own]"))dirty(true);
+});
+addEventListener("beforeunload",e=>{if(DIRTY){e.preventDefault();e.returnValue=""}});
+
+/* ===== الترحيب بالصوت: تسجيل بصمة ===== */
+const VO={rec:null,chunks:[],blob:null,ext:"",t0:0,tick:0,stream:null,ctx:null,held:0,busy:false};
+const voSay=t=>$("voSt").textContent=t;
+$("voW").innerHTML="<i></i>".repeat(28);
+function voMsg(t){$("voH").textContent=t}
+function voType(){
+  /* AAC plays on every phone and TV; webm is what the rest of the browsers can record */
+  for(const t of ["audio/mp4;codecs=mp4a.40.2","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"])if(MediaRecorder.isTypeSupported(t))return t;
+  return "";
+}
+async function voStart(){
+  if(VO.rec||VO.busy)return;
+  VO.busy=true;
+  try{
+    if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error("هذا المتصفح ما يسجل صوت. افتح اللوحة من كروم");
+    voClear();
+    VO.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    const type=voType(),r=new MediaRecorder(VO.stream,type?{mimeType:type,audioBitsPerSecond:64000}:{});
+    VO.chunks=[];VO.rec=r;
+    r.ondataavailable=e=>{if(e.data&&e.data.size)VO.chunks.push(e.data)};
+    r.onstop=voDone;
+    r.start(1000);
+    VO.t0=Date.now();$("voRec").classList.add("on");$("voRec").textContent="⏹";$("voRec").setAttribute("aria-label","إيقاف التسجيل");
+    voMsg("جاري التسجيل... اضغط ⏹ من تخلص");
+    voMeter();
+    VO.tick=setInterval(()=>{const s=(Date.now()-VO.t0)/1000;$("voT").textContent=voClock(s);if(s>=60)voStop()},200);
+    if(VO.quit){VO.quit=false;voStop()}
+  }catch(e){
+    voEnd();
+    voMsg(e.name==="NotAllowedError"||e.name==="SecurityError"?"المتصفح مانع المايك. اضغط على القفل بجانب العنوان، واسمح للميكروفون، وجرب مرة ثانية":e.name==="NotFoundError"?"ما لگيت مايك بهذا الجهاز":e.message);
+  }
+  VO.busy=false;
+}
+function voClock(s){s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function voMeter(){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    VO.ctx=new C();const an=VO.ctx.createAnalyser();an.fftSize=256;VO.ctx.createMediaStreamSource(VO.stream).connect(an);
+    const d=new Uint8Array(an.fftSize),bars=[...$("voW").children],lv=[];
+    const draw=()=>{
+      if(!VO.rec)return;
+      an.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));
+      lv.push(m/128);while(lv.length>bars.length)lv.shift();
+      bars.forEach((b,i)=>b.style.height=4+Math.min(38,(lv[lv.length-bars.length+i]||0)*70)+"px");
+      setTimeout(()=>requestAnimationFrame(draw),60);
+    };
+    draw();
+  }catch(e){}
+}
+function voStop(){if(VO.rec&&VO.rec.state!=="inactive")VO.rec.stop();else if(VO.busy)VO.quit=true}
+function voEnd(){
+  clearInterval(VO.tick);VO.rec=null;
+  if(VO.stream)VO.stream.getTracks().forEach(t=>t.stop());VO.stream=null;
+  if(VO.ctx)VO.ctx.close().catch(()=>{});VO.ctx=null;
+  $("voRec").classList.remove("on");$("voRec").textContent="🎤";$("voRec").setAttribute("aria-label","تسجيل بصمة");
+  [...$("voW").children].forEach(b=>b.style.height="4px");
+}
+function voDone(){
+  const long=(Date.now()-VO.t0)/1000,type=(VO.rec&&VO.rec.mimeType)||(VO.chunks[0]&&VO.chunks[0].type)||"";
+  voEnd();
+  if(long<1){$("voT").textContent="0:00";voMsg("البصمة قصيرة هواي، سجل ثانية على الأقل");return}
+  VO.ext=/mp4/.test(type)?"m4a":/ogg/.test(type)?"ogg":"webm";
+  VO.blob=new Blob(VO.chunks,{type:type||"audio/webm"});
+  const p=$("voPlay");if(p.src)URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(VO.blob);
+  $("voNew").style.display="";voMsg("اسمعها، وإذا عجبتك ارفعها");
+}
+function voClear(){
+  VO.blob=null;VO.chunks=[];$("voNew").style.display="none";$("voT").textContent="0:00";
+  voMsg("اضغط على المايك واحجي، واضغط مرة ثانية من تخلص. أو ابقى ضاغط مثل الواتساب. لحد دقيقة.");
+}
+/* a short tap starts and the next one stops; a long press records as long as the finger stays, like WhatsApp */
+(function(){
+  const b=$("voRec");let down=0,mine=false;
+  b.addEventListener("pointerdown",e=>{e.preventDefault();down=Date.now();if(VO.rec){mine=false;voStop()}else{mine=true;try{b.setPointerCapture(e.pointerId)}catch(x){}voStart()}});
+  const up=()=>{if(mine&&down&&Date.now()-down>700)voStop();down=0;mine=false};
+  b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+  b.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.repeat){e.preventDefault();VO.rec?voStop():voStart()}});
+})();
+function voPut(){return {dev:$("voDev").value,rep:$("voRep").value}}
+async function voSend(){
+  if(!VO.blob)return;
+  const btn=$("voNew").querySelector(".p");btn.disabled=true;
+  try{await voFile(new File([VO.blob],"voice."+VO.ext,{type:VO.blob.type}));voClear()}
+  catch(e){voSay("فشل: "+e.message)}
+  btn.disabled=false;
+}
+async function voFile(f){
+  if(!tok())throw new Error("ادخل التوكن أول من تبويب الإعدادات");
+  if(f.size>2*1048576)throw new Error("التسجيل أكبر من 2MB، سجّل جملة أقصر");
+  voSay("جاري الرفع...");
+  const t=target("app"),ext=(f.name.split(".").pop()||"m4a").toLowerCase().replace(/[^a-z0-9]/g,"")||"m4a",name="voice/welcome-"+Date.now()+"."+ext;
+  await gh("PUT",`/repos/${t.o}/${t.r}/contents/${name}`,{message:"panel: welcome voice file",content:await fileB64(f),branch:t.b});
+  await voSave({on:true,url:`https://raw.githubusercontent.com/${t.o}/${t.r}/${t.b}/${name}`,...voPut()});
+  voSay("انرفعت ✓ يسمعها المشترك خلال دقائق من يفتح التطبيق");
+}
+async function voUp(el){
+  const f=el.files[0];el.value="";if(!f)return;
+  try{await voFile(f)}catch(e){voSay("فشل: "+e.message)}
+}
+async function voSave(voice){
+  const cur=await getFile("app","config.json"),cfg={...cur,voice};
+  await putFile("app","config.json",cfg,"panel: welcome voice");
+  CFG=cfg;voShow();stat();
+}
+async function voOff(){
+  try{if(!tok())throw new Error("ادخل التوكن أول من تبويب الإعدادات");await voSave({...(CFG.voice||{}),on:false});voSay("انطفى الترحيب ✓")}
+  catch(e){voSay("فشل: "+e.message)}
+}
+async function voOn(){try{await voSave({...CFG.voice,on:true,...voPut()});voSay("اشتغل ✓")}catch(e){voSay("فشل: "+e.message)}}
+/* where and how often: saved at once for a greeting that is already there */
+async function voOpt(){
+  if(!CFG.voice||!CFG.voice.url)return;
+  try{await voSave({...CFG.voice,...voPut()});voSay("انحفظ ✓")}catch(e){voSay("فشل: "+e.message)}
+}
+function voShow(){
+  const v=CFG.voice||{};$("voDev").value=v.dev||"all";$("voRep").value=v.rep||"open";
+  const box=$("voNow");box.innerHTML="";
+  if(!v.url){box.innerHTML='<div class="note">ماكو بصمة مرفوعة هسه.</div>';return}
+  const h=document.createElement("div");h.className="note";h.textContent=v.on?"🟢 البصمة الشغالة هسه:":"⚪ آخر بصمة (مطفية):";
+  const a=document.createElement("audio");a.controls=true;a.preload="none";a.src=v.url;
+  box.append(h,a);
+  if(!v.on){const b=document.createElement("button");b.type="button";b.textContent="▶️ شغّلها من جديد";b.onclick=voOn;box.append(b)}
+}
+/* the party's voice call */
+async function ptOpt(){
+  try{
+    if(!tok()){toast("ادخل التوكن أول");return}
+    const cur=await getFile("app","config.json"),cfg={...cur,party:{...(cur.party||{on:true}),call:$("ptCall").checked}};
+    await putFile("app","config.json",cfg,"panel: party call");
+    CFG=cfg;toast("تم الحفظ ✓ (يوصل للتطبيق بعد شوية)");
+  }catch(e){toast("خطأ: "+e.message)}
 }
 
 loadAll();
