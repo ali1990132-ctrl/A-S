@@ -319,6 +319,14 @@ button.d{color:#ff6b6b}
 </section>
 
 <section data-tab="set">
+  <h2>🖥 وضع الشاشة (صوت بدون صورة)</h2>
+  <label>موديلات الأجهزة اللي ينطفي عنها الوضع الخفيف (كل موديل بسطر)</label>
+  <textarea id="tvP" rows="4" dir="ltr" placeholder="مثال: TX3 Mini"></textarea>
+  <p style="opacity:.8;font-size:13px">الزبون يلگي موديل جهازه بالتطبيق: حسابي ← «الصورة ما تطلع؟». إذا كتبت * وحدها ينطفي عن كل الشاشات. يحتاج نسخة 6.21 أو أحدث.</p>
+  <button type="button" class="p" onclick="saveTvP()" style="width:100%">💾 حفظ</button>
+</section>
+
+<section data-tab="set">
   <h2>🔴 القنوات المتوقفة</h2>
   <label>🖼 صورة شاشة العطل (فرّغ الخانة للرجوع للصورة الأصلية)</label>
   <button type="button" onclick="$('deadF').click()">📷 ارفع صورة من المعرض</button>
@@ -453,7 +461,7 @@ async function loadAll(){
     $("mOn").checked=!!(CFG.maintenance&&CFG.maintenance.on);
     $("bannerT").value=CFG.banner||"";
     rvShow();nyShow();haShow();ptShow();rcShow();
-    $("bannerI").value=CFG.banner_img||"";showBanner();$("deadI").value=CFG.dead_img||"";showDead();
+    $("bannerI").value=CFG.banner_img||"";showBanner();$("deadI").value=CFG.dead_img||"";showDead();$("tvP").value=(CFG.tv_plain||[]).join("\n");
     $("mText").value=(CFG.maintenance&&CFG.maintenance.text)||"";
     $("phone").value=CFG.phone||"";$("appNews").value=(CFG.news||[]).join("\n");drawHide();
     $("blocked").value=(CFG.blocked||[]).join("\n");
@@ -960,6 +968,15 @@ async function sendPush(){
   }catch(e){toast("خطأ: "+e.message)}
 }
 function showBanner(){const u=$("bannerI").value.trim(),i=$("bannerPv");i.src=u;i.style.display=u?"block":"none"}
+async function saveTvP(){
+  try{
+    const l=[...new Set($("tvP").value.split("\n").map(x=>x.trim()).filter(Boolean))],short=l.find(x=>x!=="*"&&x.length<3);
+    if(short)return toast("الموديل قصير: "+short+" — اكتبه كامل");
+    const cur=await getFile("app","config.json"),cfg={...cur,tv_plain:l};
+    await putFile("app","config.json",cfg,"panel: screen mode");
+    CFG=cfg;$("tvP").value=l.join("\n");toast("تم الحفظ ✓ يسد الزبون التطبيق ويفتحه بعد دقائق");
+  }catch(e){toast("خطأ: "+e.message)}
+}
 function showDead(){const u=$("deadI").value.trim(),i=$("deadPv");i.src=u;i.style.display=u?"block":"none"}
 async function upDead(f){
   if(!f.files[0])return;
