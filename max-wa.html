@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAX TV PRO</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:radial-gradient(700px 500px at 50% 0,#0c2f7c,transparent) #030a1e;color:#eef6ff;font-family:system-ui,Tahoma,Arial,sans-serif;text-align:center}
+img{width:120px;height:120px}
+a{display:inline-block;background:#25d366;color:#04210f;font-weight:700;font-size:19px;text-decoration:none;border-radius:14px;padding:14px 26px}
+p{max-width:420px;margin:0;line-height:1.7;color:#a3c0e8;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<img src="max-logo.png" alt="">
+<a id="go" href="https://wa.me/">💬 افتح الواتساب</a>
+<p id="m">إذا ما انفتح الواتساب وحده، اضغط الزر.</p>
+<script>
+/* what follows # : "number|text" as url-safe base64, so the code on the TV stays short enough to be photographed */
+try{
+  const b=location.hash.slice(1).replace(/-/g,"+").replace(/_/g,"/");
+  const t=new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))),i=t.indexOf("|");
+  const n=t.slice(0,i).replace(/\D/g,""),m=t.slice(i+1);
+  if(i<0)throw 0;
+  const u="https://wa.me/"+n+(m?"?text="+encodeURIComponent(m):"");
+  document.getElementById("go").href=u;
+  location.replace(u);
+}catch(e){document.getElementById("m").textContent="الرمز ناقص، صوّره مرة ثانية من الشاشة."}
+</script>
+</body>
+</html>
