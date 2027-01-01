@@ -42,7 +42,7 @@ header h1{margin:0;font-size:22px}
 #bn{position:fixed;top:10px;left:10px;right:10px;z-index:30;background:#0b2016;border:2px solid var(--g,#2ecc71);border-radius:14px;padding:12px;text-align:center;font-weight:800;display:none}
 #pov{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.94);z-index:99;overflow:auto;padding:10px}#pbx iframe{width:100%;height:230px;border:0;border-radius:12px;background:#000}.plist{margin:10px 0}.pit{display:block;width:100%;text-align:right;margin:6px 0;padding:10px;border-radius:10px;border:1px solid #1d4d33;background:#0e2a1d;color:#e8f5ec;font-size:14px;font-family:inherit}.pit.on{border-color:#22c55e;background:#14532d}
 .m{cursor:pointer}
-#dlg{display:none;position:fixed;inset:0;z-index:50;background:rgba(3,12,8,.85);align-items:center;justify-content:center;padding:6px}
+#dlg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;background:rgba(3,12,8,.85);align-items:center;justify-content:center;padding:6px}
 #dbx{width:100%;max-width:460px;max-height:97vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 18px;text-align:center}
 #dbx h3{margin:2px 0;font-size:19px;color:#fff}
 #dbx .sub{color:var(--mut);font-size:14px;margin-bottom:4px}
@@ -57,6 +57,9 @@ header h1{margin:0;font-size:22px}
 .gs b{font-size:28px}
 .gs button{width:54px;height:36px;border-radius:10px;border:1px solid #ffffff44;background:var(--g2);font-size:20px}
 .my{margin-top:8px;text-align:center;font-size:13px;color:#fbbf24;font-weight:800}
+/* the browser inside older TV boxes: no grid, no aspect-ratio, no gaps between things in a row */
+@supports not (aspect-ratio:1){.tab,.lh>*{margin-left:8px}.tn>*{margin-bottom:6px}}
+@supports not (display:grid){.t{display:flex}.t>.tn{flex:1}}
 </style>
 </head>
 <body>

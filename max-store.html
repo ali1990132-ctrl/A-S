@@ -81,7 +81,14 @@ header h1{margin:0;font-size:20px;flex:1}
 .qty>*{margin:0 5px}
 .ci>*{margin:0 4px}
 .note{color:var(--mut);font-size:12.5px}
-html,body{overflow-x:hidden}</style>
+html,body{overflow-x:hidden}/* the browser inside older TV boxes: no grid, no aspect-ratio, no gaps between things in a row */
+@supports not (aspect-ratio:1){.chip{margin-left:8px}header>*,.qty>*,.ci>*{margin-left:10px}.row>*{margin:4px}}
+@supports not (display:grid){
+.grid{display:flex;flex-wrap:wrap;padding:12px 9px}.card{width:calc(50% - 14px);margin:7px}
+.cartb i,.ph{display:flex;align-items:center;justify-content:center}
+@media (min-width:560px){.card{width:190px}}
+}
+</style>
 </head>
 <body>
 <header><h1>🛍 تسوق الان</h1><button class="cartb" id="cartBtn" onclick="openCart()">🛒 السلة<i id="cnt">0</i></button></header>

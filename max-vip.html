@@ -38,6 +38,12 @@ input{background:var(--card);border:1px solid var(--line);color:var(--txt);borde
 .row>*{margin:4px 5px}
 .ep{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
 select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit}
+/* the browser inside older TV boxes: no grid, no aspect-ratio, no gaps between things in a row */
+@supports not (aspect-ratio:1){.chip,header>*{margin-left:8px}.c img{height:200px}}
+@supports not (display:grid){
+.grid{display:flex;flex-wrap:wrap;padding:6px 10px}.c{width:calc(33.3% - 12px);margin:6px}.c img{height:160px}
+@media (min-width:560px){.c{width:150px}.c img{height:222px}}
+}
 </style>
 </head>
 <body>
