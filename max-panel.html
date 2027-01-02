@@ -199,6 +199,7 @@ audio{width:100%;margin:8px 0}
   <div class="g2"><div><label>وين تشتغل؟</label><select id="voDev" onchange="voOpt()"><option value="all">الموبايل والشاشات</option><option value="phone">الموبايل فقط</option><option value="tv">الشاشات فقط</option></select></div>
   <div><label>شكد تتكرر؟</label><select id="voRep" onchange="voOpt()"><option value="open">كل ما ينفتح التطبيق</option><option value="day">مرة باليوم</option><option value="once">مرة وحدة لكل مشترك</option></select></div></div>
   <button type="button" class="d w" onclick="voOff()">إيقاف الترحيب</button>
+  <button type="button" class="d w" onclick="voDel()">🗑️ احذف البصمة</button>
   <div class="note" id="voSt" role="status"></div>
 </div></details>
 
@@ -1573,6 +1574,21 @@ async function voSave(voice){
 async function voOff(){
   try{if(!tok())throw new Error("ادخل التوكن أول من تبويب الإعدادات");await voSave({...(CFG.voice||{}),on:false});voSay("انطفى الترحيب ✓")}
   catch(e){voSay("فشل: "+e.message)}
+}
+/* the greeting and every recording that was uploaded for it */
+async function voDel(){
+  if(!confirm("تحذف البصمة وكل التسجيلات القديمة؟ ما ترجع من اللوحة."))return;
+  try{
+    if(!tok())throw new Error("ادخل التوكن أول من تبويب الإعدادات");
+    voSay("جاري الحذف...");
+    await voSave({on:false});
+    const t=target("app");let list=[];
+    try{list=await gh("GET",`/repos/${t.o}/${t.r}/contents/voice?ref=${encodeURIComponent(t.b)}&t=${Date.now()}`)}
+    catch(e){if(!String(e.message).startsWith("404"))throw e}
+    for(const x of list.filter(x=>x.type==="file"&&x.name.startsWith("welcome-")))
+      await gh("DELETE",`/repos/${t.o}/${t.r}/contents/${x.path}`,{message:"panel: delete welcome voice",sha:x.sha,branch:t.b});
+    voSay("انحذفت البصمة ✓");
+  }catch(e){voSay("فشل: "+e.message)}
 }
 async function voOn(){try{await voSave({...CFG.voice,on:true,...voPut()});voSay("اشتغل ✓")}catch(e){voSay("فشل: "+e.message)}}
 /* where and how often: saved at once for a greeting that is already there */
